@@ -1,8 +1,8 @@
 # DESIGN — Orbit Actions (Saturn Design System)
 
 > [!IMPORTANT]
-> **ESTADO: RECEBIDO E ANALISADO (Google Stitch) — aguardando aprovação final dos ajustes e escolha da arquitetura para iniciar implementação.**
-> Os dados abaixo foram extraídos diretamente da entrega oficial do Google Stitch preservada em [stitch_orbit_actions_interface_design.zip](docs/design/references/stitch_orbit_actions_interface_design.zip). Itens marcados como **Ajuste pendente** aguardam aprovação antes da codificação.
+> **ESTADO: APROVADO PARA PoC NATIVA (`Tauri v2 + Rust + React`)**
+> Os dados abaixo foram extraídos da entrega oficial do Google Stitch preservada em [stitch_orbit_actions_interface_design.zip](docs/design/references/stitch_orbit_actions_interface_design.zip), com os ajustes de produto aprovados pelo proprietário aplicados para a PoC.
 
 ## 1. Fonte Preservada e Escopo do Pacote
 
@@ -148,12 +148,10 @@ motion:
 - Contraste planejado para WCAG 2.2 AA (`>= 4,5:1`) e boa base de atributos `aria-*` / `role`.
 - Ícones vetoriais de Saturno já pensados em versão simplificada para `16 px`, `24 px` e `32 px` (bandeja do sistema e app icon).
 
-### Inconsistências e ajustes necessários antes da implementação
-1. **Pasta `components/` referenciada, mas ausente:** `orbit_actions_saturn_design_system.md` cita `@components/badge.html`, `button.html`, `card.html`, `input-field.html` e `toggle.html`, porém a pasta não veio no ZIP. *(Sem impacto: os padrões equivalentes estão presentes nas 11 telas HTML e serão extraídos na implementação.)*
-2. **Divergência dimensional do menu radial:** `design_system.md` cita `280–360 px`; Propostas A/B/C e Onboarding usam `380 × 380 px` (centro `152 px` no HTML, embora a legenda da Proposta A diga `144 px`; slots `76 × 76 px`); `Configurações — Meu Anel` usa `360 × 360 px` (centro `144 px`, slots `72 × 72 px`). **Ação:** padronizar token único para o overlay (ex.: `380 px` / centro `144–152 px` / slot `76 px`) e variante compacta (`360 px`) para o editor em Configurações.
-3. **Dependência de CDNs no HTML exportado:** as 11 telas carregam `cdn.tailwindcss.com`, Google Fonts e `Material Symbols Outlined` via rede. **Ação:** na arquitetura real, empacotar `Inter`, `JetBrains Mono`, CSS compilado e ícones SVG localmente (100% offline/local-first).
-4. **Conflito do atalho padrão `Alt + Espaço` no Windows:** `Alt + Space` abre o menu de sistema das janelas nativas do Windows e conflita com launchers comuns. **Ação (ajuste pendente de aprovação):** adotar outro atalho padrão livre de conflito no Windows (ex.: `Ctrl + Alt + Espaço`) mantendo personalização completa.
-5. **Dualidade de `Silent` (Tema vs Acessibilidade):** `Silent` aparece como card em *Aparência* (`Lunar | Alchemy | Silent`) e também como toggle *Reduzir ornamentação (modo Silent)* em *Acessibilidade*. **Ação (ajuste pendente de aprovação):** definir modelo único sem ambiguidade (ex.: `Tema` = `Lunar` ou `Alchemy`, com toggle independente `Reduzir ornamentação — modo Silent`, ou sincronização explícita entre ambos).
-6. **Artefatos menores de exportação:**
-   - `proposta_a_lunar_menu_radial/code.html` possui comentários HTML mal fechados (`x=190, y=54 -->` etc.) vazando no texto visível — descartar na implementação.
-   - As 8 ações de demonstração do Onboarding diferem parcialmente das 8 ações das Propostas (`Copiar, Abrir link, Capturar, Nova nota, Pasta, Colar, Buscar, Desfazer`) — padronizar conjunto inicial único.
+### Inconsistências e decisões aplicadas para a PoC
+1. **Pasta `components/` referenciada, mas ausente:** sem impacto — os componentes equivalentes estão presentes nas 11 telas HTML e são extraídos na implementação.
+2. **Dimensões do menu radial (aprovado):** `380 × 380 px` (centro seguro `148 px`, slots `76 × 76 px`) para o overlay flutuante e variante compacta `360 × 360 px` para a futura prévia do editor.
+3. **Dependência de CDNs no HTML exportado:** eliminado no app real — tipografia local (`Inter`, `Segoe UI`, `system-ui`), CSS compilado e ícones SVG embutidos 100% offline/local-first.
+4. **Atalho padrão no Windows (aprovado):** substituído `Alt + Espaço` por `Ctrl + Alt + Espaço` para evitar conflito com o menu de janela nativo do Windows (personalizável + suporte futuro a botão auxiliar do mouse).
+5. **Modelo de `Silent` (aprovado):** **Tema** (`Lunar` padrão ou `Alchemy` opcional) + toggle independente **Silent (Reduzir ornamentação)**, mantendo **8 posições** como padrão inicial.
+6. **Artefatos menores de exportação:** comentários HTML vazados na Proposta A descartados e conjunto inicial das 8 ações unificado (`Copiar`, `Abrir link`, `Capturar`, `Nova nota`, `Pasta`, `Colar`, `Buscar`, `Desfazer`).

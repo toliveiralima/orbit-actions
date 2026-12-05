@@ -1,0 +1,219 @@
+:root {
+  --orbit-bg: #101216;
+  --orbit-on-bg: #E7ECF2;
+  --orbit-surface: #20252C;
+  --orbit-on-surface: #E7ECF2;
+  --orbit-surface-elevated: #2A3039;
+  --orbit-surface-variant: #181C22;
+  --orbit-secondary: #9EA9B7;
+  --orbit-primary: #AEBBC9;
+  --orbit-on-primary: #101216;
+  --orbit-border: #39424E;
+  --orbit-ornament: #4B5665;
+  --orbit-focus: #D7E4F3;
+  --orbit-success: #4ADE80;
+  --orbit-on-success: #0B1F13;
+  --orbit-warning: #FBBF24;
+  --orbit-error: #F87171;
+  --motion-state: 90ms;
+  --motion-open: 120ms;
+  --motion-pulse: 150ms;
+}
+
+[data-theme="alchemy"] {
+  --orbit-bg: #0D0E11;
+  --orbit-on-bg: #EEE6D7;
+  --orbit-surface: #1B1C21;
+  --orbit-on-surface: #EEE6D7;
+  --orbit-surface-elevated: #25262B;
+  --orbit-surface-variant: #141519;
+  --orbit-secondary: #A39D92;
+  --orbit-primary: #C5AA75;
+  --orbit-on-primary: #0D0E11;
+  --orbit-border: #484136;
+  --orbit-ornament: #6B5836;
+  --orbit-focus: #FAF4E8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--orbit-on-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.orbit-backdrop {
+  width: 400px;
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.orbit-ring {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  animation: orbit-enter var(--motion-open) cubic-bezier(0.2, 0, 0, 1);
+}
+
+.orbit-geometry {
+  position: absolute;
+  inset: 0;
+  width: 380px;
+  height: 380px;
+  pointer-events: none;
+}
+
+.orbit-slot {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  margin-left: -38px;
+  margin-top: -38px;
+  border-radius: 16px;
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-surface);
+  color: var(--orbit-on-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--motion-state) ease-out,
+    border-color var(--motion-state) ease-out,
+    transform var(--motion-state) ease-out;
+}
+
+.orbit-slot:hover,
+.orbit-slot[data-active="true"] {
+  background: var(--orbit-surface-elevated);
+  border-color: var(--orbit-primary);
+  transform: scale(1.04);
+}
+
+.orbit-slot:focus-visible {
+  border-color: var(--orbit-focus);
+  box-shadow: 0 0 0 2px var(--orbit-focus);
+}
+
+.orbit-slot[data-confirmed="true"] {
+  background: var(--orbit-success);
+  border-color: var(--orbit-success);
+  color: var(--orbit-on-success);
+  transform: scale(0.97);
+}
+
+.orbit-slot-label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
+  letter-spacing: 0.15px;
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbit-safe-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 148px;
+  height: 148px;
+  margin-left: -74px;
+  margin-top: -74px;
+  border-radius: 9999px;
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-bg);
+  color: var(--orbit-on-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--motion-state) ease-out, background-color var(--motion-state) ease-out;
+}
+
+.orbit-safe-center:hover {
+  border-color: var(--orbit-secondary);
+  background: var(--orbit-surface-variant);
+}
+
+.orbit-safe-center:focus-visible {
+  border-color: var(--orbit-focus);
+  box-shadow: 0 0 0 2px var(--orbit-focus);
+}
+
+.orbit-center-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbit-center-hint {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  color: var(--orbit-secondary);
+  max-width: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes orbit-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring {
+    animation: none;
+  }
+
+  .orbit-slot,
+  .orbit-safe-center {
+    transition: none;
+  }
+
+  .orbit-slot:hover,
+  .orbit-slot[data-active="true"],
+  .orbit-slot[data-confirmed="true"] {
+    transform: none;
+  }
+}

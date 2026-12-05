@@ -17,11 +17,12 @@ Registro objetivo das decisões aprovadas e das definições em aberto.
 | 2026-12-05 | Referências Visuais | Preservar `Orbit_Actions_Referencias_Stitch.zip` intacto em `docs/design/references/`. | Garante integridade dos originais e rastreabilidade. |
 | 2026-12-05 | Entrega do Design (Stitch) | Recebimento do design do Google Stitch via arquivos/ZIP enviados no chat; Stitch MCP dispensado por enquanto. | Zero configuração externa ou geração de API Key necessária nesta etapa. |
 | 2026-12-05 | Conta GitHub e Git Local | Conta GitHub de referência definida como `td9251156-creator`; Git configurado localmente no repositório (sem alterar config global do Windows) com commit inicial na branch `main`. | Antes do primeiro `git push` futuro, confirmar o e-mail exato (`ID+td9251156-creator@users.noreply.github.com` ou e-mail verificado) para vincular commits ao perfil. |
+| 2026-12-05 | Identidade e Escopo MVP | Tema padrão **Lunar**, toggle independente **Silent (Reduzir ornamentação)**, tema opcional **Alchemy** e **8 posições** como padrão inicial. | Resolve dualidade entre tema e acessibilidade e fixa dimensões (`380 px` overlay / `360 px` editor). |
+| 2026-12-05 | Atalho Padrão Windows | Adotar `Ctrl + Alt + Espaço` como atalho global padrão no Windows (substituindo o exemplo `Alt + Espaço`). | Evita conflito com o menu de janela nativo do Windows; permanece personalizável com suporte futuro a botão auxiliar do mouse. |
+| 2026-12-05 | Arquitetura Desktop | Aprovado **Tauri v2 + Rust + React (TypeScript)**, iniciando por uma prova de conceito (PoC) nativa curta no Windows real. | Menor uso de RAM (~40-90 MB) aproveitando WebView2 já instalado e reuso direto dos tokens/SVGs do Stitch. Requer Rustup + VS 2022 C++ Build Tools (custo zero); RustRover (Non-Commercial) adiado para pós-PoC. |
 
 ## Decisões Pendentes
 
-- **Design definitivo:** aguarda entrega do projeto/arquivos do **Google Stitch**.
-- **Arquitetura do aplicativo:** comparar objetivamente `Tauri + Rust + React`, `Electron + React` e `C# + .NET` após recebimento do design e requisitos principais.
 - **Licença open source definitiva:** comparar `MIT`, `Apache-2.0`, `GPLv3` e `MPL-2.0` e aprovar escolha antes da publicação pública.
 - **GitHub remoto e `gh` CLI:** Git local já configurado (`td9251156-creator`); permanecem pendentes para a fase de publicação apenas a confirmação do e-mail exato do GitHub antes do 1º push, a criação/conexão do repositório remoto e a eventual instalação do `gh` CLI.
-- **Validade do JetBrains Educational Pack:** verificação pendente pelo proprietário.
+- **IDE JetBrains (pós-PoC):** avaliar instalação única de **RustRover** (licença gratuita **Non-Commercial** ou Educational Pack caso válido) após validação da PoC nativa.

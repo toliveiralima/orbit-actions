@@ -1,7 +1,7 @@
 # Status do Projeto — Orbit Actions
 
 **Última atualização:** 2026-12-05  
-**Fase atual:** Design do Google Stitch recebido, preservado e analisado (`orbit-design`); aguardando aprovação dos ajustes de design e escolha da arquitetura desktop (`orbit-plan`).
+**Fase atual:** PoC nativa (`Tauri v2 + Rust + React`) construída e validada em build/testes/Clippy; pronta para teste interativo ao vivo no Windows desktop.
 
 ## 1. Resumo da Auditoria do Ambiente
 
@@ -12,7 +12,9 @@
   - Git `2.56.1.windows.1` (pronto; `user.name` e `user.email` globais ainda não definidos).
   - Node.js `v26.13.1` e `npm.cmd` `11.20.0` (prontos; em PowerShell usar `npm.cmd` devido à política de execução de `npm.ps1`).
   - Microsoft Edge WebView2 Runtime `158.0.4370.61` (pronto).
-- **Não instalados (adiados até definição da arquitetura):** JetBrains Toolbox/IDEs, `gh` CLI, pnpm, Rust/Cargo/Rustup/Clippy, .NET SDK, compiladores C/C++.
+  - Rust toolchain (`stable-x86_64-pc-windows-msvc`): `rustc 1.100.1`, `cargo 1.100.1`, `rustfmt 1.11.0`, `clippy 0.1.100` (instalados).
+  - Microsoft Visual Studio 2022 C++ Build Tools (`C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`) + `Windows Kits\10` (instalados).
+- **Adiados para pós-PoC:** JetBrains RustRover (licença gratuita Non-Commercial), ACP/MCP JetBrains e `gh` CLI (fase de publicação no GitHub).
 
 ## 2. Estado dos Itens de Configuração
 
@@ -22,13 +24,14 @@
 | 7 Skills em `.agents/skills/` (`orbit-plan`, `orbit-design`, `orbit-build`, `orbit-fix`, `orbit-quality`, `orbit-release`, `orbit-community`) | Configurado e Validado | Frontmatter YAML e seções operacionais verificados. |
 | Entrega oficial do Google Stitch (`docs/design/references/stitch_orbit_actions_interface_design.zip`) | Configurado e Validado | Preservado intacto (`79.259` bytes, 11 telas HTML + `orbit_actions_saturn_design_system.md`); análise e tokens registrados em `DESIGN.md`. |
 | Referências conceituais anteriores (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Preservado intacto (`1.104.240` bytes) como histórico conceitual. |
-| Ajustes de design + escolha de arquitetura desktop | Pendente | Aguarda aprovação agrupada do proprietário (`Tauri v2 + Rust + React` vs `Electron + React` vs `C# + .NET`). |
+| Ajustes de design + escolha de arquitetura desktop | Configurado e Validado | Aprovado: `Tauri v2 + Rust + React`, `Lunar + toggle Silent + Alchemy`, 8 posições, atalho padrão `Ctrl + Alt + Espaço`. |
 | Repositório Git local (branch `main`) | Configurado e Validado | Inicializado localmente com commit inicial na branch `main` (sem remoto configurado). |
 | Identidade Git local (`user.name` / `user.email`) e primeiro commit | Configurado e Validado | `user.name`: `td9251156-creator`; `user.email` provisório `td9251156-creator@users.noreply.github.com` — ajustar para o formato completo `ID+td9251156-creator@users.noreply.github.com` ou e-mail verificado antes do 1º push. |
 | Google Stitch MCP | Opcional / Dispensado por ora | Design será enviado via arquivos/ZIP; Stitch MCP dispensado por enquanto. |
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
-| JetBrains IDE + ACP/MCP + Extensões + Stacks (Tauri/Electron/.NET) | Pendente (pós-arquitetura) | Instalar somente após aprovação da arquitetura definitiva. |
+| JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
+| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Build/Testes/Lint) | `npm.cmd run build` (`PASS`), `cargo test --offline` (5/5 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`). Teste interativo no desktop Windows: `NOT RUN`. |
 | GitHub CLI (`gh`) / Repositório remoto | Pendente / Opcional | Instalar/autenticar apenas quando conectar ao GitHub. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
@@ -45,4 +48,4 @@
 
 ## 5. Próximo Passo
 
-Obter aprovação agrupada do proprietário para os ajustes do design (atalho padrão no Windows, tema padrão Lunar + toggle Silent, 8 posições) e para a arquitetura desktop (`Tauri v2 + Rust + React` recomendada), iniciando por uma prova de conceito (PoC) nativa curta no Windows real.
+Executar o teste interativo ao vivo da PoC no Windows desktop (`npm.cmd run tauri dev`) para validar transparência do overlay, atalho global `Ctrl + Alt + Espaço`, posicionamento sob o cursor sem roubar foco indevidamente, bordas/DPI, cancelamento (`Esc` / `Safe Center`) e bandeja do sistema (`Orbit Sigil`).
