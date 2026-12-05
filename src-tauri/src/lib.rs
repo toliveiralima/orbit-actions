@@ -1,7 +1,7 @@
 mod mouse_hold;
 mod positioning;
 
-use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Serialize;
 use tauri::{
@@ -11,15 +11,17 @@ use tauri::{
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-const OVERLAY_LOGICAL_SIZE: f64 = 400.0;
+const OVERLAY_LOGICAL_SIZE: f64 = 420.0;
 const EDGE_MARGIN_LOGICAL: f64 = 8.0;
-const BLUR_GRACE_MS: u64 = 350;
+const BLUR_GRACE_MS: u64 = 400;
 const DEFAULT_SHORTCUT: &str = "Ctrl+Alt+Space";
 
 static LAST_SHOWN_MS: AtomicU64 = AtomicU64::new(0);
 static OVERLAY_ORIGIN_X: AtomicI32 = AtomicI32::new(0);
 static OVERLAY_ORIGIN_Y: AtomicI32 = AtomicI32::new(0);
 static OVERLAY_SCALE_MILLI: AtomicU64 = AtomicU64::new(1000);
+static THEME_IS_ALCHEMY: AtomicBool = AtomicBool::new(false);
+static SILENT_MODE: AtomicBool = AtomicBool::new(false);
 
 const ALLOWED_POC_ACTIONS: &[&str] = &[
     "copy",
@@ -36,6 +38,29 @@ const ALLOWED_POC_ACTIONS: &[&str] = &[
 struct CursorPayload {
     x: f64,
     y: f64,
+}
+
+#[derive(Clone, Serialize)]
+struct AppearancePayload {
+    theme: &'static str,
+    silent: bool,
+}
+
+fn current_appearance() -> AppearancePayload {
+    AppearancePayload {
+        theme: if THEME_IS_ALCHEMY.load(Ordering::SeqCst) {
+            "alchemy"
+        } else {
+            "lunar"
+        },
+        silent: SILENT_MODE.load(Ordering::SeqCst),
+    }
+}
+
+fn emit_appearance(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("radial") {
+        let _ = window.emit("orbit://appearance", current_appearance());
+    }
 }
 
 fn now_epoch_ms() -> u64 {
@@ -94,8 +119,10 @@ fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), S
     }
 
     LAST_SHOWN_MS.store(now_epoch_ms(), Ordering::SeqCst);
+    let _ = window.set_always_on_top(true);
     window.show().map_err(|e| e.to_string())?;
     let _ = window.set_focus();
+    let _ = window.emit("orbit://appearance", current_appearance());
     let _ = window.emit("orbit://opened", ());
     eprintln!(
         "[orbit-actions] overlay shown at ({}, {}) for cursor ({}, {})",
@@ -169,7 +196,7 @@ pub fn run() {
             if window.label() == "radial" {
                 if let WindowEvent::Focused(false) = event {
                     let elapsed = now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
-                    if elapsed >= BLUR_GRACE_MS {
+                    if !mouse_hold::is_holding() && elapsed >= BLUR_GRACE_MS {
                         let _ = window.hide();
                     }
                 }
@@ -188,10 +215,23 @@ pub fn run() {
             }
 
             let open_item =
-                MenuItemBuilder::with_id("open", "Abrir menu radial (Ctrl+Alt+Espaço)").build(app)?;
+                MenuItemBuilder::with_id("open", "Abrir menu radial (Segurar botão direito)")
+                    .build(app)?;
+            let lunar_item = MenuItemBuilder::with_id("theme_lunar", "Tema: Lunar (padrão)")
+                .build(app)?;
+            let alchemy_item =
+                MenuItemBuilder::with_id("theme_alchemy", "Tema: Alchemy").build(app)?;
+            let silent_item =
+                MenuItemBuilder::with_id("toggle_silent", "Alternar modo Silent").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Sair").build(app)?;
             let tray_menu = MenuBuilder::new(app)
-                .items(&[&open_item, &quit_item])
+                .items(&[
+                    &open_item,
+                    &lunar_item,
+                    &alchemy_item,
+                    &silent_item,
+                    &quit_item,
+                ])
                 .build()?;
 
             let icon = app
@@ -209,6 +249,19 @@ pub fn run() {
                         if let Err(err) = show_radial_at_cursor(app) {
                             eprintln!("[orbit-actions] tray open error: {err}");
                         }
+                    }
+                    "theme_lunar" => {
+                        THEME_IS_ALCHEMY.store(false, Ordering::SeqCst);
+                        emit_appearance(app);
+                    }
+                    "theme_alchemy" => {
+                        THEME_IS_ALCHEMY.store(true, Ordering::SeqCst);
+                        emit_appearance(app);
+                    }
+                    "toggle_silent" => {
+                        let next = !SILENT_MODE.load(Ordering::SeqCst);
+                        SILENT_MODE.store(next, Ordering::SeqCst);
+                        emit_appearance(app);
                     }
                     "quit" => {
                         app.exit(0);
@@ -253,7 +306,7 @@ pub fn run() {
                     }
                 },
             );
-            eprintln!("[orbit-actions] right-button hold listener active (260ms)");
+            eprintln!("[orbit-actions] right-button hold listener active (240ms)");
 
             let startup_app = app.handle().clone();
             let _ = app.handle().run_on_main_thread(move || {

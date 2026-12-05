@@ -14,8 +14,8 @@
       {
         "label": "radial",
         "title": "Orbit Actions",
-        "width": 400,
-        "height": 400,
+        "width": 420,
+        "height": 420,
         "transparent": true,
         "decorations": false,
         "resizable": false,

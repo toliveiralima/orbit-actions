@@ -9,6 +9,11 @@ interface CursorPayload {
   y: number;
 }
 
+interface AppearancePayload {
+  theme: "lunar" | "alchemy";
+  silent: boolean;
+}
+
 export interface ReleaseEvent {
   token: number;
   x: number;
@@ -22,6 +27,10 @@ export function App() {
   const [openToken, setOpenToken] = useState(0);
   const [pointerPos, setPointerPos] = useState<CursorPayload | null>(null);
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
+  const [appearance, setAppearance] = useState<AppearancePayload>({
+    theme: "lunar",
+    silent: false,
+  });
 
   const hideOverlay = useCallback(async () => {
     if (isTauriRuntime()) {
@@ -60,6 +69,10 @@ export function App() {
         setPointerPos(null);
         setOpenToken((n) => n + 1);
       }),
+      listen<AppearancePayload>("orbit://appearance", (event) => {
+        if (!active) return;
+        setAppearance(event.payload);
+      }),
       listen<CursorPayload>("orbit://cursor-move", (event) => {
         if (!active) return;
         setPointerPos(event.payload);
@@ -86,9 +99,9 @@ export function App() {
   }, []);
 
   return (
-    <main data-theme="lunar" onContextMenu={(e) => e.preventDefault()}>
+    <main data-theme={appearance.theme} onContextMenu={(e) => e.preventDefault()}>
       <RadialMenu
-        silent={false}
+        silent={appearance.silent}
         openToken={openToken}
         pointerPos={pointerPos}
         releaseEvent={releaseEvent}

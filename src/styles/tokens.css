@@ -57,8 +57,8 @@ body,
 }
 
 .orbit-backdrop {
-  width: 400px;
-  height: 400px;
+  width: 420px;
+  height: 420px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,6 +70,15 @@ body,
   width: 380px;
   height: 380px;
   border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    var(--orbit-surface-variant) 0%,
+    var(--orbit-bg) 74%
+  );
+  border: 1.5px solid var(--orbit-border);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   animation: orbit-enter var(--motion-open) cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -102,13 +111,15 @@ body,
   transition:
     background-color var(--motion-state) ease-out,
     border-color var(--motion-state) ease-out,
-    transform var(--motion-state) ease-out;
+    transform var(--motion-state) ease-out,
+    box-shadow var(--motion-state) ease-out;
 }
 
 .orbit-slot:hover,
 .orbit-slot[data-active="true"] {
   background: var(--orbit-surface-elevated);
   border-color: var(--orbit-primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   transform: scale(1.04);
 }
 
@@ -144,8 +155,8 @@ body,
   margin-left: -74px;
   margin-top: -74px;
   border-radius: 9999px;
-  border: 1px solid var(--orbit-border);
-  background: var(--orbit-bg);
+  border: 1.5px solid var(--orbit-border);
+  background: var(--orbit-surface-variant);
   color: var(--orbit-on-bg);
   display: flex;
   flex-direction: column;
@@ -161,7 +172,7 @@ body,
 
 .orbit-safe-center:hover {
   border-color: var(--orbit-secondary);
-  background: var(--orbit-surface-variant);
+  background: var(--orbit-surface);
 }
 
 .orbit-safe-center:focus-visible {
