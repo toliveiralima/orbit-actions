@@ -1,7 +1,12 @@
 @echo off
-set "EXE=%~dp0src-tauri\target\debug\orbit-actions.exe"
-if not exist "%EXE%" (
-  echo Executavel nao encontrado em "%EXE%". Execute: npm.cmd run tauri build -- --debug --no-bundle
+set "REL_EXE=%~dp0src-tauri\target\release\orbit-actions.exe"
+set "DBG_EXE=%~dp0src-tauri\target\debug\orbit-actions.exe"
+if exist "%REL_EXE%" (
+  set "EXE=%REL_EXE%"
+) else if exist "%DBG_EXE%" (
+  set "EXE=%DBG_EXE%"
+) else (
+  echo Executavel nao encontrado. Execute: npm.cmd run tauri build -- --no-bundle
   pause
   exit /b 1
 )

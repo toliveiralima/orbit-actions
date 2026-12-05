@@ -1,3 +1,4 @@
+mod autostart;
 mod mouse_hold;
 mod positioning;
 
@@ -5,7 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Serialize;
 use tauri::{
-    menu::{MenuBuilder, MenuItemBuilder},
+    menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, PhysicalPosition, WindowEvent,
 };
@@ -180,6 +181,10 @@ fn execute_poc_action(app: AppHandle, action_id: String) -> Result<String, Strin
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if !autostart::acquire_single_instance() {
+        return;
+    }
+
     tauri::Builder::default()
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -223,6 +228,10 @@ pub fn run() {
                 MenuItemBuilder::with_id("theme_alchemy", "Tema: Alchemy").build(app)?;
             let silent_item =
                 MenuItemBuilder::with_id("toggle_silent", "Alternar modo Silent").build(app)?;
+            let autostart_item =
+                CheckMenuItemBuilder::with_id("toggle_autostart", "Iniciar com o Windows")
+                    .checked(autostart::is_enabled())
+                    .build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Sair").build(app)?;
             let tray_menu = MenuBuilder::new(app)
                 .items(&[
@@ -230,6 +239,7 @@ pub fn run() {
                     &lunar_item,
                     &alchemy_item,
                     &silent_item,
+                    &autostart_item,
                     &quit_item,
                 ])
                 .build()?;
@@ -239,12 +249,13 @@ pub fn run() {
                 .ok_or("Default window icon missing")?
                 .clone();
 
+            let autostart_item_handle = autostart_item.clone();
             TrayIconBuilder::new()
                 .icon(icon)
                 .tooltip("Orbit Actions — Segure botão direito ou Ctrl+Alt+Espaço")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
-                .on_menu_event(|app, event| match event.id().as_ref() {
+                .on_menu_event(move |app, event| match event.id().as_ref() {
                     "open" => {
                         if let Err(err) = show_radial_at_cursor(app) {
                             eprintln!("[orbit-actions] tray open error: {err}");
@@ -262,6 +273,14 @@ pub fn run() {
                         let next = !SILENT_MODE.load(Ordering::SeqCst);
                         SILENT_MODE.store(next, Ordering::SeqCst);
                         emit_appearance(app);
+                    }
+                    "toggle_autostart" => {
+                        let next = !autostart::is_enabled();
+                        if let Err(err) = autostart::set_enabled(next) {
+                            eprintln!("[orbit-actions] autostart toggle error: {err}");
+                        } else {
+                            let _ = autostart_item_handle.set_checked(next);
+                        }
                     }
                     "quit" => {
                         app.exit(0);
@@ -308,10 +327,12 @@ pub fn run() {
             );
             eprintln!("[orbit-actions] right-button hold listener active (240ms)");
 
-            let startup_app = app.handle().clone();
-            let _ = app.handle().run_on_main_thread(move || {
-                let _ = show_radial_at_cursor(&startup_app);
-            });
+            if !autostart::is_autostart_launch(std::env::args()) {
+                let startup_app = app.handle().clone();
+                let _ = app.handle().run_on_main_thread(move || {
+                    let _ = show_radial_at_cursor(&startup_app);
+                });
+            }
 
             Ok(())
         })

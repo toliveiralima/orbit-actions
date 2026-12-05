@@ -31,7 +31,7 @@
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
-| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Standalone) | `npm.cmd run build` (`PASS`), `cargo test --offline` (9/9 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --debug --no-bundle` (`PASS`). Disco radial sólido opaco (`380 × 380 px`), interceptação limpa de `WM_RBUTTONDOWN` + `SendInput` e temas Lunar/Alchemy/Silent na bandeja via `Abrir_Orbit_Actions.bat`. |
+| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Release Windows GUI + Autostart) | `npm.cmd run build` (`PASS`), `cargo test --offline` (11/11 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `orbit-actions.exe` `9.810.432` bytes, `PE Subsystem = 2` Windows GUI sem console). Instância única (`CreateMutexW`), inicialização automática configurada em `HKCU\...\Run\OrbitActions` (`--autostart` silencioso na bandeja) e atalho local `Orbit Actions.lnk` sem janela de prompt. |
 | GitHub CLI (`gh`) / Repositório remoto | Pendente / Opcional | Instalar/autenticar apenas quando conectar ao GitHub. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
