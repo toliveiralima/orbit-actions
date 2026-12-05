@@ -1,0 +1,203 @@
+/// Checks whether mouse movement since `WM_RBUTTONDOWN` stays within the hold drag tolerance.
+pub fn within_drag_tolerance(dx: i32, dy: i32, max_px: i32) -> bool {
+    dx.abs() <= max_px && dy.abs() <= max_px
+}
+
+#[cfg(windows)]
+mod win {
+    use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+    use std::sync::{mpsc, OnceLock};
+    use std::time::Duration;
+
+    use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallNextHookEx, DispatchMessageW, GetCursorPos, GetMessageW, SetWindowsHookExW,
+        TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MOUSEMOVE,
+        WM_RBUTTONDOWN, WM_RBUTTONUP,
+    };
+
+    use super::within_drag_tolerance;
+
+    const HOLD_THRESHOLD_MS: u64 = 260;
+    const DRAG_TOLERANCE_PX: i32 = 10;
+    const LLMHF_INJECTED: u32 = 0x01;
+
+    enum WorkerMsg {
+        Start { gen_id: u64, x: i32, y: i32 },
+        Cancel,
+        Release,
+    }
+
+    static IS_DOWN: AtomicBool = AtomicBool::new(false);
+    static OPENED_BY_HOLD: AtomicBool = AtomicBool::new(false);
+    static GENERATION: AtomicU64 = AtomicU64::new(0);
+    static DOWN_X: AtomicI32 = AtomicI32::new(0);
+    static DOWN_Y: AtomicI32 = AtomicI32::new(0);
+    static WORKER_TX: OnceLock<mpsc::Sender<WorkerMsg>> = OnceLock::new();
+
+    pub fn current_cursor_pos() -> Option<(f64, f64)> {
+        let mut pt = POINT { x: 0, y: 0 };
+        let ok = unsafe { GetCursorPos(&mut pt) };
+        if ok != 0 {
+            Some((pt.x as f64, pt.y as f64))
+        } else {
+            None
+        }
+    }
+
+    unsafe extern "system" fn low_level_mouse_proc(
+        n_code: i32,
+        w_param: WPARAM,
+        l_param: LPARAM,
+    ) -> LRESULT {
+        if n_code >= 0 && l_param != 0 {
+            let info = &*(l_param as *const MSLLHOOKSTRUCT);
+            if (info.flags & LLMHF_INJECTED) == 0 {
+                let msg = w_param as u32;
+                if msg == WM_RBUTTONDOWN {
+                    let x = info.pt.x;
+                    let y = info.pt.y;
+                    DOWN_X.store(x, Ordering::SeqCst);
+                    DOWN_Y.store(y, Ordering::SeqCst);
+                    OPENED_BY_HOLD.store(false, Ordering::SeqCst);
+                    IS_DOWN.store(true, Ordering::SeqCst);
+                    let gen_id = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+                    if let Some(tx) = WORKER_TX.get() {
+                        let _ = tx.send(WorkerMsg::Start { gen_id, x, y });
+                    }
+                } else if msg == WM_MOUSEMOVE {
+                    if IS_DOWN.load(Ordering::SeqCst) && !OPENED_BY_HOLD.load(Ordering::SeqCst) {
+                        let dx = info.pt.x - DOWN_X.load(Ordering::SeqCst);
+                        let dy = info.pt.y - DOWN_Y.load(Ordering::SeqCst);
+                        if !within_drag_tolerance(dx, dy, DRAG_TOLERANCE_PX) {
+                            GENERATION.fetch_add(1, Ordering::SeqCst);
+                            if let Some(tx) = WORKER_TX.get() {
+                                let _ = tx.send(WorkerMsg::Cancel);
+                            }
+                        }
+                    }
+                } else if msg == WM_RBUTTONUP {
+                    IS_DOWN.store(false, Ordering::SeqCst);
+                    GENERATION.fetch_add(1, Ordering::SeqCst);
+                    if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
+                        if let Some(tx) = WORKER_TX.get() {
+                            let _ = tx.send(WorkerMsg::Release);
+                        }
+                        return 1;
+                    }
+                    if let Some(tx) = WORKER_TX.get() {
+                        let _ = tx.send(WorkerMsg::Cancel);
+                    }
+                }
+            }
+        }
+        CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param)
+    }
+
+    pub fn start_right_hold_listener<FOpen, FRelease>(on_hold_open: FOpen, on_hold_release: FRelease)
+    where
+        FOpen: Fn(f64, f64) + Send + 'static,
+        FRelease: Fn() + Send + 'static,
+    {
+        let (tx, rx) = mpsc::channel::<WorkerMsg>();
+        if WORKER_TX.set(tx).is_err() {
+            eprintln!("[orbit-actions] right-button hold listener already initialized");
+            return;
+        }
+
+        std::thread::spawn(move || {
+            let mut pending: Option<(u64, i32, i32)> = None;
+            loop {
+                let next = match pending {
+                    Some((gen_id, x, y)) => {
+                        match rx.recv_timeout(Duration::from_millis(HOLD_THRESHOLD_MS)) {
+                            Ok(msg) => Some(msg),
+                            Err(mpsc::RecvTimeoutError::Timeout) => {
+                                if IS_DOWN.load(Ordering::SeqCst)
+                                    && GENERATION.load(Ordering::SeqCst) == gen_id
+                                {
+                                    OPENED_BY_HOLD.store(true, Ordering::SeqCst);
+                                    on_hold_open(x as f64, y as f64);
+                                }
+                                pending = None;
+                                continue;
+                            }
+                            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                        }
+                    }
+                    None => match rx.recv() {
+                        Ok(msg) => Some(msg),
+                        Err(_) => break,
+                    },
+                };
+
+                if let Some(msg) = next {
+                    match msg {
+                        WorkerMsg::Start { gen_id, x, y } => {
+                            pending = Some((gen_id, x, y));
+                        }
+                        WorkerMsg::Cancel => {
+                            pending = None;
+                        }
+                        WorkerMsg::Release => {
+                            pending = None;
+                            on_hold_release();
+                        }
+                    }
+                }
+            }
+        });
+
+        std::thread::spawn(|| unsafe {
+            let hook = SetWindowsHookExW(
+                WH_MOUSE_LL,
+                Some(low_level_mouse_proc),
+                std::ptr::null_mut(),
+                0,
+            );
+            if hook.is_null() {
+                eprintln!("[orbit-actions] failed to install WH_MOUSE_LL hook");
+                return;
+            }
+            let mut msg: MSG = std::mem::zeroed();
+            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            UnhookWindowsHookEx(hook);
+        });
+    }
+}
+
+#[cfg(not(windows))]
+mod win {
+    pub fn current_cursor_pos() -> Option<(f64, f64)> {
+        None
+    }
+
+    pub fn start_right_hold_listener<FOpen, FRelease>(_on_hold_open: FOpen, _on_hold_release: FRelease)
+    where
+        FOpen: Fn(f64, f64) + Send + 'static,
+        FRelease: Fn() + Send + 'static,
+    {
+    }
+}
+
+pub use win::{current_cursor_pos, start_right_hold_listener};
+
+#[cfg(test)]
+mod tests {
+    use super::within_drag_tolerance;
+
+    #[test]
+    fn accepts_small_jitter_within_tolerance() {
+        assert!(within_drag_tolerance(0, 0, 10));
+        assert!(within_drag_tolerance(10, -10, 10));
+    }
+
+    #[test]
+    fn cancels_hold_when_right_dragging() {
+        assert!(!within_drag_tolerance(11, 0, 10));
+        assert!(!within_drag_tolerance(-4, 15, 10));
+    }
+}

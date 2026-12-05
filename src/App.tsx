@@ -1,5 +1,6 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { RadialMenu } from "./components/RadialMenu";
 import type { OrbitActionId } from "./data/defaultActions";
 
@@ -7,6 +8,9 @@ const isTauriRuntime = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function App() {
+  const [openToken, setOpenToken] = useState(0);
+  const [releaseToken, setReleaseToken] = useState(0);
+
   const hideOverlay = useCallback(async () => {
     if (isTauriRuntime()) {
       await invoke("hide_overlay").catch(() => undefined);
@@ -27,22 +31,41 @@ export function App() {
       }
     };
 
-    const onBlur = () => {
-      void hideOverlay();
-    };
-
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("blur", onBlur);
     };
   }, [hideOverlay]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+
+    let active = true;
+    const unlistenPromises = [
+      listen("orbit://opened", () => {
+        if (active) setOpenToken((n) => n + 1);
+      }),
+      listen("orbit://hold-released", () => {
+        if (active) setReleaseToken((n) => n + 1);
+      }),
+    ];
+
+    return () => {
+      active = false;
+      void Promise.all(unlistenPromises).then((fns) => {
+        for (const unlisten of fns) {
+          unlisten();
+        }
+      });
+    };
+  }, []);
 
   return (
     <main data-theme="lunar">
       <RadialMenu
         silent={false}
+        openToken={openToken}
+        releaseToken={releaseToken}
         onExecute={executeAction}
         onCancel={() => void hideOverlay()}
       />

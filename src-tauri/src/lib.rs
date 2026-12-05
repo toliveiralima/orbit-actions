@@ -1,15 +1,21 @@
+mod mouse_hold;
 mod positioning;
 
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Manager, PhysicalPosition,
+    AppHandle, Emitter, Manager, PhysicalPosition, WindowEvent,
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const OVERLAY_LOGICAL_SIZE: f64 = 400.0;
 const EDGE_MARGIN_LOGICAL: f64 = 8.0;
+const BLUR_GRACE_MS: u64 = 350;
 const DEFAULT_SHORTCUT: &str = "Ctrl+Alt+Space";
+
+static LAST_SHOWN_MS: AtomicU64 = AtomicU64::new(0);
 
 const ALLOWED_POC_ACTIONS: &[&str] = &[
     "copy",
@@ -22,18 +28,25 @@ const ALLOWED_POC_ACTIONS: &[&str] = &[
     "undo",
 ];
 
-fn show_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
+fn now_epoch_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), String> {
     let window = app
         .get_webview_window("radial")
         .ok_or_else(|| "Radial window not found".to_string())?;
 
-    let cursor = window.cursor_position().map_err(|e| e.to_string())?;
     let monitor = window
-        .monitor_from_point(cursor.x, cursor.y)
+        .monitor_from_point(cursor_x, cursor_y)
         .map_err(|e| e.to_string())?
         .or_else(|| window.current_monitor().ok().flatten())
         .or_else(|| window.primary_monitor().ok().flatten());
 
+    let mut placed = (cursor_x.round() as i32, cursor_y.round() as i32);
     if let Some(mon) = monitor {
         let scale = mon.scale_factor();
         let mon_pos = mon.position();
@@ -42,8 +55,8 @@ fn show_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
         let margin_phys = (EDGE_MARGIN_LOGICAL * scale).round() as i32;
 
         let (x, y) = positioning::clamp_overlay_origin(
-            cursor.x,
-            cursor.y,
+            cursor_x,
+            cursor_y,
             overlay_phys,
             overlay_phys,
             mon_pos.x,
@@ -52,14 +65,43 @@ fn show_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
             mon_size.height as i32,
             margin_phys,
         );
+        placed = (x, y);
         window
             .set_position(PhysicalPosition::new(x, y))
             .map_err(|e| e.to_string())?;
     }
 
+    LAST_SHOWN_MS.store(now_epoch_ms(), Ordering::SeqCst);
     window.show().map_err(|e| e.to_string())?;
-    window.set_focus().map_err(|e| e.to_string())?;
+    let _ = window.set_focus();
+    let _ = window.emit("orbit://opened", ());
+    eprintln!(
+        "[orbit-actions] overlay shown at ({}, {}) for cursor ({}, {})",
+        placed.0, placed.1, cursor_x, cursor_y
+    );
     Ok(())
+}
+
+fn show_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
+    let window = app
+        .get_webview_window("radial")
+        .ok_or_else(|| "Radial window not found".to_string())?;
+
+    let (cursor_x, cursor_y) = mouse_hold::current_cursor_pos().ok_or_else(|| {
+        window
+            .cursor_position()
+            .map(|p| (p.x, p.y))
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_else(|| "Cursor position unavailable".to_string())
+    }).or_else(|_| {
+        window
+            .cursor_position()
+            .map(|p| (p.x, p.y))
+            .map_err(|e| e.to_string())
+    })?;
+
+    show_radial_at(app, cursor_x, cursor_y)
 }
 
 fn toggle_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
@@ -85,6 +127,7 @@ fn execute_poc_action(app: AppHandle, action_id: String) -> Result<String, Strin
         return Err(format!("Unsupported PoC action: {action_id}"));
     }
 
+    eprintln!("[orbit-actions] PoC action executed: {action_id}");
     if let Some(window) = app.get_webview_window("radial") {
         let _ = window.hide();
     }
@@ -99,14 +142,34 @@ pub fn run() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
                     if event.state() == ShortcutState::Pressed {
-                        let _ = toggle_radial_at_cursor(app);
+                        if let Err(err) = toggle_radial_at_cursor(app) {
+                            eprintln!("[orbit-actions] shortcut toggle error: {err}");
+                        }
                     }
                 })
                 .build(),
         )
+        .on_window_event(|window, event| {
+            if window.label() == "radial" {
+                if let WindowEvent::Focused(false) = event {
+                    let elapsed = now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
+                    if elapsed >= BLUR_GRACE_MS {
+                        let _ = window.hide();
+                    }
+                }
+            }
+        })
         .setup(|app| {
-            let shortcut: Shortcut = DEFAULT_SHORTCUT.parse()?;
-            app.global_shortcut().register(shortcut)?;
+            match DEFAULT_SHORTCUT.parse::<Shortcut>() {
+                Ok(shortcut) => {
+                    if let Err(err) = app.global_shortcut().register(shortcut) {
+                        eprintln!("[orbit-actions] global shortcut warning ({DEFAULT_SHORTCUT}): {err}");
+                    }
+                }
+                Err(err) => {
+                    eprintln!("[orbit-actions] invalid default shortcut: {err}");
+                }
+            }
 
             let open_item =
                 MenuItemBuilder::with_id("open", "Abrir menu radial (Ctrl+Alt+Espaço)").build(app)?;
@@ -122,12 +185,14 @@ pub fn run() {
 
             TrayIconBuilder::new()
                 .icon(icon)
-                .tooltip("Orbit Actions (Ctrl+Alt+Espaço)")
+                .tooltip("Orbit Actions — Segure botão direito ou Ctrl+Alt+Espaço")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {
                     "open" => {
-                        let _ = show_radial_at_cursor(app);
+                        if let Err(err) = show_radial_at_cursor(app) {
+                            eprintln!("[orbit-actions] tray open error: {err}");
+                        }
                     }
                     "quit" => {
                         app.exit(0);
@@ -141,10 +206,32 @@ pub fn run() {
                         ..
                     } = event
                     {
-                        let _ = toggle_radial_at_cursor(tray.app_handle());
+                        if let Err(err) = toggle_radial_at_cursor(tray.app_handle()) {
+                            eprintln!("[orbit-actions] tray toggle error: {err}");
+                        }
                     }
                 })
                 .build(app)?;
+            eprintln!("[orbit-actions] tray icon ready");
+
+            let open_app = app.handle().clone();
+            let release_app = app.handle().clone();
+            mouse_hold::start_right_hold_listener(
+                move |x, y| {
+                    let handle = open_app.clone();
+                    let _ = open_app.run_on_main_thread(move || {
+                        if let Err(err) = show_radial_at(&handle, x, y) {
+                            eprintln!("[orbit-actions] show_radial_at error: {err}");
+                        }
+                    });
+                },
+                move || {
+                    if let Some(window) = release_app.get_webview_window("radial") {
+                        let _ = window.emit("orbit://hold-released", ());
+                    }
+                },
+            );
+            eprintln!("[orbit-actions] right-button hold listener active (260ms)");
 
             Ok(())
         })

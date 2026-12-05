@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_ACTIONS, type OrbitAction, type OrbitActionId } from "../data/defaultActions";
 import { ActionIcon } from "./ActionIcon";
 import { SaturnCore } from "./SaturnCore";
 
 interface RadialMenuProps {
   silent: boolean;
+  openToken: number;
+  releaseToken: number;
   onExecute: (actionId: OrbitActionId) => Promise<void>;
   onCancel: () => void;
 }
@@ -28,10 +30,21 @@ function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-export function RadialMenu({ silent, onExecute, onCancel }: RadialMenuProps) {
+export function RadialMenu({
+  silent,
+  openToken,
+  releaseToken,
+  onExecute,
+  onCancel,
+}: RadialMenuProps) {
   const [activeAction, setActiveAction] = useState<OrbitAction | null>(null);
   const [confirmedId, setConfirmedId] = useState<OrbitActionId | null>(null);
+  const activeActionRef = useRef<OrbitAction | null>(null);
+  const confirmedIdRef = useRef<OrbitActionId | null>(null);
   const timerRef = useRef<number | null>(null);
+
+  activeActionRef.current = activeAction;
+  confirmedIdRef.current = confirmedId;
 
   useEffect(() => {
     return () => {
@@ -41,23 +54,48 @@ export function RadialMenu({ silent, onExecute, onCancel }: RadialMenuProps) {
     };
   }, []);
 
-  const handleSelect = (action: OrbitAction) => {
-    if (confirmedId !== null) return;
-    setConfirmedId(action.id);
-    setActiveAction(action);
-    timerRef.current = window.setTimeout(() => {
-      void onExecute(action.id).finally(() => {
-        setConfirmedId(null);
-      });
-    }, 130);
-  };
+  const handleSelect = useCallback(
+    (action: OrbitAction) => {
+      if (confirmedIdRef.current !== null) return;
+      confirmedIdRef.current = action.id;
+      setConfirmedId(action.id);
+      setActiveAction(action);
+      timerRef.current = window.setTimeout(() => {
+        void onExecute(action.id).finally(() => {
+          confirmedIdRef.current = null;
+          setConfirmedId(null);
+        });
+      }, 130);
+    },
+    [onExecute],
+  );
+
+  useEffect(() => {
+    if (openToken === 0) return;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    confirmedIdRef.current = null;
+    activeActionRef.current = null;
+    setConfirmedId(null);
+    setActiveAction(null);
+  }, [openToken]);
+
+  useEffect(() => {
+    if (releaseToken === 0) return;
+    const selected = activeActionRef.current;
+    if (selected !== null) {
+      handleSelect(selected);
+    }
+  }, [releaseToken, handleSelect]);
 
   const centerTitle = confirmedId
     ? activeAction?.label ?? "Executado"
     : activeAction?.label ?? "Orbit Actions";
   const centerHint = confirmedId
     ? "Confirmado"
-    : activeAction?.hint ?? "Esc ou centro cancela";
+    : activeAction?.hint ?? "Solte na ação ou clique";
 
   return (
     <div
