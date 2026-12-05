@@ -1,7 +1,7 @@
 # Status do Projeto — Orbit Actions
 
 **Última atualização:** 2026-12-05  
-**Fase atual:** Ambiente preparado para receber o design do Google Stitch (sem implementação definitiva ou código de aplicativo).
+**Fase atual:** Design do Google Stitch recebido, preservado e analisado (`orbit-design`); aguardando aprovação dos ajustes de design e escolha da arquitetura desktop (`orbit-plan`).
 
 ## 1. Resumo da Auditoria do Ambiente
 
@@ -20,7 +20,9 @@
 | :--- | :--- | :--- |
 | Workspace mínimo (`AGENTS.md`, `README.md`, `DESIGN.md`, `docs/`, `.github/`, `.gitignore`, `.editorconfig`) | Configurado e Validado | Estrutura enxuta criada sem código de aplicativo. |
 | 7 Skills em `.agents/skills/` (`orbit-plan`, `orbit-design`, `orbit-build`, `orbit-fix`, `orbit-quality`, `orbit-release`, `orbit-community`) | Configurado e Validado | Frontmatter YAML e seções operacionais verificados. |
-| Referências originais (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Movido intacto (`1.104.240` bytes), sem extração nem alteração. |
+| Entrega oficial do Google Stitch (`docs/design/references/stitch_orbit_actions_interface_design.zip`) | Configurado e Validado | Preservado intacto (`79.259` bytes, 11 telas HTML + `orbit_actions_saturn_design_system.md`); análise e tokens registrados em `DESIGN.md`. |
+| Referências conceituais anteriores (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Preservado intacto (`1.104.240` bytes) como histórico conceitual. |
+| Ajustes de design + escolha de arquitetura desktop | Pendente | Aguarda aprovação agrupada do proprietário (`Tauri v2 + Rust + React` vs `Electron + React` vs `C# + .NET`). |
 | Repositório Git local (branch `main`) | Configurado e Validado | Inicializado localmente com commit inicial na branch `main` (sem remoto configurado). |
 | Identidade Git local (`user.name` / `user.email`) e primeiro commit | Configurado e Validado | `user.name`: `td9251156-creator`; `user.email` provisório `td9251156-creator@users.noreply.github.com` — ajustar para o formato completo `ID+td9251156-creator@users.noreply.github.com` ou e-mail verificado antes do 1º push. |
 | Google Stitch MCP | Opcional / Dispensado por ora | Design será enviado via arquivos/ZIP; Stitch MCP dispensado por enquanto. |
@@ -43,4 +45,4 @@
 
 ## 5. Próximo Passo
 
-Aguardar o envio do design pelo **Google Stitch** (link, MCP ou arquivos) e executar a skill `orbit-design` para extrair tokens, componentes e preparar a comparação objetiva de arquitetura (`orbit-plan`).
+Obter aprovação agrupada do proprietário para os ajustes do design (atalho padrão no Windows, tema padrão Lunar + toggle Silent, 8 posições) e para a arquitetura desktop (`Tauri v2 + Rust + React` recomendada), iniciando por uma prova de conceito (PoC) nativa curta no Windows real.
