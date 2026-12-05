@@ -24,8 +24,9 @@ mod win {
 
     enum WorkerMsg {
         Start { gen_id: u64, x: i32, y: i32 },
+        Move { x: i32, y: i32 },
         Cancel,
-        Release,
+        Release { x: i32, y: i32 },
     }
 
     static IS_DOWN: AtomicBool = AtomicBool::new(false);
@@ -66,13 +67,22 @@ mod win {
                         let _ = tx.send(WorkerMsg::Start { gen_id, x, y });
                     }
                 } else if msg == WM_MOUSEMOVE {
-                    if IS_DOWN.load(Ordering::SeqCst) && !OPENED_BY_HOLD.load(Ordering::SeqCst) {
-                        let dx = info.pt.x - DOWN_X.load(Ordering::SeqCst);
-                        let dy = info.pt.y - DOWN_Y.load(Ordering::SeqCst);
-                        if !within_drag_tolerance(dx, dy, DRAG_TOLERANCE_PX) {
-                            GENERATION.fetch_add(1, Ordering::SeqCst);
+                    if IS_DOWN.load(Ordering::SeqCst) {
+                        if OPENED_BY_HOLD.load(Ordering::SeqCst) {
                             if let Some(tx) = WORKER_TX.get() {
-                                let _ = tx.send(WorkerMsg::Cancel);
+                                let _ = tx.send(WorkerMsg::Move {
+                                    x: info.pt.x,
+                                    y: info.pt.y,
+                                });
+                            }
+                        } else {
+                            let dx = info.pt.x - DOWN_X.load(Ordering::SeqCst);
+                            let dy = info.pt.y - DOWN_Y.load(Ordering::SeqCst);
+                            if !within_drag_tolerance(dx, dy, DRAG_TOLERANCE_PX) {
+                                GENERATION.fetch_add(1, Ordering::SeqCst);
+                                if let Some(tx) = WORKER_TX.get() {
+                                    let _ = tx.send(WorkerMsg::Cancel);
+                                }
                             }
                         }
                     }
@@ -81,7 +91,10 @@ mod win {
                     GENERATION.fetch_add(1, Ordering::SeqCst);
                     if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
                         if let Some(tx) = WORKER_TX.get() {
-                            let _ = tx.send(WorkerMsg::Release);
+                            let _ = tx.send(WorkerMsg::Release {
+                                x: info.pt.x,
+                                y: info.pt.y,
+                            });
                         }
                         return 1;
                     }
@@ -94,10 +107,14 @@ mod win {
         CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param)
     }
 
-    pub fn start_right_hold_listener<FOpen, FRelease>(on_hold_open: FOpen, on_hold_release: FRelease)
-    where
+    pub fn start_right_hold_listener<FOpen, FMove, FRelease>(
+        on_hold_open: FOpen,
+        on_hold_move: FMove,
+        on_hold_release: FRelease,
+    ) where
         FOpen: Fn(f64, f64) + Send + 'static,
-        FRelease: Fn() + Send + 'static,
+        FMove: Fn(f64, f64) + Send + 'static,
+        FRelease: Fn(f64, f64) + Send + 'static,
     {
         let (tx, rx) = mpsc::channel::<WorkerMsg>();
         if WORKER_TX.set(tx).is_err() {
@@ -136,12 +153,15 @@ mod win {
                         WorkerMsg::Start { gen_id, x, y } => {
                             pending = Some((gen_id, x, y));
                         }
+                        WorkerMsg::Move { x, y } => {
+                            on_hold_move(x as f64, y as f64);
+                        }
                         WorkerMsg::Cancel => {
                             pending = None;
                         }
-                        WorkerMsg::Release => {
+                        WorkerMsg::Release { x, y } => {
                             pending = None;
-                            on_hold_release();
+                            on_hold_release(x as f64, y as f64);
                         }
                     }
                 }
@@ -175,10 +195,14 @@ mod win {
         None
     }
 
-    pub fn start_right_hold_listener<FOpen, FRelease>(_on_hold_open: FOpen, _on_hold_release: FRelease)
-    where
+    pub fn start_right_hold_listener<FOpen, FMove, FRelease>(
+        _on_hold_open: FOpen,
+        _on_hold_move: FMove,
+        _on_hold_release: FRelease,
+    ) where
         FOpen: Fn(f64, f64) + Send + 'static,
-        FRelease: Fn() + Send + 'static,
+        FMove: Fn(f64, f64) + Send + 'static,
+        FRelease: Fn(f64, f64) + Send + 'static,
     {
     }
 }

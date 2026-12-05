@@ -31,7 +31,7 @@
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
-| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Build/Testes/Lint) | `npm.cmd run build` (`PASS`), `cargo test --offline` (7/7 `PASS`, incluindo `mouse_hold`), `cargo clippy --offline -- -D warnings` (`PASS`). Ativação principal por segurar botão direito (`>= 260ms`) + janela de graça de foco (`350ms`). |
+| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Standalone) | `npm.cmd run build` (`PASS`), `cargo test --offline` (8/8 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --debug --no-bundle` (`PASS`). Atalho local `Abrir_Orbit_Actions.bat` criado para execução na área de trabalho real do Windows. |
 | GitHub CLI (`gh`) / Repositório remoto | Pendente / Opcional | Instalar/autenticar apenas quando conectar ao GitHub. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
@@ -44,8 +44,9 @@
 ## 4. Bloqueios e Limitações Conhecidas
 
 - **Sandbox do terminal:** acesso a diretórios fora do workspace (`AppData\Roaming\JetBrains`, `~/.gemini/config/mcp_config.json`, `agy.exe`) e chamadas WMI/CIM foram bloqueados pela política de sandbox; nenhuma configuração global foi alterada.
+- **Sandbox / Desktop isolado do agente:** comandos iniciados pelo agente rodam no desktop isolado `WinSta0\exebox-...`, não visível na área de trabalho real (`WinSta0\Default`). Para testes visuais reais no Windows, usar o executável standalone via `Abrir_Orbit_Actions.bat`.
 - **Memória RAM limitada (7,8 GB):** evitar abrir múltiplos IDEs em paralelo e manter MCPs pesados desativados até uso efetivo.
 
 ## 5. Próximo Passo
 
-Executar o teste interativo ao vivo da PoC no Windows desktop (`npm.cmd run tauri dev`) para validar ativação ao **segurar botão direito (`>= 260ms`)**, transparência do overlay, posicionamento sob o cursor sem roubar foco indevidamente, bordas/DPI, cancelamento (`Esc` / `Safe Center`) e bandeja do sistema (`Orbit Sigil`).
+Executar [Abrir_Orbit_Actions.bat](../../Abrir_Orbit_Actions.bat) diretamente no Windows Explorer (na área de trabalho real `WinSta0\Default`) para validar a abertura imediata, o gesto **segurar botão direito (`>= 260ms`) → deslizar na zona de 45° → soltar**, transparência do overlay, bordas/DPI e bandeja do sistema (`Orbit Sigil`).

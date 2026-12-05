@@ -1,8 +1,9 @@
 mod mouse_hold;
 mod positioning;
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+use serde::Serialize;
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -16,6 +17,9 @@ const BLUR_GRACE_MS: u64 = 350;
 const DEFAULT_SHORTCUT: &str = "Ctrl+Alt+Space";
 
 static LAST_SHOWN_MS: AtomicU64 = AtomicU64::new(0);
+static OVERLAY_ORIGIN_X: AtomicI32 = AtomicI32::new(0);
+static OVERLAY_ORIGIN_Y: AtomicI32 = AtomicI32::new(0);
+static OVERLAY_SCALE_MILLI: AtomicU64 = AtomicU64::new(1000);
 
 const ALLOWED_POC_ACTIONS: &[&str] = &[
     "copy",
@@ -28,11 +32,26 @@ const ALLOWED_POC_ACTIONS: &[&str] = &[
     "undo",
 ];
 
+#[derive(Clone, Serialize)]
+struct CursorPayload {
+    x: f64,
+    y: f64,
+}
+
 fn now_epoch_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+fn to_overlay_payload(screen_x: f64, screen_y: f64) -> CursorPayload {
+    let origin_x = OVERLAY_ORIGIN_X.load(Ordering::SeqCst);
+    let origin_y = OVERLAY_ORIGIN_Y.load(Ordering::SeqCst);
+    let scale = (OVERLAY_SCALE_MILLI.load(Ordering::SeqCst) as f64) / 1000.0;
+    let (x, y) =
+        positioning::screen_to_overlay_logical(screen_x, screen_y, origin_x, origin_y, scale);
+    CursorPayload { x, y }
 }
 
 fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), String> {
@@ -66,6 +85,9 @@ fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), S
             margin_phys,
         );
         placed = (x, y);
+        OVERLAY_ORIGIN_X.store(x, Ordering::SeqCst);
+        OVERLAY_ORIGIN_Y.store(y, Ordering::SeqCst);
+        OVERLAY_SCALE_MILLI.store((scale * 1000.0).round() as u64, Ordering::SeqCst);
         window
             .set_position(PhysicalPosition::new(x, y))
             .map_err(|e| e.to_string())?;
@@ -87,19 +109,13 @@ fn show_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
         .get_webview_window("radial")
         .ok_or_else(|| "Radial window not found".to_string())?;
 
-    let (cursor_x, cursor_y) = mouse_hold::current_cursor_pos().ok_or_else(|| {
-        window
+    let (cursor_x, cursor_y) = match mouse_hold::current_cursor_pos() {
+        Some(pos) => pos,
+        None => window
             .cursor_position()
             .map(|p| (p.x, p.y))
-            .err()
-            .map(|e| e.to_string())
-            .unwrap_or_else(|| "Cursor position unavailable".to_string())
-    }).or_else(|_| {
-        window
-            .cursor_position()
-            .map(|p| (p.x, p.y))
-            .map_err(|e| e.to_string())
-    })?;
+            .map_err(|e| e.to_string())?,
+    };
 
     show_radial_at(app, cursor_x, cursor_y)
 }
@@ -215,6 +231,7 @@ pub fn run() {
             eprintln!("[orbit-actions] tray icon ready");
 
             let open_app = app.handle().clone();
+            let move_app = app.handle().clone();
             let release_app = app.handle().clone();
             mouse_hold::start_right_hold_listener(
                 move |x, y| {
@@ -225,13 +242,23 @@ pub fn run() {
                         }
                     });
                 },
-                move || {
+                move |x, y| {
+                    if let Some(window) = move_app.get_webview_window("radial") {
+                        let _ = window.emit("orbit://cursor-move", to_overlay_payload(x, y));
+                    }
+                },
+                move |x, y| {
                     if let Some(window) = release_app.get_webview_window("radial") {
-                        let _ = window.emit("orbit://hold-released", ());
+                        let _ = window.emit("orbit://hold-released", to_overlay_payload(x, y));
                     }
                 },
             );
             eprintln!("[orbit-actions] right-button hold listener active (260ms)");
+
+            let startup_app = app.handle().clone();
+            let _ = app.handle().run_on_main_thread(move || {
+                let _ = show_radial_at_cursor(&startup_app);
+            });
 
             Ok(())
         })

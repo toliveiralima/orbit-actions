@@ -4,12 +4,24 @@ import { listen } from "@tauri-apps/api/event";
 import { RadialMenu } from "./components/RadialMenu";
 import type { OrbitActionId } from "./data/defaultActions";
 
+interface CursorPayload {
+  x: number;
+  y: number;
+}
+
+export interface ReleaseEvent {
+  token: number;
+  x: number;
+  y: number;
+}
+
 const isTauriRuntime = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function App() {
   const [openToken, setOpenToken] = useState(0);
-  const [releaseToken, setReleaseToken] = useState(0);
+  const [pointerPos, setPointerPos] = useState<CursorPayload | null>(null);
+  const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
 
   const hideOverlay = useCallback(async () => {
     if (isTauriRuntime()) {
@@ -41,12 +53,25 @@ export function App() {
     if (!isTauriRuntime()) return;
 
     let active = true;
+    let releaseSeq = 0;
     const unlistenPromises = [
       listen("orbit://opened", () => {
-        if (active) setOpenToken((n) => n + 1);
+        if (!active) return;
+        setPointerPos(null);
+        setOpenToken((n) => n + 1);
       }),
-      listen("orbit://hold-released", () => {
-        if (active) setReleaseToken((n) => n + 1);
+      listen<CursorPayload>("orbit://cursor-move", (event) => {
+        if (!active) return;
+        setPointerPos(event.payload);
+      }),
+      listen<CursorPayload>("orbit://hold-released", (event) => {
+        if (!active) return;
+        releaseSeq += 1;
+        setReleaseEvent({
+          token: releaseSeq,
+          x: event.payload.x,
+          y: event.payload.y,
+        });
       }),
     ];
 
@@ -61,11 +86,12 @@ export function App() {
   }, []);
 
   return (
-    <main data-theme="lunar">
+    <main data-theme="lunar" onContextMenu={(e) => e.preventDefault()}>
       <RadialMenu
         silent={false}
         openToken={openToken}
-        releaseToken={releaseToken}
+        pointerPos={pointerPos}
+        releaseEvent={releaseEvent}
         onExecute={executeAction}
         onCancel={() => void hideOverlay()}
       />

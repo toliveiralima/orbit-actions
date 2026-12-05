@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReleaseEvent } from "../App";
 import { DEFAULT_ACTIONS, type OrbitAction, type OrbitActionId } from "../data/defaultActions";
 import { ActionIcon } from "./ActionIcon";
 import { SaturnCore } from "./SaturnCore";
@@ -6,12 +7,16 @@ import { SaturnCore } from "./SaturnCore";
 interface RadialMenuProps {
   silent: boolean;
   openToken: number;
-  releaseToken: number;
+  pointerPos: { x: number; y: number } | null;
+  releaseEvent: ReleaseEvent | null;
   onExecute: (actionId: OrbitActionId) => Promise<void>;
   onCancel: () => void;
 }
 
 const CENTER = 190;
+const WINDOW_CENTER = 200;
+const SAFE_CENTER_RADIUS = 74;
+const MAX_RING_RADIUS = 210;
 const ORBIT_RADIUS = 136;
 const ARC_RADIUS = 181;
 const SECTOR_HALF_DEG = 20;
@@ -30,10 +35,31 @@ function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
+/**
+ * Resolves which of the 8 fixed 45-degree orbital sectors contains `(overlayX, overlayY)`
+ * inside the 400x400 logical overlay window. Returns `null` in the Safe Center or outside.
+ */
+function resolveActionAtPoint(overlayX: number, overlayY: number): OrbitAction | null {
+  const dx = overlayX - WINDOW_CENTER;
+  const dy = overlayY - WINDOW_CENTER;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist <= SAFE_CENTER_RADIUS || dist > MAX_RING_RADIUS) {
+    return null;
+  }
+
+  let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  // Map angle to [0, 360) starting at -90 deg (12 o'clock)
+  deg = ((deg + 90 + 22.5) % 360 + 360) % 360;
+  const index = Math.floor(deg / 45) % DEFAULT_ACTIONS.length;
+  return DEFAULT_ACTIONS[index] ?? null;
+}
+
 export function RadialMenu({
   silent,
   openToken,
-  releaseToken,
+  pointerPos,
+  releaseEvent,
   onExecute,
   onCancel,
 }: RadialMenuProps) {
@@ -65,7 +91,7 @@ export function RadialMenu({
           confirmedIdRef.current = null;
           setConfirmedId(null);
         });
-      }, 130);
+      }, 170);
     },
     [onExecute],
   );
@@ -83,12 +109,18 @@ export function RadialMenu({
   }, [openToken]);
 
   useEffect(() => {
-    if (releaseToken === 0) return;
-    const selected = activeActionRef.current;
+    if (pointerPos === null || confirmedIdRef.current !== null) return;
+    setActiveAction(resolveActionAtPoint(pointerPos.x, pointerPos.y));
+  }, [pointerPos]);
+
+  useEffect(() => {
+    if (releaseEvent === null) return;
+    const selected =
+      resolveActionAtPoint(releaseEvent.x, releaseEvent.y) ?? activeActionRef.current;
     if (selected !== null) {
       handleSelect(selected);
     }
-  }, [releaseToken, handleSelect]);
+  }, [releaseEvent, handleSelect]);
 
   const centerTitle = confirmedId
     ? activeAction?.label ?? "Executado"
@@ -100,6 +132,11 @@ export function RadialMenu({
   return (
     <div
       className="orbit-backdrop"
+      onMouseMove={(e) => {
+        if (confirmedIdRef.current !== null) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        setActiveAction(resolveActionAtPoint(e.clientX - rect.left, e.clientY - rect.top));
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onCancel();
@@ -185,7 +222,6 @@ export function RadialMenu({
               data-confirmed={isConfirmed}
               aria-label={`${action.label} — ${action.hint}`}
               onMouseEnter={() => setActiveAction(action)}
-              onMouseLeave={() => setActiveAction((prev) => (prev?.id === action.id ? null : prev))}
               onFocus={() => setActiveAction(action)}
               onBlur={() => setActiveAction((prev) => (prev?.id === action.id ? null : prev))}
               onClick={() => handleSelect(action)}
