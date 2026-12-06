@@ -1,8 +1,9 @@
 [package]
 name = "orbit-actions"
-version = "0.1.0"
-description = "Orbit Actions — radial productivity menu with Saturn identity"
-authors = ["td9251156-creator"]
+version = "0.1.0-alpha.1"
+description = "A free and open-source Windows radial action launcher with the Saturn Design System"
+authors = ["Thiago Oliveira Lima"]
+repository = "https://github.com/toliveiralima/orbit-actions"
 edition = "2021"
 
 [lib]

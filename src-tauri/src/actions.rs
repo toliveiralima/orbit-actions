@@ -50,8 +50,8 @@ mod platform {
     use windows_sys::Win32::System::Memory::{GlobalLock, GlobalUnlock};
     use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT,
-        KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VK_CONTROL, VK_LWIN, VK_MENU, VK_SHIFT,
+        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS,
+        KEYEVENTF_KEYUP, VK_CONTROL, VK_LWIN, VK_MENU, VK_SHIFT,
     };
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -118,8 +118,7 @@ mod platform {
         let class_name = window_class_name(fg);
         let prev = TARGET_HWND.load(Ordering::SeqCst) as HWND;
         let prev_valid = !prev.is_null() && unsafe { IsWindow(prev) } != 0;
-        if prev_valid
-            && (class_name == "Shell_TrayWnd" || class_name == "NotifyIconOverflowWindow")
+        if prev_valid && (class_name == "Shell_TrayWnd" || class_name == "NotifyIconOverflowWindow")
         {
             return;
         }
@@ -344,8 +343,8 @@ mod tests {
     #[test]
     fn accepts_valid_http_and_https_urls() {
         assert_eq!(
-            resolve_safe_url_from_clipboard("https://github.com/td9251156-creator"),
-            "https://github.com/td9251156-creator"
+            resolve_safe_url_from_clipboard("https://github.com/toliveiralima/orbit-actions"),
+            "https://github.com/toliveiralima/orbit-actions"
         );
         assert_eq!(
             resolve_safe_url_from_clipboard("  \"http://example.com/docs?q=1\"  "),
@@ -375,6 +374,9 @@ mod tests {
             resolve_safe_url_from_clipboard("texto qualquer copiado"),
             "https://www.google.com"
         );
-        assert_eq!(resolve_safe_url_from_clipboard(""), "https://www.google.com");
+        assert_eq!(
+            resolve_safe_url_from_clipboard(""),
+            "https://www.google.com"
+        );
     }
 }

@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report an unexpected behavior or crash on Windows
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue in Orbit Actions. Please never include personal data, tokens, or secrets.
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit
+      placeholder: "e.g. v0.1.0-alpha.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows Version & DPI Scale
+      placeholder: "e.g. Windows 11 24H2, 125% DPI, 1 monitor"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. Hold right mouse button...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

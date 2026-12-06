@@ -3,9 +3,9 @@ mod autostart;
 mod mouse_hold;
 mod positioning;
 
+use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
-use serde::Serialize;
 use tauri::{
     menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -213,7 +213,8 @@ pub fn run() {
         .on_window_event(|window, event| {
             if window.label() == "radial" {
                 if let WindowEvent::Focused(false) = event {
-                    let elapsed = now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
+                    let elapsed =
+                        now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
                     if !mouse_hold::is_holding()
                         && !EXECUTING_ACTION.load(Ordering::SeqCst)
                         && elapsed >= BLUR_GRACE_MS
@@ -227,7 +228,9 @@ pub fn run() {
             match DEFAULT_SHORTCUT.parse::<Shortcut>() {
                 Ok(shortcut) => {
                     if let Err(err) = app.global_shortcut().register(shortcut) {
-                        eprintln!("[orbit-actions] global shortcut warning ({DEFAULT_SHORTCUT}): {err}");
+                        eprintln!(
+                            "[orbit-actions] global shortcut warning ({DEFAULT_SHORTCUT}): {err}"
+                        );
                     }
                 }
                 Err(err) => {
@@ -238,8 +241,8 @@ pub fn run() {
             let open_item =
                 MenuItemBuilder::with_id("open", "Abrir menu radial (Segurar botão direito)")
                     .build(app)?;
-            let lunar_item = MenuItemBuilder::with_id("theme_lunar", "Tema: Lunar (padrão)")
-                .build(app)?;
+            let lunar_item =
+                MenuItemBuilder::with_id("theme_lunar", "Tema: Lunar (padrão)").build(app)?;
             let alchemy_item =
                 MenuItemBuilder::with_id("theme_alchemy", "Tema: Alchemy").build(app)?;
             let silent_item =

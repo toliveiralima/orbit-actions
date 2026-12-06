@@ -1,7 +1,17 @@
 {
   "name": "orbit-actions",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
+  "description": "A free and open-source Windows radial action launcher designed to streamline workflows, reduce unnecessary clicks, and improve everyday productivity.",
+  "author": "Thiago Oliveira Lima",
+  "homepage": "https://github.com/toliveiralima/orbit-actions",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toliveiralima/orbit-actions.git"
+  },
+  "bugs": {
+    "url": "https://github.com/toliveiralima/orbit-actions/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,0 +1,24 @@
+name: Feature Request
+description: Propose an improvement aligned with Orbit Actions' simplicity and local-first principles
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What real user problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution (Simple & Lightweight)
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Alignment
+      options:
+        - label: Works 100% offline / local-first without telemetry
+        - label: Preserves spatial muscle memory (no auto-reordering or hover-activation)

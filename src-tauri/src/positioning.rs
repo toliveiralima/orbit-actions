@@ -77,7 +77,13 @@ mod tests {
 
     #[test]
     fn converts_screen_coords_to_logical_overlay() {
-        assert_eq!(screen_to_overlay_logical(960.0, 540.0, 760, 340, 1.0), (200.0, 200.0));
-        assert_eq!(screen_to_overlay_logical(1060.0, 640.0, 760, 340, 1.5), (200.0, 200.0));
+        assert_eq!(
+            screen_to_overlay_logical(960.0, 540.0, 760, 340, 1.0),
+            (200.0, 200.0)
+        );
+        assert_eq!(
+            screen_to_overlay_logical(1060.0, 640.0, 760, 340, 1.5),
+            (200.0, 200.0)
+        );
     }
 }

@@ -1,7 +1,7 @@
 # Status do Projeto — Orbit Actions
 
-**Última atualização:** 2026-12-05  
-**Fase atual:** PoC nativa (`Tauri v2 + Rust + React`) construída e validada em build/testes/Clippy; pronta para teste interativo ao vivo no Windows desktop.
+**Última atualização:** 2026-12-06  
+**Fase atual:** Preparação profissional para publicação no GitHub (`v0.1.0-alpha.1` — `toliveiralima/orbit-actions`), aguardando decisões finais do mantenedor (licença, redistribuição dos ZIPs e autenticação `gh`).
 
 ## 1. Resumo da Auditoria do Ambiente
 
@@ -26,13 +26,14 @@
 | Referências conceituais anteriores (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Preservado intacto (`1.104.240` bytes) como histórico conceitual. |
 | Ajustes de design + escolha de arquitetura desktop | Configurado e Validado | Aprovado: `Tauri v2 + Rust + React`, `Lunar + toggle Silent + Alchemy`, 8 posições, atalho padrão `Ctrl + Alt + Espaço`. |
 | Repositório Git local (branch `main`) | Configurado e Validado | Inicializado localmente com commit inicial na branch `main` (sem remoto configurado). |
-| Identidade Git local (`user.name` / `user.email`) e primeiro commit | Configurado e Validado | `user.name`: `td9251156-creator`; `user.email` provisório `td9251156-creator@users.noreply.github.com` — ajustar para o formato completo `ID+td9251156-creator@users.noreply.github.com` ou e-mail verificado antes do 1º push. |
+| Identidade Git local (`user.name` / `user.email`) e backup | Parcial | `user.name` atualizado para `Thiago Oliveira Lima`; branch `backup/pre-github-publication` + backup do `.exe` (`d99d701`) validados. E-mail oficial `toliveiralima` pendente antes do 1º push. |
 | Google Stitch MCP | Opcional / Dispensado por ora | Design será enviado via arquivos/ZIP; Stitch MCP dispensado por enquanto. |
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
 | PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Ações Reais + Release GUI) | `npm.cmd run build` (`PASS`), `cargo test --offline` (14/14 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `PE Subsystem = 2` Windows GUI). 8 ações reais implementadas em `actions.rs` com restauração de foco (`SetForegroundWindow`) e ordenação ergonômica horária a partir de 12h. |
-| GitHub CLI (`gh`) / Repositório remoto | Pendente / Opcional | Instalar/autenticar apenas quando conectar ao GitHub. |
+| GitHub CLI (`gh`) / Repositório remoto | Pendente (`BLOCKED` p/ push) | `gh` CLI não instalado; remoto `toliveiralima/orbit-actions` ainda não conectado. |
+| Documentação internacional, governança `.github/` e CI Windows | Configurado | `README.md`, `README.pt-BR.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `THIRD_PARTY_NOTICES.md`, `docs/*` e `.github/workflows/ci.yml` prontos. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
 
@@ -49,4 +50,4 @@
 
 ## 5. Próximo Passo
 
-Abrir [Orbit Actions.lnk](../../Orbit%20Actions.lnk) (no Windows Explorer) para iniciar a versão atualizada e testar ao vivo as 8 ações reais na área de trabalho (`Copiar`, `Buscar`, `Capturar`, `Nova nota`, `Colar`, `Pasta`, `Desfazer`, `Abrir link`).
+Consultar [docs/GITHUB-PUBLICATION.md](GITHUB-PUBLICATION.md) e aprovar o bloco final de decisões (licença `Apache-2.0`, tratamento dos 2 ZIPs de referência, instalação/login do `gh` CLI como `toliveiralima` e 1º push privado).

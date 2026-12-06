@@ -100,10 +100,10 @@ mod tests {
 
     #[test]
     fn quotes_executable_path_with_spaces() {
-        let cmd = format_autostart_command(r"D:\Trabalho\Projetos\ORBIT ACTIONS\orbit-actions.exe");
+        let cmd = format_autostart_command(r"C:\Program Files\Orbit Actions\orbit-actions.exe");
         assert_eq!(
             cmd,
-            "\"D:\\Trabalho\\Projetos\\ORBIT ACTIONS\\orbit-actions.exe\" --autostart"
+            "\"C:\\Program Files\\Orbit Actions\\orbit-actions.exe\" --autostart"
         );
     }
 
