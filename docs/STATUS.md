@@ -26,13 +26,14 @@
 | Referências conceituais anteriores (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Preservado intacto (`1.104.240` bytes) como histórico conceitual. |
 | Ajustes de design + escolha de arquitetura desktop | Configurado e Validado | Aprovado: `Tauri v2 + Rust + React`, `Lunar + toggle Silent + Alchemy`, 8 posições, atalho padrão `Ctrl + Alt + Espaço`. |
 | Repositório Git local (branch `main`) | Configurado e Validado | Inicializado localmente com commit inicial na branch `main` (sem remoto configurado). |
-| Identidade Git local (`user.name` / `user.email`) e backup | Parcial | `user.name` atualizado para `Thiago Oliveira Lima`; branch `backup/pre-github-publication` + backup do `.exe` (`d99d701`) validados. E-mail oficial `toliveiralima` pendente antes do 1º push. |
+| Identidade Git local (`user.name` / `user.email`) e backup | Parcial | `user.name` atualizado para `Thiago Oliveira Lima`; branch `backup/pre-github-publication` + backup do `.exe` (`d99d701`) validados; licença `Apache-2.0` e `2A` aplicadas. E-mail oficial `toliveiralima` pendente após autenticação no `gh`. |
 | Google Stitch MCP | Opcional / Dispensado por ora | Design será enviado via arquivos/ZIP; Stitch MCP dispensado por enquanto. |
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
 | PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Ações Reais + Release GUI) | `npm.cmd run build` (`PASS`), `cargo test --offline` (14/14 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `PE Subsystem = 2` Windows GUI). 8 ações reais implementadas em `actions.rs` com restauração de foco (`SetForegroundWindow`) e ordenação ergonômica horária a partir de 12h. |
-| GitHub CLI (`gh`) / Repositório remoto | Pendente (`BLOCKED` p/ push) | `gh` CLI não instalado; remoto `toliveiralima/orbit-actions` ainda não conectado. |
+| Licença `Apache-2.0` e arquivos ZIP de referência | Concluído (`main`) | `LICENSE`, `NOTICE` e SPDX aplicados (`Apache-2.0`); ZIPs removidos do rastreamento da `main` (`2A`) e preservados apenas localmente. |
+| GitHub CLI (`gh`) / Repositório remoto | Em andamento | Instalação do `gh`, login `toliveiralima`, criação `--private` de `toliveiralima/orbit-actions` e 1º push privado aprovados. |
 | Documentação internacional, governança `.github/` e CI Windows | Configurado | `README.md`, `README.pt-BR.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `THIRD_PARTY_NOTICES.md`, `docs/*` e `.github/workflows/ci.yml` prontos. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
@@ -50,4 +51,4 @@
 
 ## 5. Próximo Passo
 
-Consultar [docs/GITHUB-PUBLICATION.md](GITHUB-PUBLICATION.md) e aprovar o bloco final de decisões (licença `Apache-2.0`, tratamento dos 2 ZIPs de referência, instalação/login do `gh` CLI como `toliveiralima` e 1º push privado).
+Consultar [docs/GITHUB-PUBLICATION.md](GITHUB-PUBLICATION.md), concluir a instalação/autenticação do `gh` CLI como `toliveiralima`, realizar o 1º push privado para validar o `Windows CI` e preparar o draft prerelease (`v0.1.0-alpha.1`) antes da confirmação de visibilidade pública.

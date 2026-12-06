@@ -50,5 +50,5 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 ## Licença e Créditos
 
-- **Licença:** pendente de aprovação definitiva pelo mantenedor (`Apache-2.0` recomendada — compatibilidade verificada em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **Licença:** **Apache License 2.0** ([LICENSE](LICENSE) | [NOTICE](NOTICE) | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **Autor e mantenedor:** **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)).

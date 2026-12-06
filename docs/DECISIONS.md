@@ -25,9 +25,9 @@ Registro objetivo das decisões aprovadas e das definições em aberto.
 | 2026-12-05 | Arquitetura Desktop | Aprovado **Tauri v2 + Rust + React (TypeScript)**, iniciando por uma prova de conceito (PoC) nativa curta no Windows real. | Menor uso de RAM (~40-90 MB) aproveitando WebView2 já instalado e reuso direto dos tokens/SVGs do Stitch. Requer Rustup + VS 2022 C++ Build Tools (custo zero); RustRover (Non-Commercial) adiado para pós-PoC. |
 | 2026-12-06 | Versionamento e Segurança Pré-Publicação | Versão inicial definida como `v0.1.0-alpha.1`; CSP rígida habilitada em `tauri.conf.json`; backup local criado na branch `backup/pre-github-publication` (commit `d99d701`). | Prepara repositório para CI Windows gratuito e futura revisão pública sem alterar comportamento nativo. |
 
+| 2026-12-06 | Licença Apache-2.0 e Tratamento dos ZIPs (`2A`) | Adotada oficialmente a licença **Apache License 2.0** (`LICENSE`, `NOTICE`, metadados SPDX); removidos os dois ZIPs de referência do rastreamento da branch `main` (`git rm --cached`), mantendo o repositório privado até resolução do histórico anterior (`9c47732` e `21854e6`). | Garante conformidade OSI, atribuições completas e isolamento seguro antes de eventual exposição pública. |
+
 ## Decisões Pendentes
 
-- **Licença open source definitiva:** avaliar aprovação final para `Apache-2.0` (recomendada e compatível com as dependências auditadas) antes de expor publicamente.
-- **Redistribuição dos ZIPs de referência:** decidir antes de tornar público se os arquivos em `docs/design/references/*.zip` (já presentes nos commits `9c47732` e `21854e6`) permanecem ou são removidos da branch `main`.
-- **GitHub CLI (`gh`), autenticação `toliveiralima` e visibilidade:** instalar `gh`, autenticar, configurar e-mail da conta `toliveiralima`, fazer 1º push privado e validar antes de tornar público.
+- **Visibilidade pública final (pós-CI):** o repositório `toliveiralima/orbit-actions` será criado como **privado**, validado no `Windows CI` e preparado com draft prerelease `v0.1.0-alpha.1` antes de confirmação explícita para alternar para `--public`.
 - **IDE JetBrains (pós-PoC):** avaliar instalação única de **RustRover** (licença gratuita **Non-Commercial** ou Educational Pack caso válido).

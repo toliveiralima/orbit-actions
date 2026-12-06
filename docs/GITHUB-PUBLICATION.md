@@ -12,11 +12,11 @@
 | :--- | :--- | :--- |
 | **Target Repository URL** | `BLOCKED` | `https://github.com/toliveiralima/orbit-actions` (not yet created or reachable publicly; `gh` CLI is not installed) |
 | **Owner & Local Identity** | `PARTIAL` | `git config --local user.name` set to `Thiago Oliveira Lima`; verified/noreply e-mail for `toliveiralima` still pending before 1st push |
-| **Visibility** | `BLOCKED` | Local-only right now; pending private initial push, CI verification, license approval, and redistribution review before public exposure |
+| **Visibility** | `PARTIAL` | Local-only right now; maintainer approved initial `--private` push, CI validation, and draft prerelease before public exposure (`4 aprovado`) |
 | **Branch** | `COMPLETED` | `main` (history preserved; backup branch `backup/pre-github-publication` created at `d99d701`) |
 | **Remote** | `BLOCKED` | No `origin` remote configured yet |
 | **Published Commit** | `BLOCKED` | Not pushed yet (all commits local on `main`) |
-| **License** | `PARTIAL` | Full npm & Cargo dependency audit completed (`Apache-2.0` recommended and compatible; 0 GPL/AGPL; 5 transitive `MPL-2.0` crates documented in `THIRD_PARTY_NOTICES.md`). `LICENSE` / `NOTICE` creation awaits final owner approval |
+| **License** | `COMPLETED` | **Apache-2.0** approved (`1 Apache-2.0`): `LICENSE`, `NOTICE`, SPDX metadata in `package.json` and `src-tauri/Cargo.toml`, plus full dependency audit in `THIRD_PARTY_NOTICES.md` |
 | **Version** | `COMPLETED` | Synchronized as `0.1.0-alpha.1` in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `CHANGELOG.md` |
 | **Tags** | `NOT APPLICABLE` | No `v0.1.0-alpha.1` tag created yet (reserved for authorized release commit) |
 | **Automated Tests & Build** | `PASS` | `npm.cmd run build` (`PASS`), `cargo fmt --check` (`PASS`), `cargo test --offline` (`14/14 PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `npm.cmd run tauri build -- --no-bundle` (`PASS`) |
@@ -41,17 +41,16 @@
 
 ---
 
-## 3. Exact Blockers Requiring Maintainer Action
+## 3. Approvals Recorded & Remaining Execution Items
 
-1. **Final OSI License Approval:** confirm `Apache-2.0` (recommended) to generate `LICENSE`, `NOTICE`, and SPDX headers.
-2. **Redistribution Decision for Tracked Reference ZIPs:** `docs/design/references/Orbit_Actions_Referencias_Stitch.zip` (cites NASA, Smithsonian, Opus Templo) and `docs/design/references/stitch_orbit_actions_interface_design.zip` exist in commits `9c47732` and `21854e6`. Decide whether to untrack them (`git rm --cached`) and keep the repository private until history/rights are resolved, or confirm redistribution rights.
-3. **GitHub CLI (`gh`) & Authentication (`toliveiralima`):** authorize `winget install GitHub.cli`, complete `gh auth login`, and confirm the verified/noreply e-mail for `toliveiralima`.
-4. **Private Push & Public Visibility Approval:** approve creating `toliveiralima/orbit-actions` as `--private`, running the first push + CI check, and separately approving switching visibility to `--public` and publishing any Windows installer prerelease.
+1. **OSI License (`1 Apache-2.0` — `COMPLETED`):** `LICENSE`, `NOTICE`, and SPDX fields created under Apache License 2.0.
+2. **Trackable Reference ZIPs (`2A` — `COMPLETED` on `main`):** `docs/design/references/Orbit_Actions_Referencias_Stitch.zip` and `docs/design/references/stitch_orbit_actions_interface_design.zip` untracked via `git rm --cached` and kept locally on disk (still present in earlier commits `9c47732` and `21854e6`, so repository stays `--private` until resolved).
+3. **GitHub CLI (`gh`) & Authentication (`3 aprovado` — `IN PROGRESS`):** install `GitHub.cli`, authenticate `toliveiralima`, configure verified/noreply `user.email`, and create/push `--private` repository.
+4. **Private Push & Public Visibility (`4 aprovado` — `IN PROGRESS`):** keep `toliveiralima/orbit-actions` `--private` through `Windows CI` verification and NSIS/MSI draft prerelease preparation; switch to `--public` only after explicit final confirmation.
 
 ---
 
 ## 4. Next Steps
 
-1. Receive maintainer approvals on the 4 items above.
-2. Create `LICENSE` + `NOTICE`, install/authenticate `gh`, configure `user.email`, and push `main` to `toliveiralima/orbit-actions` (`--private`).
-3. Verify `Windows CI` green on GitHub Actions, generate NSIS/MSI installer artifacts + `SHA256SUMS.txt` (`v0.1.0-alpha.1` draft prerelease), and switch repository visibility to `--public` once confirmed.
+1. Finish installing/authenticating `gh` as `toliveiralima`, configure local `user.email`, create private `toliveiralima/orbit-actions`, and push `main`.
+2. Verify `Windows CI` green on GitHub Actions, generate NSIS/MSI installer artifacts + `SHA256SUMS.txt` (`v0.1.0-alpha.1` draft prerelease), and switch repository visibility to `--public` after resolving prior-history ZIP exposure and receiving final confirmation.

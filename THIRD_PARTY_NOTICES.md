@@ -45,7 +45,8 @@ All transitive Cargo crates resolved in `Cargo.lock` are permissive (`MIT`, `Apa
 - **Orbit Sigil & Action SVG Icons:** original inline vector SVGs created specifically for Orbit Actions.
 - **Fonts:** CSS references `"Inter", "Segoe UI", system-ui` (no bundled third-party font binaries are currently distributed in the repository).
 
-## Design Reference Archives (Pending Public Redistribution Review)
+## Design Reference Archives (Untracked from `main` — Kept Private Pending History Review)
 
-- `docs/design/references/Orbit_Actions_Referencias_Stitch.zip`: internal `LEIA-ME.txt` cites three external references (NASA, Smithsonian, Opus Templo) whose redistribution rights must be confirmed by the maintainer before public exposure.
-- `docs/design/references/stitch_orbit_actions_interface_design.zip`: Google Stitch HTML/CSS export; confirm redistribution preference prior to making the repository public.
+- `docs/design/references/Orbit_Actions_Referencias_Stitch.zip`: internal `LEIA-ME.txt` cites three external references (NASA, Smithsonian, Opus Templo) whose redistribution rights were not confirmed; untracked from `main` via `git rm --cached` and ignored via `.gitignore`.
+- `docs/design/references/stitch_orbit_actions_interface_design.zip`: Google Stitch HTML/CSS export; untracked from `main` via `git rm --cached` and ignored via `.gitignore`.
+- Both archives remain only in earlier private commits (`9c47732` and `21854e6`); keep the GitHub repository private until history/redistribution treatment is finalized.

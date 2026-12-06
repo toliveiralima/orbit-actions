@@ -7,7 +7,7 @@
 ![Stage](https://img.shields.io/badge/stage-v0.1.0--alpha.1-AEBBC9?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-20252C?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-2A3039?style=flat-square)
-![License](https://img.shields.io/badge/license-Pending%20Approval%20(Apache--2.0%20proposed)-39424E?style=flat-square)
+[![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
 [![Windows CI](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml)
 
 A free and open-source Windows radial action launcher designed to streamline workflows, reduce unnecessary clicks, and improve everyday productivity.
@@ -76,7 +76,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 
 ## License
 
-License selection is **pending final maintainer approval** (`Apache-2.0` recommended and verified compatible with all direct and transitive dependencies in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Public redistribution should await final `LICENSE` creation.
+Orbit Actions is licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)). Attribution notices are provided in [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Credits
 
