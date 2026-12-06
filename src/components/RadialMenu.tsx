@@ -121,11 +121,10 @@ export function RadialMenu({
       confirmedIdRef.current = action.id;
       setConfirmedId(action.id);
       setActiveAction(action);
+      void onExecute(action.id);
       timerRef.current = window.setTimeout(() => {
-        void onExecute(action.id).finally(() => {
-          resetSelection();
-        });
-      }, 150);
+        resetSelection();
+      }, 220);
     },
     [onExecute, resetSelection],
   );

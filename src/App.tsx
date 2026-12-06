@@ -40,7 +40,7 @@ export function App() {
 
   const executeAction = useCallback(async (actionId: OrbitActionId) => {
     if (isTauriRuntime()) {
-      await invoke<string>("execute_poc_action", { actionId }).catch(() => undefined);
+      await invoke("execute_action", { actionId }).catch(() => undefined);
     }
   }, []);
 

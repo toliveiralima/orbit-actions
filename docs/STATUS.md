@@ -31,7 +31,7 @@
 | Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
-| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Release Windows GUI + Autostart) | `npm.cmd run build` (`PASS`), `cargo test --offline` (11/11 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `orbit-actions.exe` `9.810.432` bytes, `PE Subsystem = 2` Windows GUI sem console). Instância única (`CreateMutexW`), inicialização automática configurada em `HKCU\...\Run\OrbitActions` (`--autostart` silencioso na bandeja) e atalho local `Orbit Actions.lnk` sem janela de prompt. |
+| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Ações Reais + Release GUI) | `npm.cmd run build` (`PASS`), `cargo test --offline` (14/14 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `PE Subsystem = 2` Windows GUI). 8 ações reais implementadas em `actions.rs` com restauração de foco (`SetForegroundWindow`) e ordenação ergonômica horária a partir de 12h. |
 | GitHub CLI (`gh`) / Repositório remoto | Pendente / Opcional | Instalar/autenticar apenas quando conectar ao GitHub. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
@@ -49,4 +49,4 @@
 
 ## 5. Próximo Passo
 
-Executar [Abrir_Orbit_Actions.bat](../../Abrir_Orbit_Actions.bat) diretamente no Windows Explorer (na área de trabalho real `WinSta0\Default`) para validar a abertura imediata, o gesto **segurar botão direito (`>= 260ms`) → deslizar na zona de 45° → soltar**, transparência do overlay, bordas/DPI e bandeja do sistema (`Orbit Sigil`).
+Abrir [Orbit Actions.lnk](../../Orbit%20Actions.lnk) (no Windows Explorer) para iniciar a versão atualizada e testar ao vivo as 8 ações reais na área de trabalho (`Copiar`, `Buscar`, `Capturar`, `Nova nota`, `Colar`, `Pasta`, `Desfazer`, `Abrir link`).

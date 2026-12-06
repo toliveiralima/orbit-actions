@@ -154,4 +154,4 @@ motion:
 3. **Dependência de CDNs no HTML exportado:** eliminado no app real — tipografia local (`Inter`, `Segoe UI`, `system-ui`), CSS compilado e ícones SVG embutidos 100% offline/local-first.
 4. **Atalho padrão no Windows (aprovado):** substituído `Alt + Espaço` por `Ctrl + Alt + Espaço` para evitar conflito com o menu de janela nativo do Windows (personalizável + suporte futuro a botão auxiliar do mouse).
 5. **Modelo de `Silent` (aprovado):** **Tema** (`Lunar` padrão ou `Alchemy` opcional) + toggle independente **Silent (Reduzir ornamentação)**, mantendo **8 posições** como padrão inicial.
-6. **Artefatos menores de exportação:** comentários HTML vazados na Proposta A descartados e conjunto inicial das 8 ações unificado (`Copiar`, `Abrir link`, `Capturar`, `Nova nota`, `Pasta`, `Colar`, `Buscar`, `Desfazer`).
+6. **Artefatos menores de exportação:** comentários HTML vazados na Proposta A descartados e conjunto inicial das 8 ações organizado em sequência ergonômica horária a partir de 12h (`12h Copiar`, `1h30 Buscar`, `3h Capturar`, `4h30 Nova nota`, `6h Colar`, `7h30 Pasta`, `9h Desfazer`, `10h30 Abrir link`).

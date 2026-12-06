@@ -200,6 +200,7 @@ mod win {
                 if let Some(msg) = next {
                     match msg {
                         WorkerMsg::Start { gen_id, x, y } => {
+                            crate::actions::capture_foreground_target();
                             pending = Some((gen_id, x, y));
                         }
                         WorkerMsg::Move { x, y } => {

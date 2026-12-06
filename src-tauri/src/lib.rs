@@ -1,3 +1,4 @@
+mod actions;
 mod autostart;
 mod mouse_hold;
 mod positioning;
@@ -23,16 +24,17 @@ static OVERLAY_ORIGIN_Y: AtomicI32 = AtomicI32::new(0);
 static OVERLAY_SCALE_MILLI: AtomicU64 = AtomicU64::new(1000);
 static THEME_IS_ALCHEMY: AtomicBool = AtomicBool::new(false);
 static SILENT_MODE: AtomicBool = AtomicBool::new(false);
+static EXECUTING_ACTION: AtomicBool = AtomicBool::new(false);
 
-const ALLOWED_POC_ACTIONS: &[&str] = &[
+const ALLOWED_ACTIONS: &[&str] = &[
     "copy",
-    "open-link",
+    "search",
     "capture",
     "new-note",
-    "folder",
     "paste",
-    "search",
+    "folder",
     "undo",
+    "open-link",
 ];
 
 #[derive(Clone, Serialize)]
@@ -81,6 +83,7 @@ fn to_overlay_payload(screen_x: f64, screen_y: f64) -> CursorPayload {
 }
 
 fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), String> {
+    actions::capture_foreground_target();
     let window = app
         .get_webview_window("radial")
         .ok_or_else(|| "Radial window not found".to_string())?;
@@ -166,17 +169,27 @@ fn hide_overlay(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn execute_poc_action(app: AppHandle, action_id: String) -> Result<String, String> {
-    if !ALLOWED_POC_ACTIONS.contains(&action_id.as_str()) {
-        return Err(format!("Unsupported PoC action: {action_id}"));
+fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
+    if !ALLOWED_ACTIONS.contains(&action_id.as_str()) {
+        return Err(format!("Unsupported action: {action_id}"));
     }
 
-    eprintln!("[orbit-actions] PoC action executed: {action_id}");
-    if let Some(window) = app.get_webview_window("radial") {
-        let _ = window.hide();
+    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+        return Ok(());
     }
 
-    Ok(format!("PoC action acknowledged: {action_id}"))
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(110));
+        if let Some(window) = app.get_webview_window("radial") {
+            let _ = window.hide();
+        }
+        if let Err(err) = actions::perform_action(&action_id) {
+            eprintln!("[orbit-actions] action error ({action_id}): {err}");
+        }
+        EXECUTING_ACTION.store(false, Ordering::SeqCst);
+    });
+
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -201,7 +214,10 @@ pub fn run() {
             if window.label() == "radial" {
                 if let WindowEvent::Focused(false) = event {
                     let elapsed = now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
-                    if !mouse_hold::is_holding() && elapsed >= BLUR_GRACE_MS {
+                    if !mouse_hold::is_holding()
+                        && !EXECUTING_ACTION.load(Ordering::SeqCst)
+                        && elapsed >= BLUR_GRACE_MS
+                    {
                         let _ = window.hide();
                     }
                 }
@@ -315,14 +331,20 @@ pub fn run() {
                     });
                 },
                 move |x, y| {
-                    if let Some(window) = move_app.get_webview_window("radial") {
-                        let _ = window.emit("orbit://cursor-move", to_overlay_payload(x, y));
-                    }
+                    let handle = move_app.clone();
+                    let _ = move_app.run_on_main_thread(move || {
+                        if let Some(window) = handle.get_webview_window("radial") {
+                            let _ = window.emit("orbit://cursor-move", to_overlay_payload(x, y));
+                        }
+                    });
                 },
                 move |x, y| {
-                    if let Some(window) = release_app.get_webview_window("radial") {
-                        let _ = window.emit("orbit://hold-released", to_overlay_payload(x, y));
-                    }
+                    let handle = release_app.clone();
+                    let _ = release_app.run_on_main_thread(move || {
+                        if let Some(window) = handle.get_webview_window("radial") {
+                            let _ = window.emit("orbit://hold-released", to_overlay_payload(x, y));
+                        }
+                    });
                 },
             );
             eprintln!("[orbit-actions] right-button hold listener active (240ms)");
@@ -336,7 +358,7 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![hide_overlay, execute_poc_action])
+        .invoke_handler(tauri::generate_handler![hide_overlay, execute_action])
         .run(tauri::generate_context!())
         .expect("error while running Orbit Actions");
 }
