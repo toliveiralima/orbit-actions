@@ -14,7 +14,7 @@ O pacote conceitual referencia três fontes externas não incluídas no ZIP:
 - Smithsonian: `https://americanhistory.si.edu/collections/object/nmah_997160`
 - Opus Templo: `https://opus-web.opus-web.workers.dev/templo/`
 
-Verifique direitos, termos e créditos aplicáveis antes de redistribuir qualquer material derivado. Ambos os arquivos ZIP foram removidos do rastreamento da branch `main` (`git rm --cached`) e mantidos apenas localmente no workspace (protegidos por `.gitignore`).
+Verifique direitos, termos e créditos aplicáveis antes de redistribuir qualquer material derivado. Ambos os arquivos `.zip` foram removidos de todo o histórico da branch `main` e são mantidos exclusivamente no workspace local (protegidos por `.gitignore`, fora da distribuição no GitHub).
 
 ## Regra ao receber o design definitivo do Google Stitch
 
