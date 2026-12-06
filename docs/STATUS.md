@@ -1,7 +1,7 @@
 # Status do Projeto — Orbit Actions
 
 **Última atualização:** 2026-12-06  
-**Fase atual:** Repositório privado publicado em `https://github.com/toliveiralima/orbit-actions` (`v0.1.0-alpha.1`), com `Windows CI` validado (`PASS` na execução `47657896565`), aguardando preparação do draft prerelease (`NSIS/MSI`) e decisão final antes da exposição pública.
+**Fase atual:** Repositório **público** (`PUBLIC`) em `https://github.com/toliveiralima/orbit-actions` (`v0.1.0-alpha.1`), histórico da branch `main` sem arquivos `.zip`, `Windows CI` aprovado (`PASS` na execução `47661485720`) e **draft prerelease** `v0.1.0-alpha.1` criado com instalador Windows NSIS + `SHA256SUMS.txt`.
 
 ## 1. Resumo da Auditoria do Ambiente
 
@@ -32,8 +32,8 @@
 | Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
 | JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
 | PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Ações Reais + Release GUI) | `npm.cmd run build` (`PASS`), `cargo test --offline` (14/14 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `PE Subsystem = 2` Windows GUI). 8 ações reais implementadas em `actions.rs` com restauração de foco (`SetForegroundWindow`) e ordenação ergonômica horária a partir de 12h. |
-| Licença `Apache-2.0` e arquivos ZIP de referência | Concluído (`main`) | `LICENSE`, `NOTICE` e SPDX aplicados (`Apache-2.0`); ZIPs removidos do rastreamento da `main` (`2A`) e preservados apenas localmente. |
-| GitHub CLI (`gh`) / Repositório remoto | Concluído (Privado + CI `PASS`) | `gh v2.106.1` autenticado como `toliveiralima`; `toliveiralima/orbit-actions` criado como `PRIVATE` com 8 tópicos, `main` publicada (`33191eb`) e `Windows CI` aprovado (`https://github.com/toliveiralima/orbit-actions/actions/runs/47657896565`). |
+| Licença `Apache-2.0` e arquivos ZIP de referência | Concluído (`main` limpa) | `LICENSE`, `NOTICE` e SPDX aplicados (`Apache-2.0`); os 2 `.zip` de referência foram removidos de todo o histórico da `main` e preservados apenas localmente (`.gitignore`). |
+| GitHub CLI (`gh`) / Repositório remoto | Concluído (`PUBLIC` + CI `PASS` + Draft Prerelease) | `toliveiralima/orbit-actions` (`PUBLIC`, 8 tópicos), `Windows CI` aprovado (`https://github.com/toliveiralima/orbit-actions/actions/runs/47661485720`) e draft prerelease `v0.1.0-alpha.1` criado (`Orbit.Actions_0.1.0-alpha.1_x64-setup.exe` + `SHA256SUMS.txt`). |
 | Documentação internacional, governança `.github/` e CI Windows | Configurado | `README.md`, `README.pt-BR.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `THIRD_PARTY_NOTICES.md`, `docs/*` e `.github/workflows/ci.yml` prontos. |
 
 ## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
@@ -51,4 +51,4 @@
 
 ## 5. Próximo Passo
 
-Consultar [docs/GITHUB-PUBLICATION.md](GITHUB-PUBLICATION.md) para gerar os instaladores opcionais NSIS/MSI + `SHA256SUMS.txt` em um draft prerelease (`v0.1.0-alpha.1`) e decidir sobre o tratamento dos 2 ZIPs no histórico anterior (`9c47732`/`21854e6`) antes de aprovar a alteração de visibilidade de `PRIVATE` para `--public`.
+Executar teste interativo ao vivo do instalador NSIS (`Orbit Actions_0.1.0-alpha.1_x64-setup.exe`) na sessão real do Windows (`WinSta0\Default`, atualmente `NOT RUN`) e, após validação, publicar o **draft prerelease** `v0.1.0-alpha.1` no GitHub se desejado. (Notas: `.msi` é omitido em pre-releases com sufixo `-alpha.1` por exigência numérica do WiX/Windows Installer.)
