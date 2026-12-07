@@ -1,0 +1,82 @@
+name: Windows Draft Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.0-alpha.1)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-nsis-draft:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend unit tests
+        run: npm test
+
+      - name: Build frontend & check TypeScript
+        run: npm run build
+
+      - name: Verify Rust formatting, Clippy, and tests
+        working-directory: src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      - name: Build Windows NSIS installer
+        run: npx tauri build --bundles nsis
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $nsisDir = "src-tauri\target\release\bundle\nsis"
+          $setup = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
+          $exe = Get-Item "src-tauri\target\release\orbit-actions.exe"
+          $hSetup = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          $hExe = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hSetup *$($setup.Name)`r`n$hExe *orbit-actions.exe" | Set-Content -Path "$nsisDir\SHA256SUMS.txt" -Encoding Ascii
+
+      - name: Create Draft Prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $nsisDir = "src-tauri\target\release\bundle\nsis"
+          $setup = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
+          gh release create $tag $setup.FullName "$nsisDir\SHA256SUMS.txt" `
+            --repo "${{ github.repository }}" `
+            --draft `
+            --prerelease `
+            --title "Orbit Actions $tag (Windows Alpha)" `
+            --notes "Unsigned Windows alpha pre-release built via GitHub Actions. Verify SHA256SUMS.txt before executing."

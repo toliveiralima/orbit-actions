@@ -1,6 +1,6 @@
 # Testing & Verification
 
-Every check is reported strictly as `PASS`, `FAIL`, `NOT RUN`, or `BLOCKED` based on observed execution after the latest code edit on branch `feat/post-pub-evolution` (`v0.2.0-alpha.1`).
+Every check is reported strictly as `PASS`, `FAIL`, `NOT RUN`, or `BLOCKED` based on observed execution after the latest code edit (`v0.2.0-alpha.1`).
 
 ---
 
@@ -11,15 +11,15 @@ Every check is reported strictly as `PASS`, `FAIL`, `NOT RUN`, or `BLOCKED` base
 | Static `DESIGN.md` & Privacy Audit | PowerShell `Select-String` over `src/` and `index.html` | **PASS** | `0` occurrences of `"Arcana"`, `backdrop-filter`, `fetch(`, `XMLHttpRequest`, or external CDNs (`desktop.css:3` has comment `zero backdrop-blur`). |
 | TypeScript Strict Check | `npm.cmd run lint` (`tsc --noEmit`) | **PASS** | `0` errors, `0` warnings. |
 | Frontend Unit Tests | `npm.cmd test` (`node scripts/run-tests.mjs`) | **PASS** | **22/22 tests passed** across 5 suites (`actionValidation`, `configStore`, `customIcon`, `hapticsAndTooltip`, `radialGeometry`), `0` skipped. |
-| Frontend Production Build | `npm.cmd run build` (`tsc --noEmit && vite build`) | **PASS** | `56` modules transformed (`dist/` = `372,262` bytes total; `index.html` `0.80 kB`, CSS `31.41 kB`, JS `340.05 kB`). |
+| Frontend Production Build | `npm.cmd run build` (`tsc --noEmit && vite build`) | **PASS** | `56` modules transformed (`dist/` = `373,907` bytes total; `index.html` `0.80 kB`, CSS `31.41 kB`, JS `341.70 kB`). |
 | Rust Formatting | `cargo fmt --check` | **PASS** | Zero formatting diffs across `src-tauri/src/`. |
 | Rust Compiler Check | `cargo check --offline` | **PASS** | Compiled `orbit-actions v0.2.0-alpha.1` cleanly with zero errors. |
 | Rust Linter | `cargo clippy --offline --all-targets -- -D warnings` | **PASS** | Zero warnings across library, binary, and test targets. |
-| Rust Unit Tests | `cargo test --offline` | **PASS** | **22/22 tests passed** (`actions` 6, `autostart` 2, `config` 3, `mouse_hold` 4, `positioning` 6, `lib` shortcut parser 1), `0` ignored. |
-| Tauri Release & NSIS Bundle | `npm.cmd run tauri build -- --bundles nsis` | **PASS** | Generated `orbit-actions.exe` (`10,291,200` bytes) and `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,266,606` bytes). |
+| Rust Unit Tests | `cargo test --offline` | **PASS** | **23/23 tests passed** (`actions` 7, `autostart` 2, `config` 3, `mouse_hold` 4, `positioning` 6, `lib` shortcut parser 1), `0` ignored. |
+| Tauri Release & NSIS Bundle | `npm.cmd run tauri build -- --bundles nsis` | **PASS** | Generated `orbit-actions.exe` (`10,294,784` bytes) and `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,265,789` bytes). |
 | Windowless GUI Binary Check | PE header check on `orbit-actions.exe` | **PASS** | `PE Subsystem = 2` (Windows GUI; zero console/terminal window). |
 | Digital Signature Check | `Get-AuthenticodeSignature` on `.exe` and setup `.exe` | **PASS** | Both report `NotSigned` (expected for unsigned alpha; documented in `RELEASE.md` & `SECURITY.md`). |
-| Launch & Single-Instance Guard | `Start-Process orbit-actions.exe --autostart` + second launch | **PASS** | Host stayed alive (`PID 14772`), second instance exited immediately (`P2_EXITED=True`, `SINGLE_INSTANCE_COUNT=1`), stopped cleanly. |
+| Launch & Single-Instance Guard | `Start-Process orbit-actions.exe --autostart` + second launch | **PASS** | Host stayed alive (`PID 8800`), second instance exited immediately (`P2_EXITED=True`, `SINGLE_INSTANCE_COUNT=1`), stopped cleanly. |
 
 ---
 
@@ -29,12 +29,12 @@ Measured locally on the reference environment (Windows 11 Home 26H2, Intel Celer
 
 | Metric | Observed Value | Notes |
 | :--- | :--- | :--- |
-| Frontend production `dist/` | `372,262` bytes (~363.5 KiB) | Offline CSS/SVG/JS bundle |
-| Release binary `orbit-actions.exe` | `10,291,200` bytes (~9.81 MiB) | Windowless GUI executable (`PE Subsystem = 2`) |
-| NSIS installer (`x64-setup.exe`) | `2,266,606` bytes (~2.16 MiB) | Compressed NSIS setup |
-| Host process Working Set (`--autostart`, 3s) | `31,551,488` bytes (~30.1 MiB) | `orbit-actions.exe` main process only |
-| Host process Private Memory (`--autostart`, 3s) | `6,643,712` bytes (~6.3 MiB) | `orbit-actions.exe` private bytes |
-| Host process CPU time (3s idle) | `0.296875` s | Cumulative CPU time after startup |
+| Frontend production `dist/` | `373,907` bytes (~365.1 KiB) | Offline CSS/SVG/JS bundle |
+| Release binary `orbit-actions.exe` | `10,294,784` bytes (~9.82 MiB) | Windowless GUI executable (`PE Subsystem = 2`) |
+| NSIS installer (`x64-setup.exe`) | `2,265,789` bytes (~2.16 MiB) | Compressed NSIS setup |
+| Host process Working Set (`--autostart`, 3s) | `29,601,792` bytes (~28.2 MiB) | `orbit-actions.exe` main process only |
+| Host process Private Memory (`--autostart`, 3s) | `7,208,960` bytes (~6.9 MiB) | `orbit-actions.exe` private bytes |
+| Host process CPU time (3s idle) | `0.203125` s | Cumulative CPU time after startup |
 
 ---
 

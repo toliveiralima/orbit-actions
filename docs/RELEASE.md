@@ -10,15 +10,15 @@
 
 | Artifact | Path | Size | Format |
 | :--- | :--- | :--- | :--- |
-| Windows NSIS Installer | `src-tauri\target\release\bundle\nsis\Orbit Actions_0.2.0-alpha.1_x64-setup.exe` | `2,266,606` bytes (~2.16 MiB) | NSIS 3.13 setup (`x64`) |
-| Standalone Executable | `src-tauri\target\release\orbit-actions.exe` | `10,291,200` bytes (~9.81 MiB) | Windowless Windows GUI (`PE Subsystem = 2`) |
+| Windows NSIS Installer | `src-tauri\target\release\bundle\nsis\Orbit Actions_0.2.0-alpha.1_x64-setup.exe` | `2,265,789` bytes (~2.16 MiB) | NSIS 3.13 setup (`x64`) |
+| Standalone Executable | `src-tauri\target\release\orbit-actions.exe` | `10,294,784` bytes (~9.82 MiB) | Windowless Windows GUI (`PE Subsystem = 2`) |
 | Checksum Manifest | `src-tauri\target\release\bundle\nsis\SHA256SUMS.txt` | `169` bytes | SHA-256 (`Get-FileHash`) |
 
 ### Verified SHA-256 Checksums
 
 ```text
-79c6094b0417f777c6d78f3a49aa742439b777d247fe3c3edc235d59948bb265 *Orbit Actions_0.2.0-alpha.1_x64-setup.exe
-aabe8668ea529407ed0e4a7981ef724cac3d5683485f055df7bcf29d930f1c23 *orbit-actions.exe
+99d617a247bc31ddb9ee56ca84bf6ed362d75ecfbcece6fd6a2c4631ec853c02 *Orbit Actions_0.2.0-alpha.1_x64-setup.exe
+0300be83917a82652b737782fc4a43f7d7beca751f98764282e0cf24e3202044 *orbit-actions.exe
 ```
 
 ---
@@ -43,11 +43,11 @@ Before publishing a GitHub release (removing draft status), validate interactive
 
 ---
 
-## 4. Draft Pre-Release Status & Authorized Publication Command
+## 4. Draft Pre-Release Status & Release Automation
 
-Per project rules, **no remote release was created or published automatically** for `v0.2.0-alpha.1` (the previous `v0.1.0-alpha.1` draft prerelease remains untouched on GitHub).
+`v0.2.0-alpha.1` is staged as a GitHub **Draft Prerelease** (never published as stable before interactive validation on `WinSta0\Default`). A reproducible GitHub Actions workflow (`.github/workflows/release-draft.yml`) is also configured to build NSIS bundles and attach `SHA256SUMS.txt` for tagged draft releases.
 
-After merging `feat/post-pub-evolution` into `main` and completing the interactive Windows checklist above, a draft pre-release can be created with explicit maintainer authorization:
+Command used to create the draft prerelease after `main` CI checks passed:
 
 ```powershell
 gh release create v0.2.0-alpha.1 `

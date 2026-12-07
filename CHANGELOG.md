@@ -14,9 +14,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Configurable activation options: dynamic global keyboard shortcut registration (`update_global_shortcut`), mouse trigger mode (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), adjustable hold threshold (`120–600 ms`), drag tolerance (`4–32 px`), and cancellation rules (Safe Center, `Esc`, outside click).
 - **Preferências** live controls for **Lunar** / **Alchemy**, **Silent**, **Reduzir movimento**, slot labels, radial opacity (`0.1–1.0`), adaptive positioning simulator (`100% / 125% / 150%`), and synchronized Windows autostart (`get_autostart_enabled` / `set_autostart_enabled`).
 - Optional 4-step offline **Onboarding** flow and offline frontend unit test runner (`npm test`, 22 tests).
+- Dynamic system tray tooltip reflecting the active mouse button and global keyboard shortcut, synchronous backend pre-validation (`validate_ring_action`), Safe Center release cancel protection, and Dependabot + Windows draft-release automation workflows.
+
+### Fixed
+- Prevented accidental firing of previously hovered slots when releasing mouse hold inside the `148 px` Safe Center (`RadialMenu.tsx`).
+- Surfaced synchronous Rust action validation errors directly inside Safe Center when an action cannot be executed.
 
 ### Security
-- Enforced strict command sanitization for `custom-command` (blocks `cmd`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`, and shell chaining metacharacters `& | ; > < \` $ ^`).
+- Enforced strict command sanitization for `custom-command` in both frontend (`actionValidation.ts`) and Rust (`actions.rs`), blocking shell interpreters (`cmd`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`) and shell chaining metacharacters (`& | ; > < \` $ ^`) in targets and parameters.
 - Enforced explicit `http://` / `https://` / `www.` URL validation, static SVG sanitization, and `512 KB` custom icon bounds in both React and Rust.
 - Scoped `src-tauri/capabilities/default.json` strictly to `["radial", "settings"]`.
 
