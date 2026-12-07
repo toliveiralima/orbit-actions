@@ -1,0 +1,195 @@
+import type { RingSlotCount } from "./types";
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface ScreenBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ClampedOverlayResult {
+  originX: number;
+  originY: number;
+  centerX: number;
+  centerY: number;
+  clampedX: boolean;
+  clampedY: boolean;
+  effectiveOverlaySize: number;
+}
+
+export const RADIAL_METRICS = {
+  overlayWindowSize: 420,
+  overlayRingSize: 380,
+  overlaySafeCenter: 148,
+  overlaySlotSize: 76,
+  overlayOrbitRadius: 136,
+  overlayArcRadius: 181,
+  editorRingSize: 360,
+  editorSafeCenter: 136,
+  editorSlotSize: 68,
+  editorOrbitRadius: 128,
+  editorArcRadius: 171,
+} as const;
+
+/**
+ * Returns clockwise slot center angles in degrees starting at 12 o'clock (-90°).
+ * - 4 positions: 90° step (-90, 0, 90, 180)
+ * - 6 positions: 60° step (-90, -30, 30, 90, 150, 210)
+ * - 8 positions: 45° step (-90, -45, 0, 45, 90, 135, 180, 225)
+ */
+export function getSlotAngles(slotCount: RingSlotCount): number[] {
+  const step = 360 / slotCount;
+  return Array.from({ length: slotCount }, (_, index) => -90 + index * step);
+}
+
+/**
+ * Returns human-friendly clock labels for each slot position to aid spatial memory.
+ */
+export function getSlotClockLabel(index: number, slotCount: RingSlotCount): string {
+  if (slotCount === 8) {
+    const labels = ["12h", "1h30", "3h", "4h30", "6h", "7h30", "9h", "10h30"];
+    return labels[index] ?? `${index + 1}`;
+  }
+  if (slotCount === 6) {
+    const labels = ["12h", "2h", "4h", "6h", "8h", "10h"];
+    return labels[index] ?? `${index + 1}`;
+  }
+  const labels = ["12h", "3h", "6h", "9h"];
+  return labels[index] ?? `${index + 1}`;
+}
+
+export function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number): Point2D {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: cx + radius * Math.cos(rad),
+    y: cy + radius * Math.sin(rad),
+  };
+}
+
+export function describeArc(
+  cx: number,
+  cy: number,
+  radius: number,
+  startDeg: number,
+  endDeg: number,
+): string {
+  const start = polarToCartesian(cx, cy, radius, startDeg);
+  const end = polarToCartesian(cx, cy, radius, endDeg);
+  const largeArcFlag = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+}
+
+export function describeSectorWedge(
+  cx: number,
+  cy: number,
+  innerRadius: number,
+  outerRadius: number,
+  startDeg: number,
+  endDeg: number,
+): string {
+  const outerStart = polarToCartesian(cx, cy, outerRadius, startDeg);
+  const outerEnd = polarToCartesian(cx, cy, outerRadius, endDeg);
+  const innerEnd = polarToCartesian(cx, cy, innerRadius, endDeg);
+  const innerStart = polarToCartesian(cx, cy, innerRadius, startDeg);
+  const largeArcFlag = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return [
+    `M ${outerStart.x.toFixed(2)} ${outerStart.y.toFixed(2)}`,
+    `A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 1 ${outerEnd.x.toFixed(2)} ${outerEnd.y.toFixed(2)}`,
+    `L ${innerEnd.x.toFixed(2)} ${innerEnd.y.toFixed(2)}`,
+    `A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 0 ${innerStart.x.toFixed(2)} ${innerStart.y.toFixed(2)}`,
+    "Z",
+  ].join(" ");
+}
+
+/**
+ * Generates an 8-vertex regular octagon path used as a subtle geometric accent in Alchemy theme.
+ */
+export function describeRegularPolygon(
+  cx: number,
+  cy: number,
+  radius: number,
+  sides: number,
+  startAngleDeg = -90,
+): string {
+  const points: string[] = [];
+  const step = 360 / sides;
+  for (let i = 0; i < sides; i += 1) {
+    const pt = polarToCartesian(cx, cy, radius, startAngleDeg + i * step);
+    points.push(`${i === 0 ? "M" : "L"} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`);
+  }
+  points.push("Z");
+  return points.join(" ");
+}
+
+/**
+ * Resolves which sector index `[0 .. slotCount - 1]` contains `(x, y)` relative to
+ * a center `(cx, cy)`. Returns `null` inside the Safe Center or outside `maxRadius`.
+ */
+export function resolveSlotIndexAtPoint(
+  x: number,
+  y: number,
+  cx: number,
+  cy: number,
+  safeCenterRadius: number,
+  maxRadius: number,
+  slotCount: RingSlotCount,
+): number | null {
+  const dx = x - cx;
+  const dy = y - cy;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist <= safeCenterRadius || dist > maxRadius) {
+    return null;
+  }
+
+  const sectorDeg = 360 / slotCount;
+  const halfSector = sectorDeg / 2;
+  let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  // Normalize so 12 o'clock (-90 deg) starts at index 0
+  deg = (((deg + 90 + halfSector) % 360) + 360) % 360;
+  return Math.floor(deg / sectorDeg) % slotCount;
+}
+
+/**
+ * Computes clamped overlay origin for visual adaptive positioning previews.
+ * Mirrors src-tauri/src/positioning.rs (`clamp_overlay_origin`) without ever inverting
+ * or reordering radial slots, preserving muscle memory across edges, corners, and DPI scales.
+ */
+export function clampOverlayPosition(
+  cursorX: number,
+  cursorY: number,
+  logicalOverlaySize: number,
+  screen: ScreenBounds,
+  scalePercent: number,
+  logicalMargin = 8,
+): ClampedOverlayResult {
+  const scale = scalePercent > 0 ? scalePercent / 100 : 1;
+  const effectiveSize = Math.round(logicalOverlaySize * scale);
+  const effectiveMargin = Math.round(logicalMargin * scale);
+
+  const idealX = Math.round(cursorX - effectiveSize / 2);
+  const idealY = Math.round(cursorY - effectiveSize / 2);
+
+  const minX = screen.x + effectiveMargin;
+  const minY = screen.y + effectiveMargin;
+  const maxX = Math.max(minX, screen.x + screen.width - effectiveSize - effectiveMargin);
+  const maxY = Math.max(minY, screen.y + screen.height - effectiveSize - effectiveMargin);
+
+  const originX = Math.min(Math.max(idealX, minX), maxX);
+  const originY = Math.min(Math.max(idealY, minY), maxY);
+
+  return {
+    originX,
+    originY,
+    centerX: originX + effectiveSize / 2,
+    centerY: originY + effectiveSize / 2,
+    clampedX: originX !== idealX,
+    clampedY: originY !== idealY,
+    effectiveOverlaySize: effectiveSize,
+  };
+}

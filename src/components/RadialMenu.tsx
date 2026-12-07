@@ -1,110 +1,129 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ReleaseEvent } from "../App";
-import { DEFAULT_ACTIONS, type OrbitAction, type OrbitActionId } from "../data/defaultActions";
-import { ActionIcon } from "./ActionIcon";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { validateActionConfig } from "../core/actionValidation";
+import { clampRadialOpacity, createDefaultSlots } from "../core/configStore";
+import {
+  computeTooltipPosition,
+  getSlotTooltipContent,
+  triggerSelectionHaptic,
+} from "../core/haptics";
+import {
+  RADIAL_METRICS,
+  getSlotAngles,
+  getSlotClockLabel,
+  polarToCartesian,
+  resolveSlotIndexAtPoint,
+} from "../core/radialGeometry";
+import type {
+  OrbitTheme,
+  RingActionConfig,
+  RingSlotCount,
+  SlotVisualState,
+} from "../core/types";
+import type { OrbitActionId } from "../data/defaultActions";
+import { ActionSlot } from "./ActionSlot";
+import { OrbitArcFeedback } from "./OrbitArcFeedback";
 import { SaturnCore } from "./SaturnCore";
+
+export interface ReleaseEvent {
+  token: number;
+  x: number;
+  y: number;
+}
 
 interface RadialMenuProps {
   silent: boolean;
+  theme?: OrbitTheme;
   openToken: number;
-  pointerPos: { x: number; y: number } | null;
-  releaseEvent: ReleaseEvent | null;
-  onExecute: (actionId: OrbitActionId) => Promise<void>;
+  pointerPos?: { x: number; y: number } | null;
+  releaseEvent?: ReleaseEvent | null;
+  /** Optional custom slots; defaults to the 8 built-in clockwise actions. */
+  slots?: RingActionConfig[];
+  slotCount?: RingSlotCount;
+  variant?: "overlay" | "editor";
+  showLabels?: boolean;
+  /** Radial menu opacity level (0.1 to 1.0). */
+  opacity?: number;
+  /** Respects user reducedMotion preference by disabling overlay entrance keyframes. */
+  reducedMotion?: boolean;
+  /** In editor mode, highlights the currently inspected slot index. */
+  selectedSlotIndex?: number | null;
+  /** Optional visual state override for testing/inspecting states on the selected slot. */
+  forcedPreviewState?: SlotVisualState | null;
+  /** Preserves original native signature while also passing the full RingActionConfig. */
+  onExecute?: (actionId: OrbitActionId, action?: RingActionConfig, index?: number) => Promise<void> | void;
+  onSelectSlot?: (index: number) => void;
+  onEditAction?: (index: number) => void;
   onCancel: () => void;
-}
-
-const CENTER = 190;
-const WINDOW_CENTER = 210;
-const SAFE_CENTER_RADIUS = 74;
-const MAX_RING_RADIUS = 195;
-const ORBIT_RADIUS = 136;
-const ARC_RADIUS = 181;
-const WEDGE_INNER_RADIUS = 76;
-const WEDGE_OUTER_RADIUS = 179;
-const SECTOR_HALF_DEG = 22.5;
-const ARC_HALF_DEG = 20;
-
-function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
-  const rad = (angleDeg * Math.PI) / 180;
-  return {
-    x: cx + r * Math.cos(rad),
-    y: cy + r * Math.sin(rad),
-  };
-}
-
-function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {
-  const start = polarToCartesian(cx, cy, r, startDeg);
-  const end = polarToCartesian(cx, cy, r, endDeg);
-  return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-}
-
-function describeSectorWedge(
-  cx: number,
-  cy: number,
-  innerR: number,
-  outerR: number,
-  startDeg: number,
-  endDeg: number,
-) {
-  const outerStart = polarToCartesian(cx, cy, outerR, startDeg);
-  const outerEnd = polarToCartesian(cx, cy, outerR, endDeg);
-  const innerEnd = polarToCartesian(cx, cy, innerR, endDeg);
-  const innerStart = polarToCartesian(cx, cy, innerR, startDeg);
-  return [
-    `M ${outerStart.x.toFixed(2)} ${outerStart.y.toFixed(2)}`,
-    `A ${outerR} ${outerR} 0 0 1 ${outerEnd.x.toFixed(2)} ${outerEnd.y.toFixed(2)}`,
-    `L ${innerEnd.x.toFixed(2)} ${innerEnd.y.toFixed(2)}`,
-    `A ${innerR} ${innerR} 0 0 0 ${innerStart.x.toFixed(2)} ${innerStart.y.toFixed(2)}`,
-    "Z",
-  ].join(" ");
-}
-
-/**
- * Resolves which of the 8 fixed 45-degree orbital sectors contains `(overlayX, overlayY)`
- * inside the 420x420 logical overlay window. Returns `null` in the Safe Center or outside.
- */
-function resolveActionAtPoint(overlayX: number, overlayY: number): OrbitAction | null {
-  const dx = overlayX - WINDOW_CENTER;
-  const dy = overlayY - WINDOW_CENTER;
-  const dist = Math.hypot(dx, dy);
-
-  if (dist <= SAFE_CENTER_RADIUS || dist > MAX_RING_RADIUS) {
-    return null;
-  }
-
-  let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
-  // Map angle to [0, 360) starting at -90 deg (12 o'clock)
-  deg = (((deg + 90 + 22.5) % 360) + 360) % 360;
-  const index = Math.floor(deg / 45) % DEFAULT_ACTIONS.length;
-  return DEFAULT_ACTIONS[index] ?? null;
 }
 
 export function RadialMenu({
   silent,
+  theme = "lunar",
   openToken,
-  pointerPos,
-  releaseEvent,
+  pointerPos = null,
+  releaseEvent = null,
+  slots,
+  slotCount = 8,
+  variant = "overlay",
+  showLabels = true,
+  opacity = 1,
+  reducedMotion = false,
+  selectedSlotIndex = null,
+  forcedPreviewState = null,
   onExecute,
+  onSelectSlot,
+  onEditAction,
   onCancel,
 }: RadialMenuProps) {
-  const [activeAction, setActiveAction] = useState<OrbitAction | null>(null);
-  const [confirmedId, setConfirmedId] = useState<OrbitActionId | null>(null);
-  const activeActionRef = useRef<OrbitAction | null>(null);
-  const confirmedIdRef = useRef<OrbitActionId | null>(null);
+  const defaultSlots = useMemo(() => createDefaultSlots(), []);
+  const activeSlots = useMemo(
+    () => (slots && slots.length === slotCount ? slots : defaultSlots.slice(0, slotCount)),
+    [slots, slotCount, defaultSlots],
+  );
+  const angles = useMemo(() => getSlotAngles(slotCount), [slotCount]);
+
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [confirmedIndex, setConfirmedIndex] = useState<number | null>(null);
+  const [pendingConfirmIndex, setPendingConfirmIndex] = useState<number | null>(null);
+  const [errorIndex, setErrorIndex] = useState<number | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  const [cancelledFlash, setCancelledFlash] = useState(false);
+  const [pulseKey, setPulseKey] = useState(0);
+
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const hoveredIndexRef = useRef<number | null>(null);
+  const confirmedIndexRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  activeActionRef.current = activeAction;
-  confirmedIdRef.current = confirmedId;
+  hoveredIndexRef.current = hoveredIndex;
+  confirmedIndexRef.current = confirmedIndex;
+
+  const tooltipBaseId = useId();
+  const resolvedOpacity = clampRadialOpacity(opacity, 1);
+  const isEditor = variant === "editor";
+  const ringSize = isEditor ? RADIAL_METRICS.editorRingSize : RADIAL_METRICS.overlayRingSize;
+  const slotSize = isEditor ? RADIAL_METRICS.editorSlotSize : RADIAL_METRICS.overlaySlotSize;
+  const center = ringSize / 2;
+  const windowCenter = isEditor ? center : RADIAL_METRICS.overlayWindowSize / 2;
+  const safeCenterRadius =
+    (isEditor ? RADIAL_METRICS.editorSafeCenter : RADIAL_METRICS.overlaySafeCenter) / 2;
+  const orbitRadius = isEditor ? RADIAL_METRICS.editorOrbitRadius : RADIAL_METRICS.overlayOrbitRadius;
+  const arcRadius = isEditor ? RADIAL_METRICS.editorArcRadius : RADIAL_METRICS.overlayArcRadius;
+  const maxRingRadius = center + 15;
 
   const resetSelection = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    confirmedIdRef.current = null;
-    activeActionRef.current = null;
-    setConfirmedId(null);
-    setActiveAction(null);
+    confirmedIndexRef.current = null;
+    hoveredIndexRef.current = null;
+    setConfirmedIndex(null);
+    setPendingConfirmIndex(null);
+    setErrorIndex(null);
+    setErrorDetail(null);
+    setHoveredIndex(null);
+    setCancelledFlash(false);
   }, []);
 
   useEffect(() => {
@@ -115,21 +134,80 @@ export function RadialMenu({
     };
   }, []);
 
-  const handleSelect = useCallback(
-    (action: OrbitAction) => {
-      if (confirmedIdRef.current !== null) return;
-      confirmedIdRef.current = action.id;
-      setConfirmedId(action.id);
-      setActiveAction(action);
-      void onExecute(action.id);
+  const triggerSlot = useCallback(
+    (index: number, pointerType?: string) => {
+      const slot = activeSlots[index];
+      if (!slot) return;
+
+      if (isEditor) {
+        triggerSelectionHaptic("select", { pointerType });
+        onSelectSlot?.(index);
+        return;
+      }
+
+      if (confirmedIndexRef.current !== null) return;
+
+      if (slot.type === "empty") {
+        triggerSelectionHaptic("error", { pointerType });
+        setErrorIndex(index);
+        setErrorDetail("Posição livre — configure em Meu anel");
+        setHoveredIndex(index);
+        return;
+      }
+
+      if (!slot.enabled) {
+        triggerSelectionHaptic("error", { pointerType });
+        setErrorIndex(index);
+        setErrorDetail("Ação desabilitada");
+        setHoveredIndex(index);
+        return;
+      }
+
+      if (slot.locked) {
+        triggerSelectionHaptic("error", { pointerType });
+        setErrorIndex(index);
+        setErrorDetail("Ação bloqueada");
+        setHoveredIndex(index);
+        return;
+      }
+
+      const validation = validateActionConfig(slot);
+      if (!validation.valid) {
+        triggerSelectionHaptic("error", { pointerType });
+        setErrorIndex(index);
+        setErrorDetail(validation.issues[0]?.message ?? "Configuração inválida");
+        setHoveredIndex(index);
+        return;
+      }
+
+      if (slot.requireConfirmation && pendingConfirmIndex !== index) {
+        triggerSelectionHaptic("select", { pointerType });
+        setPendingConfirmIndex(index);
+        setHoveredIndex(index);
+        return;
+      }
+
+      triggerSelectionHaptic("confirm", { pointerType });
+      setPendingConfirmIndex(null);
+      setErrorIndex(null);
+      setErrorDetail(null);
+      confirmedIndexRef.current = index;
+      setConfirmedIndex(index);
+      setHoveredIndex(index);
+      setPulseKey((k) => k + 1);
+
+      const actionId = (slot.nativeActionId ?? slot.id) as OrbitActionId;
+      void onExecute?.(actionId, slot, index);
+
       timerRef.current = window.setTimeout(() => {
         resetSelection();
       }, 220);
     },
-    [onExecute, resetSelection],
+    [activeSlots, isEditor, onExecute, onSelectSlot, pendingConfirmIndex, resetSelection],
   );
 
   const handleCancel = useCallback(() => {
+    setCancelledFlash(true);
     resetSelection();
     onCancel();
   }, [onCancel, resetSelection]);
@@ -139,152 +217,240 @@ export function RadialMenu({
     resetSelection();
   }, [openToken, resetSelection]);
 
+  // Native Tauri cursor tracking during right-button hold
   useEffect(() => {
-    if (pointerPos === null || confirmedIdRef.current !== null) return;
-    setActiveAction(resolveActionAtPoint(pointerPos.x, pointerPos.y));
-  }, [pointerPos]);
+    if (isEditor || pointerPos === null || confirmedIndexRef.current !== null) return;
+    const idx = resolveSlotIndexAtPoint(
+      pointerPos.x,
+      pointerPos.y,
+      windowCenter,
+      windowCenter,
+      safeCenterRadius,
+      maxRingRadius,
+      slotCount,
+    );
+    setHoveredIndex(idx);
+  }, [isEditor, pointerPos, windowCenter, safeCenterRadius, maxRingRadius, slotCount]);
 
+  // Native Tauri release confirmation
   useEffect(() => {
-    if (releaseEvent === null) return;
-    const selected =
-      resolveActionAtPoint(releaseEvent.x, releaseEvent.y) ?? activeActionRef.current;
-    if (selected !== null) {
-      handleSelect(selected);
+    if (isEditor || releaseEvent === null) return;
+    const idx =
+      resolveSlotIndexAtPoint(
+        releaseEvent.x,
+        releaseEvent.y,
+        windowCenter,
+        windowCenter,
+        safeCenterRadius,
+        maxRingRadius,
+        slotCount,
+      ) ?? hoveredIndexRef.current;
+
+    if (idx !== null) {
+      triggerSlot(idx);
     }
-  }, [releaseEvent, handleSelect]);
+  }, [isEditor, releaseEvent, windowCenter, safeCenterRadius, maxRingRadius, slotCount, triggerSlot]);
 
-  const centerTitle = confirmedId
-    ? activeAction?.label ?? "Executado"
-    : activeAction?.label ?? "Orbit Actions";
-  const centerHint = confirmedId
-    ? "Confirmado"
-    : activeAction?.hint ?? "Solte na ação ou clique";
+  // Numeric quick-keys 1..8 when overlay is focused
+  const handleRingKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isEditor) return;
+    const num = Number(e.key);
+    if (Number.isInteger(num) && num >= 1 && num <= slotCount) {
+      e.preventDefault();
+      triggerSlot(num - 1);
+    }
+  };
+
+  const focusSlotButton = (nextIdx: number) => {
+    const normalized = ((nextIdx % slotCount) + slotCount) % slotCount;
+    const btn = ringRef.current?.querySelector<HTMLButtonElement>(
+      `[data-slot-index="${normalized}"]`,
+    );
+    btn?.focus();
+    setHoveredIndex(normalized);
+  };
+
+  const activeIdx =
+    confirmedIndex ??
+    errorIndex ??
+    hoveredIndex ??
+    (isEditor ? selectedSlotIndex : null);
+
+  const activeSlot = activeIdx !== null ? activeSlots[activeIdx] ?? null : null;
+  const activeAngleDeg = activeIdx !== null ? angles[activeIdx] ?? null : null;
+
+  const computeVisualState = (slot: RingActionConfig, index: number): SlotVisualState => {
+    if (isEditor && forcedPreviewState && selectedSlotIndex === index) {
+      return forcedPreviewState;
+    }
+    if (confirmedIndex === index) return "confirmed";
+    if (cancelledFlash) return "cancelled";
+    if (errorIndex === index) return "error";
+    if (slot.type === "empty") return "empty";
+    if (slot.locked) return "locked";
+    if (!slot.enabled) return "unavailable";
+    if (!validateActionConfig(slot).valid) return "error";
+    if (isEditor && selectedSlotIndex === index) return "selected";
+    if (hoveredIndex === index) return "hover";
+    return "idle";
+  };
+
+  const isForcedError =
+    isEditor && forcedPreviewState === "error" && selectedSlotIndex !== null;
+  const isForcedConfirmed =
+    isEditor && forcedPreviewState === "confirmed" && selectedSlotIndex !== null;
+
+  const activeSlotValidation = activeSlot ? validateActionConfig(activeSlot) : { valid: true, issues: [] };
+  const activeHasError =
+    isForcedError ||
+    (activeIdx !== null && errorIndex === activeIdx) ||
+    (activeSlot !== null && activeSlot.type !== "empty" && !activeSlotValidation.valid);
+
+  const centerTone: "default" | "confirmed" | "error" =
+    confirmedIndex !== null || isForcedConfirmed
+      ? "confirmed"
+      : activeHasError
+        ? "error"
+        : "default";
+
+  let centerTitle = "Orbit Actions";
+  let centerHint = isEditor ? "Selecione uma posição" : "Solte na ação ou clique";
+
+  if (confirmedIndex !== null || isForcedConfirmed) {
+    centerTitle = activeSlot?.label ?? "Executado";
+    centerHint = "Confirmado";
+  } else if (pendingConfirmIndex !== null && activeSlot) {
+    centerTitle = `Confirmar ${activeSlot.label}?`;
+    centerHint = "Clique novamente para executar";
+  } else if (activeHasError && activeSlot) {
+    centerTitle = activeSlot.label || "Ação com erro";
+    centerHint =
+      errorDetail ??
+      activeSlotValidation.issues[0]?.message ??
+      "Verifique os parâmetros";
+  } else if (activeSlot) {
+    if (activeSlot.type === "empty") {
+      centerTitle = `${getSlotClockLabel(activeIdx ?? 0, slotCount)} · Livre`;
+      centerHint = isEditor ? "Clique para adicionar ação" : "Posição sem ação";
+    } else if (!activeSlot.enabled) {
+      centerTitle = activeSlot.label;
+      centerHint = "Ação indisponível";
+    } else if (activeSlot.locked) {
+      centerTitle = activeSlot.label;
+      centerHint = "Posição bloqueada";
+    } else {
+      centerTitle = activeSlot.label;
+      centerHint = activeSlot.hint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
+    }
+  }
 
   return (
     <div
-      className="orbit-backdrop"
+      className={`orbit-backdrop ${isEditor ? "orbit-backdrop--editor" : ""}`}
+      style={{ opacity: resolvedOpacity }}
       onMouseMove={(e) => {
-        if (confirmedIdRef.current !== null) return;
+        if (isEditor || confirmedIndexRef.current !== null) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        setActiveAction(resolveActionAtPoint(e.clientX - rect.left, e.clientY - rect.top));
+        const idx = resolveSlotIndexAtPoint(
+          e.clientX - rect.left,
+          e.clientY - rect.top,
+          windowCenter,
+          windowCenter,
+          safeCenterRadius,
+          maxRingRadius,
+          slotCount,
+        );
+        setHoveredIndex(idx);
+      }}
+      onMouseLeave={() => {
+        if (confirmedIndexRef.current === null) {
+          setHoveredIndex(null);
+        }
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) {
+        if (!isEditor && e.target === e.currentTarget) {
           handleCancel();
         }
       }}
     >
       <div
-        className="orbit-ring"
-        role="menu"
-        aria-label="Menu radial Orbit Actions"
+        key={isEditor ? "editor" : `overlay-${openToken}`}
+        ref={ringRef}
+        className={`orbit-ring ${isEditor ? "orbit-ring--editor" : "orbit-ring--overlay"}`}
+        data-cancelled={cancelledFlash}
+        data-opacity={resolvedOpacity.toFixed(2)}
+        data-reduced-motion={reducedMotion ? "true" : undefined}
+        data-testid={isEditor ? "radial-editor-preview" : "radial-overlay-menu"}
+        role={isEditor ? "listbox" : "menu"}
+        aria-label={
+          isEditor
+            ? `Prévia interativa do anel com ${slotCount} posições`
+            : "Menu radial Orbit Actions"
+        }
+        onKeyDown={handleRingKeyDown}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
             const rect = e.currentTarget.getBoundingClientRect();
-            const overlayX = e.clientX - rect.left + (WINDOW_CENTER - CENTER);
-            const overlayY = e.clientY - rect.top + (WINDOW_CENTER - CENTER);
-            const sectorAction = resolveActionAtPoint(overlayX, overlayY);
-            if (sectorAction) {
-              handleSelect(sectorAction);
+            const localX = e.clientX - rect.left;
+            const localY = e.clientY - rect.top;
+            const idx = resolveSlotIndexAtPoint(
+              localX,
+              localY,
+              center,
+              center,
+              safeCenterRadius,
+              maxRingRadius,
+              slotCount,
+            );
+            if (idx !== null) {
+              triggerSlot(idx);
             }
           }
         }}
       >
-        <svg
-          className="orbit-geometry"
-          viewBox="0 0 380 380"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx={CENTER}
-            cy={CENTER}
-            r={ARC_RADIUS}
-            stroke="var(--orbit-border)"
-            strokeWidth="1"
-            strokeOpacity={silent ? 0.45 : 0.75}
-          />
-          {!silent && (
-            <>
-              <circle
-                cx={CENTER}
-                cy={CENTER}
-                r={ORBIT_RADIUS}
-                stroke="var(--orbit-ornament)"
-                strokeWidth="1"
-                strokeDasharray="3 6"
-                strokeOpacity="0.6"
-              />
-              {DEFAULT_ACTIONS.map((action) => {
-                const inner = polarToCartesian(CENTER, CENTER, 78, action.angleDeg);
-                const outer = polarToCartesian(CENTER, CENTER, 94, action.angleDeg);
-                return (
-                  <line
-                    key={action.id}
-                    x1={inner.x}
-                    y1={inner.y}
-                    x2={outer.x}
-                    y2={outer.y}
-                    stroke="var(--orbit-ornament)"
-                    strokeWidth="1"
-                    strokeOpacity="0.55"
-                  />
-                );
-              })}
-            </>
-          )}
-          {activeAction && (
-            <>
-              <path
-                d={describeSectorWedge(
-                  CENTER,
-                  CENTER,
-                  WEDGE_INNER_RADIUS,
-                  WEDGE_OUTER_RADIUS,
-                  activeAction.angleDeg - SECTOR_HALF_DEG,
-                  activeAction.angleDeg + SECTOR_HALF_DEG,
-                )}
-                fill={confirmedId ? "var(--orbit-success)" : "var(--orbit-primary)"}
-                fillOpacity={confirmedId ? 0.22 : 0.12}
-              />
-              <path
-                d={describeArc(
-                  CENTER,
-                  CENTER,
-                  ARC_RADIUS,
-                  activeAction.angleDeg - ARC_HALF_DEG,
-                  activeAction.angleDeg + ARC_HALF_DEG,
-                )}
-                stroke={confirmedId ? "var(--orbit-success)" : "var(--orbit-primary)"}
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-            </>
-          )}
-        </svg>
+        <OrbitArcFeedback
+          size={ringSize}
+          orbitRadius={orbitRadius}
+          arcRadius={arcRadius}
+          safeCenterRadius={safeCenterRadius}
+          angles={angles}
+          slotCount={slotCount}
+          activeAngleDeg={activeAngleDeg}
+          confirmed={confirmedIndex !== null || isForcedConfirmed}
+          hasError={activeHasError}
+          pulseKey={pulseKey}
+          silent={silent}
+          theme={theme}
+        />
 
-        {DEFAULT_ACTIONS.map((action) => {
-          const pos = polarToCartesian(CENTER, CENTER, ORBIT_RADIUS, action.angleDeg);
-          const isActive = activeAction?.id === action.id;
-          const isConfirmed = confirmedId === action.id;
+        {activeSlots.map((slot, index) => {
+          const angleDeg = angles[index] ?? -90;
+          const pos = polarToCartesian(center, center, orbitRadius, angleDeg);
+          const visualState = computeVisualState(slot, index);
+          const isTooltipTarget = hoveredIndex === index && confirmedIndex === null;
           return (
-            <button
-              key={action.id}
-              type="button"
-              role="menuitem"
-              className="orbit-slot"
-              style={{ left: `${pos.x.toFixed(1)}px`, top: `${pos.y.toFixed(1)}px` }}
-              data-active={isActive}
-              data-confirmed={isConfirmed}
-              aria-label={`${action.label} — ${action.hint}`}
-              onMouseEnter={() => setActiveAction(action)}
-              onFocus={() => setActiveAction(action)}
-              onBlur={() => setActiveAction((prev) => (prev?.id === action.id ? null : prev))}
-              onClick={() => handleSelect(action)}
-            >
-              <ActionIcon id={action.id} />
-              <span className="orbit-slot-label">{action.label}</span>
-            </button>
+            <ActionSlot
+              key={`${slot.id}-${index}`}
+              action={slot}
+              index={index}
+              clockLabel={getSlotClockLabel(index, slotCount)}
+              x={pos.x}
+              y={pos.y}
+              visualState={visualState}
+              variant={variant}
+              showLabel={showLabels}
+              editorSelected={isEditor && selectedSlotIndex === index}
+              tooltipId={isTooltipTarget ? tooltipBaseId : undefined}
+              onHighlight={() => setHoveredIndex(index)}
+              onClearHighlight={() => setHoveredIndex((prev) => (prev === index ? null : prev))}
+              onSelect={(pointerType) => triggerSlot(index, pointerType)}
+              onKeyNavigate={(dir) => {
+                if (dir === "next") focusSlotButton(index + 1);
+                else if (dir === "prev") focusSlotButton(index - 1);
+                else if (dir === "first") focusSlotButton(0);
+                else focusSlotButton(slotCount - 1);
+              }}
+            />
           );
         })}
 
@@ -292,8 +458,44 @@ export function RadialMenu({
           title={centerTitle}
           hint={centerHint}
           silent={silent}
+          variant={variant}
+          tone={centerTone}
+          errorActionLabel={activeHasError && onEditAction && activeIdx !== null ? "Editar ação" : undefined}
+          onErrorAction={
+            activeHasError && onEditAction && activeIdx !== null
+              ? () => onEditAction(activeIdx)
+              : undefined
+          }
           onCancel={handleCancel}
         />
+
+        {hoveredIndex !== null && confirmedIndex === null && activeSlots[hoveredIndex] && (() => {
+          const hoveredSlot = activeSlots[hoveredIndex];
+          const hoveredAngle = angles[hoveredIndex] ?? -90;
+          const hoveredPos = polarToCartesian(center, center, orbitRadius, hoveredAngle);
+          const tooltipPos = computeTooltipPosition(hoveredPos.x, hoveredPos.y, ringSize, slotSize);
+          const tooltipContent = getSlotTooltipContent(hoveredSlot);
+
+          return (
+            <div
+              id={tooltipBaseId}
+              role="tooltip"
+              className="orbit-slot-tooltip"
+              data-placement={tooltipPos.placement}
+              style={{
+                left: `${tooltipPos.left.toFixed(1)}px`,
+                top: `${tooltipPos.top.toFixed(1)}px`,
+              }}
+            >
+              <span className="orbit-slot-tooltip-title">{tooltipContent.title}</span>
+              {tooltipContent.command && (
+                <span className="orbit-slot-tooltip-command mono-tabular">
+                  {tooltipContent.command}
+                </span>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
