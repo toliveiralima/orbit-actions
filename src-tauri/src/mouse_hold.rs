@@ -1,6 +1,47 @@
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicU8, Ordering};
+
+pub const BUTTON_RIGHT_HOLD: u8 = 0;
+pub const BUTTON_MIDDLE_CLICK: u8 = 1;
+pub const BUTTON_XBUTTON1: u8 = 2;
+pub const BUTTON_XBUTTON2: u8 = 3;
+
+static MOUSE_ENABLED: AtomicBool = AtomicBool::new(true);
+static MOUSE_BUTTON_MODE: AtomicU8 = AtomicU8::new(BUTTON_RIGHT_HOLD);
+static HOLD_THRESHOLD_MS: AtomicU64 = AtomicU64::new(240);
+static DRAG_TOLERANCE_PX: AtomicI32 = AtomicI32::new(10);
+
 /// Checks whether mouse movement since `WM_RBUTTONDOWN` stays within the hold drag tolerance.
 pub fn within_drag_tolerance(dx: i32, dy: i32, max_px: i32) -> bool {
     dx.abs() <= max_px && dy.abs() <= max_px
+}
+
+pub fn parse_mouse_button(mode: &str) -> u8 {
+    match mode {
+        "middle-click" => BUTTON_MIDDLE_CLICK,
+        "xbutton1" => BUTTON_XBUTTON1,
+        "xbutton2" => BUTTON_XBUTTON2,
+        _ => BUTTON_RIGHT_HOLD,
+    }
+}
+
+pub fn clamp_hold_threshold_ms(ms: u64) -> u64 {
+    ms.clamp(120, 600)
+}
+
+pub fn clamp_drag_tolerance_px(px: i32) -> i32 {
+    px.clamp(4, 32)
+}
+
+pub fn configure_mouse_activation(
+    enabled: bool,
+    button: &str,
+    hold_threshold_ms: u64,
+    drag_tolerance_px: i32,
+) {
+    MOUSE_ENABLED.store(enabled, Ordering::SeqCst);
+    MOUSE_BUTTON_MODE.store(parse_mouse_button(button), Ordering::SeqCst);
+    HOLD_THRESHOLD_MS.store(clamp_hold_threshold_ms(hold_threshold_ms), Ordering::SeqCst);
+    DRAG_TOLERANCE_PX.store(clamp_drag_tolerance_px(drag_tolerance_px), Ordering::SeqCst);
 }
 
 #[cfg(windows)]
@@ -16,19 +57,21 @@ mod win {
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         CallNextHookEx, DispatchMessageW, GetCursorPos, GetMessageW, SetWindowsHookExW,
-        TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MOUSEMOVE,
-        WM_RBUTTONDOWN, WM_RBUTTONUP,
+        TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MBUTTONDOWN,
+        WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_XBUTTONDOWN, WM_XBUTTONUP,
     };
 
-    use super::within_drag_tolerance;
+    use super::{
+        within_drag_tolerance, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD, BUTTON_XBUTTON1,
+        BUTTON_XBUTTON2, DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE, MOUSE_ENABLED,
+    };
 
-    const HOLD_THRESHOLD_MS: u64 = 240;
-    const DRAG_TOLERANCE_PX: i32 = 10;
     const LLMHF_INJECTED: u32 = 0x01;
     const ORBIT_INJECTED_TAG: usize = 0x4F52_4249;
 
     enum WorkerMsg {
         Start { gen_id: u64, x: i32, y: i32 },
+        OpenImmediate { x: i32, y: i32 },
         Move { x: i32, y: i32 },
         ReplayDown,
         ReplayClick,
@@ -94,22 +137,14 @@ mod win {
         if n_code >= 0 && l_param != 0 {
             let info = &*(l_param as *const MSLLHOOKSTRUCT);
             if (info.flags & LLMHF_INJECTED) == 0 && info.dwExtraInfo != ORBIT_INJECTED_TAG {
+                if !MOUSE_ENABLED.load(Ordering::SeqCst) {
+                    return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
+                }
+
+                let mode = MOUSE_BUTTON_MODE.load(Ordering::SeqCst);
                 let msg = w_param as u32;
-                if msg == WM_RBUTTONDOWN {
-                    let x = info.pt.x;
-                    let y = info.pt.y;
-                    DOWN_X.store(x, Ordering::SeqCst);
-                    DOWN_Y.store(y, Ordering::SeqCst);
-                    OPENED_BY_HOLD.store(false, Ordering::SeqCst);
-                    PASSTHROUGH_DRAG.store(false, Ordering::SeqCst);
-                    IS_DOWN.store(true, Ordering::SeqCst);
-                    let gen_id = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
-                    if let Some(tx) = WORKER_TX.get() {
-                        let _ = tx.send(WorkerMsg::Start { gen_id, x, y });
-                    }
-                    // Swallow WM_RBUTTONDOWN; replayed via SendInput only on short click or drag.
-                    return 1;
-                } else if msg == WM_MOUSEMOVE {
+
+                if msg == WM_MOUSEMOVE {
                     if IS_DOWN.load(Ordering::SeqCst) && !PASSTHROUGH_DRAG.load(Ordering::SeqCst) {
                         if OPENED_BY_HOLD.load(Ordering::SeqCst) {
                             if let Some(tx) = WORKER_TX.get() {
@@ -118,10 +153,11 @@ mod win {
                                     y: info.pt.y,
                                 });
                             }
-                        } else {
+                        } else if mode == BUTTON_RIGHT_HOLD {
                             let dx = info.pt.x - DOWN_X.load(Ordering::SeqCst);
                             let dy = info.pt.y - DOWN_Y.load(Ordering::SeqCst);
-                            if !within_drag_tolerance(dx, dy, DRAG_TOLERANCE_PX) {
+                            let tol = DRAG_TOLERANCE_PX.load(Ordering::SeqCst);
+                            if !within_drag_tolerance(dx, dy, tol) {
                                 PASSTHROUGH_DRAG.store(true, Ordering::SeqCst);
                                 GENERATION.fetch_add(1, Ordering::SeqCst);
                                 if let Some(tx) = WORKER_TX.get() {
@@ -130,25 +166,104 @@ mod win {
                             }
                         }
                     }
-                } else if msg == WM_RBUTTONUP {
-                    IS_DOWN.store(false, Ordering::SeqCst);
-                    GENERATION.fetch_add(1, Ordering::SeqCst);
-                    if PASSTHROUGH_DRAG.swap(false, Ordering::SeqCst) {
-                        return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
-                    }
-                    if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
-                        if let Some(tx) = WORKER_TX.get() {
-                            let _ = tx.send(WorkerMsg::Release {
-                                x: info.pt.x,
-                                y: info.pt.y,
-                            });
+                    return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
+                }
+
+                match mode {
+                    BUTTON_RIGHT_HOLD => {
+                        if msg == WM_RBUTTONDOWN {
+                            let x = info.pt.x;
+                            let y = info.pt.y;
+                            DOWN_X.store(x, Ordering::SeqCst);
+                            DOWN_Y.store(y, Ordering::SeqCst);
+                            OPENED_BY_HOLD.store(false, Ordering::SeqCst);
+                            PASSTHROUGH_DRAG.store(false, Ordering::SeqCst);
+                            IS_DOWN.store(true, Ordering::SeqCst);
+                            let gen_id = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+                            if let Some(tx) = WORKER_TX.get() {
+                                let _ = tx.send(WorkerMsg::Start { gen_id, x, y });
+                            }
+                            // Swallow WM_RBUTTONDOWN; replayed via SendInput only on short click or drag.
+                            return 1;
+                        } else if msg == WM_RBUTTONUP {
+                            IS_DOWN.store(false, Ordering::SeqCst);
+                            GENERATION.fetch_add(1, Ordering::SeqCst);
+                            if PASSTHROUGH_DRAG.swap(false, Ordering::SeqCst) {
+                                return CallNextHookEx(
+                                    std::ptr::null_mut(),
+                                    n_code,
+                                    w_param,
+                                    l_param,
+                                );
+                            }
+                            if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
+                                if let Some(tx) = WORKER_TX.get() {
+                                    let _ = tx.send(WorkerMsg::Release {
+                                        x: info.pt.x,
+                                        y: info.pt.y,
+                                    });
+                                }
+                                return 1;
+                            }
+                            if let Some(tx) = WORKER_TX.get() {
+                                let _ = tx.send(WorkerMsg::ReplayClick);
+                            }
+                            return 1;
                         }
-                        return 1;
                     }
-                    if let Some(tx) = WORKER_TX.get() {
-                        let _ = tx.send(WorkerMsg::ReplayClick);
+                    BUTTON_MIDDLE_CLICK => {
+                        if msg == WM_MBUTTONDOWN {
+                            PASSTHROUGH_DRAG.store(false, Ordering::SeqCst);
+                            IS_DOWN.store(true, Ordering::SeqCst);
+                            OPENED_BY_HOLD.store(true, Ordering::SeqCst);
+                            if let Some(tx) = WORKER_TX.get() {
+                                let _ = tx.send(WorkerMsg::OpenImmediate {
+                                    x: info.pt.x,
+                                    y: info.pt.y,
+                                });
+                            }
+                            return 1;
+                        } else if msg == WM_MBUTTONUP && IS_DOWN.swap(false, Ordering::SeqCst) {
+                            if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
+                                if let Some(tx) = WORKER_TX.get() {
+                                    let _ = tx.send(WorkerMsg::Release {
+                                        x: info.pt.x,
+                                        y: info.pt.y,
+                                    });
+                                }
+                            }
+                            return 1;
+                        }
                     }
-                    return 1;
+                    BUTTON_XBUTTON1 | BUTTON_XBUTTON2 => {
+                        let expected_xbtn: u16 = if mode == BUTTON_XBUTTON1 { 1 } else { 2 };
+                        let xbtn = ((info.mouseData >> 16) & 0xFFFF) as u16;
+                        if xbtn == expected_xbtn {
+                            if msg == WM_XBUTTONDOWN {
+                                PASSTHROUGH_DRAG.store(false, Ordering::SeqCst);
+                                IS_DOWN.store(true, Ordering::SeqCst);
+                                OPENED_BY_HOLD.store(true, Ordering::SeqCst);
+                                if let Some(tx) = WORKER_TX.get() {
+                                    let _ = tx.send(WorkerMsg::OpenImmediate {
+                                        x: info.pt.x,
+                                        y: info.pt.y,
+                                    });
+                                }
+                                return 1;
+                            } else if msg == WM_XBUTTONUP && IS_DOWN.swap(false, Ordering::SeqCst) {
+                                if OPENED_BY_HOLD.swap(false, Ordering::SeqCst) {
+                                    if let Some(tx) = WORKER_TX.get() {
+                                        let _ = tx.send(WorkerMsg::Release {
+                                            x: info.pt.x,
+                                            y: info.pt.y,
+                                        });
+                                    }
+                                }
+                                return 1;
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
@@ -175,7 +290,8 @@ mod win {
             loop {
                 let next = match pending {
                     Some((gen_id, x, y)) => {
-                        match rx.recv_timeout(Duration::from_millis(HOLD_THRESHOLD_MS)) {
+                        let threshold_ms = HOLD_THRESHOLD_MS.load(Ordering::SeqCst);
+                        match rx.recv_timeout(Duration::from_millis(threshold_ms)) {
                             Ok(msg) => Some(msg),
                             Err(mpsc::RecvTimeoutError::Timeout) => {
                                 if IS_DOWN.load(Ordering::SeqCst)
@@ -202,6 +318,11 @@ mod win {
                         WorkerMsg::Start { gen_id, x, y } => {
                             crate::actions::capture_foreground_target();
                             pending = Some((gen_id, x, y));
+                        }
+                        WorkerMsg::OpenImmediate { x, y } => {
+                            crate::actions::capture_foreground_target();
+                            pending = None;
+                            on_hold_open(x as f64, y as f64);
                         }
                         WorkerMsg::Move { x, y } => {
                             on_hold_move(x as f64, y as f64);
@@ -270,7 +391,11 @@ pub use win::{current_cursor_pos, is_holding, start_right_hold_listener};
 
 #[cfg(test)]
 mod tests {
-    use super::within_drag_tolerance;
+    use super::{
+        clamp_drag_tolerance_px, clamp_hold_threshold_ms, parse_mouse_button,
+        within_drag_tolerance, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD, BUTTON_XBUTTON1,
+        BUTTON_XBUTTON2,
+    };
 
     #[test]
     fn accepts_small_jitter_within_tolerance() {
@@ -288,5 +413,22 @@ mod tests {
     fn handles_exact_negative_boundary() {
         assert!(within_drag_tolerance(-10, 10, 10));
         assert!(!within_drag_tolerance(-11, 0, 10));
+    }
+
+    #[test]
+    fn parses_mouse_button_modes_and_clamps_thresholds() {
+        assert_eq!(parse_mouse_button("right-hold"), BUTTON_RIGHT_HOLD);
+        assert_eq!(parse_mouse_button("middle-click"), BUTTON_MIDDLE_CLICK);
+        assert_eq!(parse_mouse_button("xbutton1"), BUTTON_XBUTTON1);
+        assert_eq!(parse_mouse_button("xbutton2"), BUTTON_XBUTTON2);
+        assert_eq!(parse_mouse_button("unknown"), BUTTON_RIGHT_HOLD);
+
+        assert_eq!(clamp_hold_threshold_ms(50), 120);
+        assert_eq!(clamp_hold_threshold_ms(240), 240);
+        assert_eq!(clamp_hold_threshold_ms(900), 600);
+
+        assert_eq!(clamp_drag_tolerance_px(1), 4);
+        assert_eq!(clamp_drag_tolerance_px(10), 10);
+        assert_eq!(clamp_drag_tolerance_px(100), 32);
     }
 }

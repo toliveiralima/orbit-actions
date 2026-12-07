@@ -1,17 +1,20 @@
 mod actions;
 mod autostart;
+mod config;
 mod mouse_hold;
 mod positioning;
 
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{
-    menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder},
+    menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, PhysicalPosition, WindowEvent,
+    AppHandle, Emitter, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindowBuilder,
+    WindowEvent, Wry,
 };
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 const OVERLAY_LOGICAL_SIZE: f64 = 420.0;
 const EDGE_MARGIN_LOGICAL: f64 = 8.0;
@@ -24,6 +27,7 @@ static OVERLAY_ORIGIN_Y: AtomicI32 = AtomicI32::new(0);
 static OVERLAY_SCALE_MILLI: AtomicU64 = AtomicU64::new(1000);
 static THEME_IS_ALCHEMY: AtomicBool = AtomicBool::new(false);
 static SILENT_MODE: AtomicBool = AtomicBool::new(false);
+static CANCEL_ON_OUTSIDE_CLICK: AtomicBool = AtomicBool::new(true);
 static EXECUTING_ACTION: AtomicBool = AtomicBool::new(false);
 
 const ALLOWED_ACTIONS: &[&str] = &[
@@ -36,6 +40,12 @@ const ALLOWED_ACTIONS: &[&str] = &[
     "undo",
     "open-link",
 ];
+
+struct AppRuntimeState {
+    config: Mutex<config::OrbitConfig>,
+    active_shortcut: Mutex<Option<String>>,
+    autostart_item: Mutex<Option<CheckMenuItem<Wry>>>,
+}
 
 #[derive(Clone, Serialize)]
 struct CursorPayload {
@@ -66,6 +76,29 @@ fn emit_appearance(app: &AppHandle) {
     }
 }
 
+fn emit_config_updated(app: &AppHandle, cfg: &config::OrbitConfig) {
+    let _ = app.emit("orbit://config-updated", cfg);
+}
+
+fn update_persisted_config<F: FnOnce(&mut config::OrbitConfig)>(app: &AppHandle, mutate: F) {
+    let state = app.state::<AppRuntimeState>();
+    let saved_opt = if let Ok(mut cfg) = state.config.lock() {
+        mutate(&mut cfg);
+        match config::save_config_to_disk(cfg.clone()) {
+            Ok(saved) => {
+                *cfg = saved.clone();
+                Some(saved)
+            }
+            Err(_) => None,
+        }
+    } else {
+        None
+    };
+    if let Some(saved) = saved_opt {
+        emit_config_updated(app, &saved);
+    }
+}
+
 fn now_epoch_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -80,6 +113,166 @@ fn to_overlay_payload(screen_x: f64, screen_y: f64) -> CursorPayload {
     let (x, y) =
         positioning::screen_to_overlay_logical(screen_x, screen_y, origin_x, origin_y, scale);
     CursorPayload { x, y }
+}
+
+pub fn normalize_global_shortcut_str(raw: &str) -> String {
+    raw.split('+')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(|part| match part.to_ascii_lowercase().as_str() {
+            "ctrl" | "control" | "commandorcontrol" => "Control".to_string(),
+            "alt" | "option" => "Alt".to_string(),
+            "shift" => "Shift".to_string(),
+            "win" | "meta" | "super" => "Super".to_string(),
+            "space" | "espaço" | "espaco" => "Space".to_string(),
+            "menu" | "contextmenu" => "ContextMenu".to_string(),
+            "esc" | "escape" => "Escape".to_string(),
+            _ => part.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
+pub fn parse_global_shortcut(raw: &str) -> Result<Shortcut, String> {
+    let normalized = normalize_global_shortcut_str(raw);
+    if let Ok(sc) = normalized.parse::<Shortcut>() {
+        return Ok(sc);
+    }
+
+    let tokens: Vec<&str> = normalized
+        .split('+')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .collect();
+    if tokens.is_empty() {
+        return Err("Atalho global vazio.".to_string());
+    }
+
+    let mut mods = Modifiers::empty();
+    let mut has_context_menu = false;
+    for (idx, token) in tokens.iter().enumerate() {
+        let is_last = idx + 1 == tokens.len();
+        match token.to_ascii_lowercase().as_str() {
+            "control" | "ctrl" => mods |= Modifiers::CONTROL,
+            "alt" | "option" => mods |= Modifiers::ALT,
+            "shift" => mods |= Modifiers::SHIFT,
+            "super" | "win" | "meta" => mods |= Modifiers::SUPER,
+            "contextmenu" | "menu" if is_last => {
+                has_context_menu = true;
+            }
+            _ => break,
+        }
+    }
+
+    if has_context_menu {
+        return Ok(Shortcut::new(Some(mods), Code::ContextMenu));
+    }
+
+    Err(format!("Atalho global inválido ({normalized})"))
+}
+
+fn apply_shortcut_registration(
+    app: &AppHandle,
+    state: &AppRuntimeState,
+    enabled: bool,
+    shortcut_raw: &str,
+) -> Result<Option<String>, String> {
+    let normalized = normalize_global_shortcut_str(shortcut_raw);
+    let mut active_guard = state
+        .active_shortcut
+        .lock()
+        .map_err(|_| "Failed to lock shortcut state".to_string())?;
+
+    if let Some(prev) = active_guard.as_deref() {
+        if enabled && prev.eq_ignore_ascii_case(&normalized) {
+            return Ok(Some(normalized));
+        }
+        if let Ok(prev_sc) = parse_global_shortcut(prev) {
+            let _ = app.global_shortcut().unregister(prev_sc);
+        }
+        *active_guard = None;
+    }
+
+    if !enabled {
+        return Ok(None);
+    }
+
+    let parsed = parse_global_shortcut(&normalized)?;
+
+    app.global_shortcut()
+        .register(parsed)
+        .map_err(|e| format!("Falha ao registrar atalho ({normalized}): {e}"))?;
+
+    *active_guard = Some(normalized.clone());
+    Ok(Some(normalized))
+}
+
+fn sync_runtime_from_config(
+    app: &AppHandle,
+    state: &AppRuntimeState,
+    cfg: &config::OrbitConfig,
+    sync_shortcut: bool,
+) {
+    THEME_IS_ALCHEMY.store(cfg.appearance.theme == "alchemy", Ordering::SeqCst);
+    SILENT_MODE.store(cfg.appearance.silent, Ordering::SeqCst);
+    CANCEL_ON_OUTSIDE_CLICK.store(cfg.activation.cancel_on_outside_click, Ordering::SeqCst);
+
+    let mouse_enabled = cfg.activation.method == "mouse" || cfg.activation.method == "both";
+    mouse_hold::configure_mouse_activation(
+        mouse_enabled,
+        &cfg.activation.mouse_button,
+        cfg.activation.hold_threshold_ms,
+        cfg.activation.drag_tolerance_px,
+    );
+
+    if sync_shortcut {
+        let keyboard_enabled =
+            cfg.activation.method == "keyboard" || cfg.activation.method == "both";
+        let candidate = if cfg.activation.global_shortcut.trim().is_empty() {
+            DEFAULT_SHORTCUT
+        } else {
+            cfg.activation.global_shortcut.as_str()
+        };
+        if let Err(err) = apply_shortcut_registration(app, state, keyboard_enabled, candidate) {
+            eprintln!("[orbit-actions] global shortcut warning ({candidate}): {err}");
+        }
+    }
+
+    if let Ok(guard) = state.autostart_item.lock() {
+        if let Some(item) = guard.as_ref() {
+            let _ = item.set_checked(autostart::is_enabled());
+        }
+    }
+
+    emit_appearance(app);
+    emit_config_updated(app, cfg);
+}
+
+fn open_settings_window(app: &AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.unminimize();
+        window.show().map_err(|e| e.to_string())?;
+        let _ = window.set_focus();
+        return Ok(());
+    }
+
+    let window = WebviewWindowBuilder::new(
+        app,
+        "settings",
+        WebviewUrl::App("index.html?view=settings".into()),
+    )
+    .title("Orbit Actions — Configurações")
+    .inner_size(1120.0, 760.0)
+    .min_inner_size(820.0, 600.0)
+    .resizable(true)
+    .decorations(true)
+    .transparent(false)
+    .center()
+    .build()
+    .map_err(|e| format!("Falha ao abrir janela de configurações: {e}"))?;
+
+    let _ = window.set_focus();
+    Ok(())
 }
 
 fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), String> {
@@ -192,13 +385,153 @@ fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> Result<(), String> {
+    if !action.enabled {
+        return Err("A ação selecionada está desabilitada.".to_string());
+    }
+    if action.action_type == "empty" {
+        return Err("Esta posição está livre.".to_string());
+    }
+
+    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+        return Ok(());
+    }
+
+    let action_clone = action.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(110));
+        if let Some(window) = app.get_webview_window("radial") {
+            let _ = window.hide();
+        }
+        if let Err(err) = actions::perform_ring_action(&action_clone) {
+            eprintln!(
+                "[orbit-actions] ring action error ({} / {}): {err}",
+                action_clone.id, action_clone.action_type
+            );
+        }
+        EXECUTING_ACTION.store(false, Ordering::SeqCst);
+    });
+
+    Ok(())
+}
+
+#[tauri::command]
+fn load_config(state: State<'_, AppRuntimeState>) -> Result<config::OrbitConfig, String> {
+    let mut cfg = state
+        .config
+        .lock()
+        .map_err(|_| "Failed to lock configuration state".to_string())?
+        .clone();
+    cfg.preferences.start_with_windows = autostart::is_enabled();
+    Ok(cfg)
+}
+
+#[tauri::command]
+fn save_config(
+    app: AppHandle,
+    state: State<'_, AppRuntimeState>,
+    config: config::OrbitConfig,
+) -> Result<config::OrbitConfig, String> {
+    let saved = config::save_config_to_disk(config)?;
+    {
+        let mut guard = state
+            .config
+            .lock()
+            .map_err(|_| "Failed to lock configuration state".to_string())?;
+        *guard = saved.clone();
+    }
+    sync_runtime_from_config(&app, &state, &saved, true);
+    Ok(saved)
+}
+
+#[tauri::command]
+fn reset_config(
+    app: AppHandle,
+    state: State<'_, AppRuntimeState>,
+) -> Result<config::OrbitConfig, String> {
+    let mut fresh = config::OrbitConfig::default();
+    fresh.preferences.start_with_windows = autostart::is_enabled();
+    let saved = config::save_config_to_disk(fresh)?;
+    {
+        let mut guard = state
+            .config
+            .lock()
+            .map_err(|_| "Failed to lock configuration state".to_string())?;
+        *guard = saved.clone();
+    }
+    sync_runtime_from_config(&app, &state, &saved, true);
+    Ok(saved)
+}
+
+#[tauri::command]
+fn get_autostart_enabled() -> bool {
+    autostart::is_enabled()
+}
+
+#[tauri::command]
+fn set_autostart_enabled(
+    app: AppHandle,
+    state: State<'_, AppRuntimeState>,
+    enabled: bool,
+) -> Result<bool, String> {
+    autostart::set_enabled(enabled)?;
+    let actual = autostart::is_enabled();
+
+    if let Ok(guard) = state.autostart_item.lock() {
+        if let Some(item) = guard.as_ref() {
+            let _ = item.set_checked(actual);
+        }
+    }
+
+    if let Ok(mut cfg_guard) = state.config.lock() {
+        cfg_guard.preferences.start_with_windows = actual;
+        if let Ok(saved) = config::save_config_to_disk(cfg_guard.clone()) {
+            *cfg_guard = saved.clone();
+            emit_config_updated(&app, &saved);
+        }
+    }
+
+    Ok(actual)
+}
+
+#[tauri::command]
+fn update_global_shortcut(
+    app: AppHandle,
+    state: State<'_, AppRuntimeState>,
+    shortcut: String,
+    _previous_shortcut: Option<String>,
+) -> Result<String, String> {
+    let keyboard_enabled = state
+        .config
+        .lock()
+        .map(|c| c.activation.method == "keyboard" || c.activation.method == "both")
+        .unwrap_or(true);
+
+    let registered = apply_shortcut_registration(&app, &state, keyboard_enabled, &shortcut)?;
+    Ok(registered.unwrap_or_else(|| normalize_global_shortcut_str(&shortcut)))
+}
+
+#[tauri::command]
+fn open_settings(app: AppHandle) -> Result<(), String> {
+    open_settings_window(&app)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if !autostart::acquire_single_instance() {
         return;
     }
 
+    let mut initial_config = config::load_config_from_disk();
+    initial_config.preferences.start_with_windows = autostart::is_enabled();
+
     tauri::Builder::default()
+        .manage(AppRuntimeState {
+            config: Mutex::new(initial_config),
+            active_shortcut: Mutex::new(None),
+            autostart_item: Mutex::new(None),
+        })
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
@@ -215,7 +548,8 @@ pub fn run() {
                 if let WindowEvent::Focused(false) = event {
                     let elapsed =
                         now_epoch_ms().saturating_sub(LAST_SHOWN_MS.load(Ordering::SeqCst));
-                    if !mouse_hold::is_holding()
+                    if CANCEL_ON_OUTSIDE_CLICK.load(Ordering::SeqCst)
+                        && !mouse_hold::is_holding()
                         && !EXECUTING_ACTION.load(Ordering::SeqCst)
                         && elapsed >= BLUR_GRACE_MS
                     {
@@ -225,22 +559,14 @@ pub fn run() {
             }
         })
         .setup(|app| {
-            match DEFAULT_SHORTCUT.parse::<Shortcut>() {
-                Ok(shortcut) => {
-                    if let Err(err) = app.global_shortcut().register(shortcut) {
-                        eprintln!(
-                            "[orbit-actions] global shortcut warning ({DEFAULT_SHORTCUT}): {err}"
-                        );
-                    }
-                }
-                Err(err) => {
-                    eprintln!("[orbit-actions] invalid default shortcut: {err}");
-                }
-            }
+            let state = app.state::<AppRuntimeState>();
+            let initial_snapshot = state.config.lock().map(|g| g.clone()).unwrap_or_default();
 
             let open_item =
                 MenuItemBuilder::with_id("open", "Abrir menu radial (Segurar botão direito)")
                     .build(app)?;
+            let settings_item =
+                MenuItemBuilder::with_id("open_settings", "Configurações...").build(app)?;
             let lunar_item =
                 MenuItemBuilder::with_id("theme_lunar", "Tema: Lunar (padrão)").build(app)?;
             let alchemy_item =
@@ -255,6 +581,7 @@ pub fn run() {
             let tray_menu = MenuBuilder::new(app)
                 .items(&[
                     &open_item,
+                    &settings_item,
                     &lunar_item,
                     &alchemy_item,
                     &silent_item,
@@ -262,6 +589,12 @@ pub fn run() {
                     &quit_item,
                 ])
                 .build()?;
+
+            if let Ok(mut guard) = state.autostart_item.lock() {
+                *guard = Some(autostart_item.clone());
+            }
+
+            sync_runtime_from_config(app.handle(), &state, &initial_snapshot, true);
 
             let icon = app
                 .default_window_icon()
@@ -280,17 +613,31 @@ pub fn run() {
                             eprintln!("[orbit-actions] tray open error: {err}");
                         }
                     }
+                    "open_settings" => {
+                        if let Err(err) = open_settings_window(app) {
+                            eprintln!("[orbit-actions] settings open error: {err}");
+                        }
+                    }
                     "theme_lunar" => {
                         THEME_IS_ALCHEMY.store(false, Ordering::SeqCst);
+                        update_persisted_config(app, |cfg| {
+                            cfg.appearance.theme = "lunar".to_string();
+                        });
                         emit_appearance(app);
                     }
                     "theme_alchemy" => {
                         THEME_IS_ALCHEMY.store(true, Ordering::SeqCst);
+                        update_persisted_config(app, |cfg| {
+                            cfg.appearance.theme = "alchemy".to_string();
+                        });
                         emit_appearance(app);
                     }
                     "toggle_silent" => {
                         let next = !SILENT_MODE.load(Ordering::SeqCst);
                         SILENT_MODE.store(next, Ordering::SeqCst);
+                        update_persisted_config(app, |cfg| {
+                            cfg.appearance.silent = next;
+                        });
                         emit_appearance(app);
                     }
                     "toggle_autostart" => {
@@ -298,7 +645,11 @@ pub fn run() {
                         if let Err(err) = autostart::set_enabled(next) {
                             eprintln!("[orbit-actions] autostart toggle error: {err}");
                         } else {
-                            let _ = autostart_item_handle.set_checked(next);
+                            let actual = autostart::is_enabled();
+                            let _ = autostart_item_handle.set_checked(actual);
+                            update_persisted_config(app, |cfg| {
+                                cfg.preferences.start_with_windows = actual;
+                            });
                         }
                     }
                     "quit" => {
@@ -350,7 +701,7 @@ pub fn run() {
                     });
                 },
             );
-            eprintln!("[orbit-actions] right-button hold listener active (240ms)");
+            eprintln!("[orbit-actions] mouse activation listener active");
 
             if !autostart::is_autostart_launch(std::env::args()) {
                 let startup_app = app.handle().clone();
@@ -361,7 +712,38 @@ pub fn run() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![hide_overlay, execute_action])
+        .invoke_handler(tauri::generate_handler![
+            hide_overlay,
+            execute_action,
+            execute_ring_action,
+            load_config,
+            save_config,
+            reset_config,
+            get_autostart_enabled,
+            set_autostart_enabled,
+            update_global_shortcut,
+            open_settings
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Orbit Actions");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{normalize_global_shortcut_str, parse_global_shortcut};
+
+    #[test]
+    fn normalizes_and_parses_global_shortcuts() {
+        let s1 = normalize_global_shortcut_str("Ctrl+Alt+Space");
+        assert_eq!(s1, "Control+Alt+Space");
+        assert!(parse_global_shortcut(&s1).is_ok());
+
+        let s2 = normalize_global_shortcut_str("Control+ContextMenu");
+        assert_eq!(s2, "Control+ContextMenu");
+        assert!(parse_global_shortcut(&s2).is_ok());
+
+        let s3 = normalize_global_shortcut_str("Alt+Espaço");
+        assert_eq!(s3, "Alt+Space");
+        assert!(parse_global_shortcut(&s3).is_ok());
+    }
 }

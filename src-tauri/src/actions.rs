@@ -1,6 +1,29 @@
-pub fn resolve_safe_url_from_clipboard(raw: &str) -> String {
-    const FALLBACK_URL: &str = "https://www.google.com";
+use serde::Deserialize;
+use std::path::Path;
 
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CustomActionRequest {
+    #[allow(dead_code)]
+    pub id: String,
+    #[allow(dead_code)]
+    pub native_action_id: Option<String>,
+    #[serde(rename = "type")]
+    pub action_type: String,
+    pub target: String,
+    #[serde(default)]
+    pub parameters: String,
+    #[serde(default = "default_true")]
+    pub restore_focus: bool,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+pub fn validate_explicit_http_url(raw: &str) -> Result<String, String> {
     let trimmed = raw
         .trim()
         .trim_matches(|c: char| matches!(c, '<' | '>' | '"' | '\''));
@@ -8,7 +31,7 @@ pub fn resolve_safe_url_from_clipboard(raw: &str) -> String {
     let cleaned = token.trim_matches(|c: char| matches!(c, '<' | '>' | '"' | '\''));
 
     if cleaned.is_empty() || cleaned.chars().any(char::is_control) {
-        return FALLBACK_URL.to_string();
+        return Err("URL vazia ou com caracteres inválidos.".to_string());
     }
 
     let lower = cleaned.to_ascii_lowercase();
@@ -20,25 +43,249 @@ pub fn resolve_safe_url_from_clipboard(raw: &str) -> String {
         };
         let host = rest.split(['/', '?', '#']).next().unwrap_or("");
         if !host.is_empty() && !host.contains(char::is_whitespace) {
-            return cleaned.to_string();
+            return Ok(cleaned.to_string());
         }
-        return FALLBACK_URL.to_string();
+        return Err("Host da URL inválido.".to_string());
     }
 
     if lower.starts_with("www.") {
         let rest = &cleaned[4..];
         let host = rest.split(['/', '?', '#']).next().unwrap_or("");
         if !host.is_empty() && host.contains('.') && !host.ends_with('.') {
-            return format!("https://{cleaned}");
+            return Ok(format!("https://{cleaned}"));
         }
     }
 
-    FALLBACK_URL.to_string()
+    Err("Apenas endereços http://, https:// ou www. são permitidos.".to_string())
+}
+
+pub fn resolve_safe_url_with_fallback(raw: &str, fallback: &str) -> String {
+    if let Ok(valid) = validate_explicit_http_url(raw) {
+        return valid;
+    }
+    validate_explicit_http_url(fallback).unwrap_or_else(|_| "https://www.google.com".to_string())
+}
+
+pub fn resolve_safe_url_from_clipboard(raw: &str) -> String {
+    resolve_safe_url_with_fallback(raw, "https://www.google.com")
+}
+
+pub fn expand_safe_windows_env(raw_path: &str) -> String {
+    let mut out = raw_path.trim().to_string();
+    const ALLOWED_VARS: &[&str] = &["USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "PUBLIC"];
+    for var_name in ALLOWED_VARS {
+        let pattern = format!("%{var_name}%");
+        let lower_out = out.to_ascii_lowercase();
+        let lower_pat = pattern.to_ascii_lowercase();
+        if let Some(pos) = lower_out.find(&lower_pat) {
+            if let Ok(val) = std::env::var(var_name) {
+                out.replace_range(pos..pos + pattern.len(), &val);
+            }
+        }
+    }
+    out
+}
+
+pub fn parse_shortcut_chord(shortcut: &str) -> Result<(Vec<u16>, u16), String> {
+    const VK_BACK: u16 = 0x08;
+    const VK_TAB: u16 = 0x09;
+    const VK_RETURN: u16 = 0x0D;
+    const VK_SHIFT: u16 = 0x10;
+    const VK_CONTROL: u16 = 0x11;
+    const VK_MENU: u16 = 0x12;
+    const VK_ESCAPE: u16 = 0x1B;
+    const VK_SPACE: u16 = 0x20;
+    const VK_PRIOR: u16 = 0x21;
+    const VK_NEXT: u16 = 0x22;
+    const VK_END: u16 = 0x23;
+    const VK_HOME: u16 = 0x24;
+    const VK_LEFT: u16 = 0x25;
+    const VK_UP: u16 = 0x26;
+    const VK_RIGHT: u16 = 0x27;
+    const VK_DOWN: u16 = 0x28;
+    const VK_INSERT: u16 = 0x2D;
+    const VK_DELETE: u16 = 0x2E;
+    const VK_LWIN: u16 = 0x5B;
+    const VK_APPS: u16 = 0x5D;
+    const VK_OEM_PLUS: u16 = 0xBB;
+    const VK_OEM_COMMA: u16 = 0xBC;
+    const VK_OEM_MINUS: u16 = 0xBD;
+    const VK_OEM_PERIOD: u16 = 0xBE;
+
+    let trimmed = shortcut.trim();
+    if trimmed.is_empty() || trimmed.chars().any(char::is_control) {
+        return Err("Atalho de teclado vazio ou inválido.".to_string());
+    }
+
+    let mut modifiers: Vec<u16> = Vec::new();
+    let mut primary_key: Option<u16> = None;
+
+    for raw_part in trimmed.split('+') {
+        let token = raw_part.trim();
+        if token.is_empty() {
+            continue;
+        }
+        let lower = token.to_ascii_lowercase();
+        match lower.as_str() {
+            "ctrl" | "control" | "commandorcontrol" => {
+                if !modifiers.contains(&VK_CONTROL) {
+                    modifiers.push(VK_CONTROL);
+                }
+            }
+            "alt" | "option" => {
+                if !modifiers.contains(&VK_MENU) {
+                    modifiers.push(VK_MENU);
+                }
+            }
+            "shift" => {
+                if !modifiers.contains(&VK_SHIFT) {
+                    modifiers.push(VK_SHIFT);
+                }
+            }
+            "win" | "meta" | "super" => {
+                if !modifiers.contains(&VK_LWIN) {
+                    modifiers.push(VK_LWIN);
+                }
+            }
+            _ => {
+                if primary_key.is_some() {
+                    return Err(format!(
+                        "Atalho possui múltiplas teclas principais: {shortcut}"
+                    ));
+                }
+                let vk = match lower.as_str() {
+                    "space" | "espaço" | "espaco" => VK_SPACE,
+                    "enter" | "return" => VK_RETURN,
+                    "esc" | "escape" => VK_ESCAPE,
+                    "tab" => VK_TAB,
+                    "backspace" => VK_BACK,
+                    "insert" => VK_INSERT,
+                    "del" | "delete" => VK_DELETE,
+                    "home" => VK_HOME,
+                    "end" => VK_END,
+                    "pageup" | "pgup" => VK_PRIOR,
+                    "pagedown" | "pgdn" => VK_NEXT,
+                    "left" | "arrowleft" => VK_LEFT,
+                    "up" | "arrowup" => VK_UP,
+                    "right" | "arrowright" => VK_RIGHT,
+                    "down" | "arrowdown" => VK_DOWN,
+                    "menu" | "contextmenu" => VK_APPS,
+                    "plus" | "=" => VK_OEM_PLUS,
+                    "minus" | "-" => VK_OEM_MINUS,
+                    "," => VK_OEM_COMMA,
+                    "." => VK_OEM_PERIOD,
+                    _ if lower.starts_with('f') => {
+                        let num: u16 = lower[1..]
+                            .parse()
+                            .map_err(|_| format!("Tecla desconhecida no atalho: {token}"))?;
+                        if (1..=12).contains(&num) {
+                            0x70 + (num - 1)
+                        } else {
+                            return Err(format!(
+                                "Tecla de função fora do intervalo F1-F12: {token}"
+                            ));
+                        }
+                    }
+                    _ if token.len() == 1 => {
+                        let b = token.as_bytes()[0].to_ascii_uppercase();
+                        if b.is_ascii_uppercase() || b.is_ascii_digit() {
+                            u16::from(b)
+                        } else {
+                            return Err(format!("Tecla não suportada no atalho: {token}"));
+                        }
+                    }
+                    _ => return Err(format!("Tecla não suportada no atalho: {token}")),
+                };
+                primary_key = Some(vk);
+            }
+        }
+    }
+
+    let key = primary_key.ok_or_else(|| "Atalho precisa de uma tecla principal.".to_string())?;
+    Ok((modifiers, key))
+}
+
+pub fn validate_and_split_custom_command(
+    target: &str,
+    parameters: &str,
+) -> Result<(String, Vec<String>), String> {
+    const BLOCKED_SHELLS: &[&str] = &[
+        "cmd",
+        "cmd.exe",
+        "powershell",
+        "powershell.exe",
+        "pwsh",
+        "pwsh.exe",
+        "wscript",
+        "wscript.exe",
+        "cscript",
+        "cscript.exe",
+        "mshta",
+        "mshta.exe",
+    ];
+    const SHELL_META: &[char] = &['&', '|', ';', '>', '<', '`', '$', '^'];
+
+    let clean_target = target.trim().trim_matches('"').trim();
+    if clean_target.is_empty() || clean_target.len() > 260 {
+        return Err("Informe um executável válido (até 260 caracteres).".to_string());
+    }
+    if clean_target.chars().any(char::is_control)
+        || clean_target.chars().any(|c| SHELL_META.contains(&c))
+    {
+        return Err(
+            "Caminho do executável contém caracteres bloqueados por segurança.".to_string(),
+        );
+    }
+
+    let file_name = Path::new(clean_target)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(clean_target)
+        .to_ascii_lowercase();
+    if BLOCKED_SHELLS.contains(&file_name.as_str()) {
+        return Err(
+            "Interpretadores de shell (cmd, powershell, pwsh, wscript, mshta) são bloqueados por segurança."
+                .to_string(),
+        );
+    }
+
+    let clean_params = parameters.trim();
+    if clean_params.chars().any(char::is_control)
+        || clean_params.chars().any(|c| SHELL_META.contains(&c))
+    {
+        return Err("Parâmetros contêm metacaracteres de shell bloqueados.".to_string());
+    }
+
+    let mut args = Vec::new();
+    let mut current = String::new();
+    let mut in_quotes = false;
+    for ch in clean_params.chars() {
+        match ch {
+            '"' => {
+                in_quotes = !in_quotes;
+            }
+            c if c.is_whitespace() && !in_quotes => {
+                if !current.is_empty() {
+                    args.push(std::mem::take(&mut current));
+                }
+            }
+            c => current.push(c),
+        }
+    }
+    if in_quotes {
+        return Err("Aspas não fechadas nos parâmetros do comando.".to_string());
+    }
+    if !current.is_empty() {
+        args.push(current);
+    }
+
+    Ok((clean_target.to_string(), args))
 }
 
 #[cfg(windows)]
 mod platform {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
     use std::sync::atomic::{AtomicIsize, Ordering};
     use std::thread;
     use std::time::Duration;
@@ -59,7 +306,11 @@ mod platform {
         SetForegroundWindow, SW_SHOWNORMAL,
     };
 
-    use super::resolve_safe_url_from_clipboard;
+    use super::{
+        expand_safe_windows_env, parse_shortcut_chord, resolve_safe_url_from_clipboard,
+        resolve_safe_url_with_fallback, validate_and_split_custom_command,
+        validate_explicit_http_url, CustomActionRequest,
+    };
 
     const CF_UNICODETEXT: u32 = 13;
     const MAX_CLIPBOARD_U16: usize = 4096;
@@ -323,22 +574,118 @@ mod platform {
             _ => Err(format!("Unsupported action: {action_id}")),
         }
     }
+
+    pub fn perform_ring_action(req: &CustomActionRequest) -> Result<(), String> {
+        if !req.enabled {
+            return Err("Ação desabilitada.".to_string());
+        }
+
+        match req.action_type.as_str() {
+            "empty" => Err("Posição livre sem ação configurada.".to_string()),
+            "open-url" => {
+                let trimmed = req.target.trim();
+                let url = if trimmed.eq_ignore_ascii_case("clipboard") {
+                    let fallback = req
+                        .parameters
+                        .trim()
+                        .strip_prefix("fallback:")
+                        .unwrap_or("https://www.google.com");
+                    let raw = read_clipboard_text().unwrap_or_default();
+                    resolve_safe_url_with_fallback(&raw, fallback)
+                } else {
+                    validate_explicit_http_url(trimmed)?
+                };
+                shell_open(&url)
+            }
+            "keyboard-shortcut" => {
+                let (mods, key) = parse_shortcut_chord(&req.target)?;
+                if req.restore_focus {
+                    restore_target_focus();
+                    thread::sleep(Duration::from_millis(55));
+                }
+                wait_for_modifiers_released();
+                send_chord(&mods, key);
+                Ok(())
+            }
+            "system-tool" => match req.target.trim() {
+                "notepad" => shell_open("notepad.exe"),
+                "snipping-tool" => {
+                    thread::sleep(Duration::from_millis(80));
+                    if shell_open("ms-screenclip:").is_err() {
+                        wait_for_modifiers_released();
+                        send_chord(&[VK_LWIN, VK_SHIFT], b'S' as u16);
+                    }
+                    Ok(())
+                }
+                "file-explorer" => shell_open("explorer.exe"),
+                "calculator" => shell_open("calc.exe"),
+                "task-manager" => shell_open("taskmgr.exe"),
+                other => Err(format!("Ferramenta do sistema não permitida: {other}")),
+            },
+            "open-directory" => {
+                let expanded = expand_safe_windows_env(&req.target);
+                if Path::new(&expanded).is_dir() {
+                    shell_open(&expanded)
+                } else if req.native_action_id.as_deref() == Some("folder") {
+                    let fallback = resolve_downloads_folder();
+                    shell_open(&fallback)
+                } else {
+                    Err(format!("Diretório não encontrado: {expanded}"))
+                }
+            }
+            "global-search" => {
+                let target = if req.restore_focus {
+                    restore_target_focus()
+                } else {
+                    std::ptr::null_mut()
+                };
+                thread::sleep(Duration::from_millis(55));
+                wait_for_modifiers_released();
+                if req.restore_focus && !is_desktop_shell_window(target) {
+                    send_chord(&[VK_CONTROL], b'F' as u16);
+                } else {
+                    send_chord(&[VK_LWIN], b'S' as u16);
+                }
+                Ok(())
+            }
+            "custom-command" => {
+                let (program, args) =
+                    validate_and_split_custom_command(&req.target, &req.parameters)?;
+                Command::new(&program)
+                    .args(&args)
+                    .spawn()
+                    .map(|_| ())
+                    .map_err(|e| format!("Não foi possível iniciar '{program}': {e}"))
+            }
+            other => Err(format!("Tipo de ação não suportado: {other}")),
+        }
+    }
 }
 
 #[cfg(not(windows))]
 mod platform {
+    use super::CustomActionRequest;
+
     pub fn capture_foreground_target() {}
 
     pub fn perform_action(_action_id: &str) -> Result<(), String> {
         Ok(())
     }
+
+    pub fn perform_ring_action(_req: &CustomActionRequest) -> Result<(), String> {
+        Ok(())
+    }
 }
 
-pub use platform::{capture_foreground_target, perform_action};
+pub use platform::{capture_foreground_target, perform_action, perform_ring_action};
 
 #[cfg(test)]
 mod tests {
-    use super::resolve_safe_url_from_clipboard;
+    use super::{
+        expand_safe_windows_env, parse_shortcut_chord, resolve_safe_url_from_clipboard,
+        resolve_safe_url_with_fallback, validate_and_split_custom_command,
+        validate_explicit_http_url,
+    };
 
     #[test]
     fn accepts_valid_http_and_https_urls() {
@@ -378,5 +725,45 @@ mod tests {
             resolve_safe_url_from_clipboard(""),
             "https://www.google.com"
         );
+        assert!(validate_explicit_http_url("javascript:alert(1)").is_err());
+        assert_eq!(
+            resolve_safe_url_with_fallback("nope", "https://duckduckgo.com"),
+            "https://duckduckgo.com"
+        );
+    }
+
+    #[test]
+    fn parses_shortcut_chords_and_rejects_invalid_keys() {
+        let (mods, key) = parse_shortcut_chord("Ctrl+Shift+S").expect("valid chord");
+        assert_eq!(mods, vec![0x11, 0x10]);
+        assert_eq!(key, b'S' as u16);
+
+        let (mods2, key2) = parse_shortcut_chord("Win+Alt+F4").expect("valid chord");
+        assert_eq!(mods2, vec![0x5B, 0x12]);
+        assert_eq!(key2, 0x73);
+
+        assert!(parse_shortcut_chord("Ctrl+Alt").is_err());
+        assert!(parse_shortcut_chord("").is_err());
+    }
+
+    #[test]
+    fn blocks_shell_interpreters_and_metacharacters_in_custom_commands() {
+        assert!(validate_and_split_custom_command("cmd.exe", "/c calc").is_err());
+        assert!(
+            validate_and_split_custom_command(r"C:\Windows\System32\powershell.exe", "").is_err()
+        );
+        assert!(validate_and_split_custom_command("notepad.exe", "notes.txt && calc.exe").is_err());
+
+        let (prog, args) =
+            validate_and_split_custom_command("code", "--reuse-window \"D:\\My Repo\"")
+                .expect("valid custom command");
+        assert_eq!(prog, "code");
+        assert_eq!(args, vec!["--reuse-window", "D:\\My Repo"]);
+    }
+
+    #[test]
+    fn expands_known_windows_env_vars() {
+        let expanded = expand_safe_windows_env("%TEMP%\\orbit");
+        assert!(!expanded.contains("%TEMP%"));
     }
 }

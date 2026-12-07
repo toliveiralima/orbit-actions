@@ -1,6 +1,6 @@
 [package]
 name = "orbit-actions"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 license = "Apache-2.0"
 description = "A free and open-source Windows radial action launcher with the Saturn Design System"
 authors = ["Thiago Oliveira Lima"]
