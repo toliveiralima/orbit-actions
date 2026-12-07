@@ -38,13 +38,24 @@ Measured locally on the reference environment (Windows 11 Home 26H2, Intel Celer
 
 ---
 
-## 3. Manual Windows Desktop Checklist (`WinSta0\Default`)
+## 3. Live Windows Desktop Session Checks (`WinSta0\Default`)
 
-Commands started by the agent run in an isolated session (`WinSta0\exebox-*`) without interactive desktop visibility or real mouse/display input. The checks below remain **`NOT RUN`** until verified interactively in the user's Windows desktop session (`WinSta0\Default`):
+Executed directly in the active Windows desktop session (`2026-12-07`):
+
+| Live Windows Check | State | Observed Evidence |
+| :--- | :---: | :--- |
+| NSIS Silent Installer (`/S`) | **PASS** | `INSTALL_EXIT=0`; installed `%LOCALAPPDATA%\Orbit Actions\orbit-actions.exe` (`10,294,784` bytes, SHA-256 `32d04bcbdade65c7a4efdd9786a6bbb04c90c166829fd886bf287f9698219b11` with NSIS bundle-type resource patch) + `uninstall.exe`. |
+| Start Menu & Uninstall Registry | **PASS** | Created `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Orbit Actions.lnk` and `HKCU\...\Uninstall\Orbit Actions` (`DisplayVersion = 0.2.0-alpha.1`). |
+| Installed Binary, WebView2 & Win32 Windows | **PASS** | Host `PID 11108` (`WS=29,966,336` bytes, `PM=6,520,832` bytes, `CPU=0.25s`), `12` `msedgewebview2` processes active, and `PID 11628` created `6` Win32 windows including `CLASS='Tauri Window' TITLE='Orbit Actions' SIZE=420x420`, `CLASS='global_hotkey_app'`, and `CLASS='tray_icon_app'`. |
+| Installed Single-Instance Guard | **PASS** | Launching a second copy of the installed binary exited immediately (`SINGLE_INSTANCE_COUNT=1`, `P2_EXITED=True`). |
+| NSIS Silent Uninstaller (`/S`) | **PASS** | `UNINSTALL_EXIT=0`; `%LOCALAPPDATA%\Orbit Actions`, Start Menu shortcut, and `Uninstall\Orbit Actions` registry key removed cleanly (`DIR_EXISTS=False`, `START_MENU_REMAINING=0`, `UNINST_REG_EXISTS=False`); pre-existing `HKCU\...\Run\OrbitActions` preserved. |
+
+## 4. Physical Human Input & Visual Checklist (`WinSta0\Default`)
+
+Because `WH_MOUSE_LL` ignores injected synthetic events (`LLMHF_INJECTED`) by security design, physical pointer/keyboard/visual inspection remains **`NOT RUN`** for direct human testing with the active tray instance:
 
 | Interactive Check | State | Scope |
 | :--- | :---: | :--- |
-| NSIS Installer & Uninstaller | **NOT RUN** | Install via `Orbit Actions_0.2.0-alpha.1_x64-setup.exe`, verify Start Menu shortcut, WebView2 launch, and clean uninstall via Installed Apps. |
 | System Tray (`Orbit Sigil`) & Settings Window | **NOT RUN** | Tray menu (`Abrir menu radial`, `Configurações...`, `Tema: Lunar/Alchemy`, `Silent`, `Iniciar com o Windows`, `Sair`) and on-demand `settings` window opening/closing. |
 | Quick Right-Click (`< 240 ms`) & Right-Drag (`> 10 px`) | **NOT RUN** | Native Windows context menu and drag-selection preserved via `SendInput` replay. |
 | Mouse Activation Modes (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`) | **NOT RUN** | Opening under cursor, sliding across 4/6/8 sectors, releasing to execute, Safe Center cancel. |

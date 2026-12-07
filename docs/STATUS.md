@@ -2,7 +2,7 @@
 
 **Última atualização:** 2026-12-07  
 **Branch principal:** `main` (sincronizada com `origin/main` após integração da evolução `v0.2.0-alpha.1`)  
-**Fase atual:** Integração da UI do Google AI Studio (**Settings UI**, **Onboarding**, **4/6/8 posições**, **ícones customizados**) com novo backend nativo Rust (`config.rs`, `actions.rs`, `mouse_hold.rs`, `lib.rs`) na versão **`v0.2.0-alpha.1`**, `22/22` testes frontend e `23/23` testes Rust em **`PASS`**, instalador Windows NSIS empacotado com checksums SHA-256 atualizados, proteções GitHub configuradas e **draft prerelease** `v0.2.0-alpha.1` preparada para validação ao vivo.
+**Fase atual:** `v0.2.0-alpha.1` integrada na `main`, verificações automatizadas (`22/22` frontend, `23/23` Rust, `Windows CI` `47933711534`) e ciclo ao vivo do instalador NSIS (instalação, WebView2, janela `420×420`, instância única e desinstalação) em **`PASS`**, proteções GitHub configuradas e **Prerelease `v0.2.0-alpha.1`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.1`.
 
 ## 1. Resumo da Sincronização e Ambiente
 
@@ -20,18 +20,18 @@
 | Execução nativa personalizada (`actions.rs`) | Implementado e Validado | Suporta `open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command` (sem shell), `global-search`, com pré-validação síncrona (`validate_ring_action`). |
 | Janela `settings` sob demanda (`lib.rs`, `capabilities/default.json`) | Implementado e Validado | Aberta pela bandeja (`Configurações...`) ou erro de ação; tooltip dinâmico na bandeja e sincronização via `orbit://config-updated`. |
 | Build Release & Instalador NSIS (`v0.2.0-alpha.1`) | Empacotado | `orbit-actions.exe` (`10,294,784` bytes, `PE Subsystem = 2`, `NotSigned`) e `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,265,789` bytes) + `SHA256SUMS.txt`. |
-| Testes ao vivo na sessão desktop (`WinSta0\Default`) | `NOT RUN` | Hook/UI visual/NSIS/multi-monitor aguardam validação interativa na sessão real do usuário. |
-| GitHub CI, Segurança & Draft Prerelease `v0.2.0-alpha.1` | Configurado | `.github/dependabot.yml`, `.github/workflows/ci.yml`, `.github/workflows/release-draft.yml`, alertas Dependabot/Discussions e draft prerelease `v0.2.0-alpha.1`. |
+| Testes ao vivo na sessão desktop (`WinSta0\Default`) | Parcial (`PASS` / `NOT RUN`) | Instalação NSIS, atalho, registro Uninstall, WebView2 (`12` procs), janela `420×420` + bandeja/atalho, instância única e desinstalação limpa em `PASS`; interação física humana com mouse/teclado/multi-monitor permanece `NOT RUN`. |
+| GitHub CI, Segurança & Prerelease `v0.2.0-alpha.1` | Publicada (Prerelease) | `.github/dependabot.yml`, `.github/workflows/ci.yml` (`PASS`), `.github/workflows/release-draft.yml`, alertas Dependabot/secret scanning/Discussions e prerelease `v0.2.0-alpha.1` publicada. |
 
 ## 3. Bloqueios e Limitações Conhecidas
 
 - **Sessão isolada do agente:** validação interativa visual (`WinSta0\Default`), clique/arraste real do mouse, atalhos globais reais, múltiplos monitores/DPI reais e assistente NSIS permanecem `NOT RUN` até teste direto do usuário.
 - **Binários sem assinatura digital:** `orbit-actions.exe` e o instalador NSIS estão `NotSigned` (SmartScreen exibirá aviso de editor desconhecido).
 - **`.msi` omitido em `-alpha.1`:** WiX exige versão numérica sem sufixo pré-release.
-- **Publicação final (não-draft) pendente:** a remoção do status `draft` na release `v0.2.0-alpha.1` e o uso de serviços externos pessoais (`GitHub Sponsors`, `CodeRabbit`, `SonarCloud`) aguardam validação ao vivo e ação/autorização do mantenedor.
+- **Serviços externos pessoais:** habilitação de `GitHub Sponsors`, `CodeRabbit Open Source` e `SonarCloud` depende do login/OAuth pessoal do mantenedor.
 
 ## 4. Próximo Passo
 
-1. Executar o aplicativo (`Abrir_Orbit_Actions.bat` ou instalador `Orbit Actions_0.2.0-alpha.1_x64-setup.exe`) na sessão real do Windows (`WinSta0\Default`) e validar o checklist de `docs/TESTING.md` (Seção 3).
-2. Após confirmar funcionamento ao vivo, decidir quando remover o status `draft` da prerelease `v0.2.0-alpha.1` no GitHub.
-3. Opcionalmente conectar conta pessoal aos benefícios já elegíveis (`GitHub Sponsors`, `CodeRabbit Open Source`, `SonarCloud` — ver `docs/OPEN-SOURCE-OPPORTUNITIES.md`).
+1. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md` (hold direito, clique rápido, arraste, `Ctrl + Alt + Espaço`, Settings `Configurações...`, temas e DPI).
+2. Conectar opcionalmente `GitHub Sponsors`, `CodeRabbit Open Source` e `SonarCloud` na conta do mantenedor (`docs/OPEN-SOURCE-OPPORTUNITIES.md`).
+3. Após histórico regular de releases públicas, avaliar submissão à **SignPath Foundation** para assinatura digital gratuita dos binários Windows.
