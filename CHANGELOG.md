@@ -4,6 +4,22 @@ All notable changes to **Orbit Actions** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-alpha.1] - 2026-12-07
+
+### Added
+- Desktop **Settings** window (`Configurações...` from the system tray, `1120 × 760 px`) with four sections: **Meu anel**, **Ativação**, **Preferências**, and **Sobre**.
+- Interactive **Meu anel** radial slot editor (`360 × 360 px` preview + `380 × 380 px` test modal), supporting `4` (`90°`), `6` (`60°`), and `8` (`45°`) orbital positions with non-destructive `slotArchive`, clockwise/counter-clockwise reordering, built-in local SVG icon picker, and sanitized custom icon uploads (PNG, SVG, WebP, JPG, ICO).
+- Full action configuration and native Windows execution (`execute_ring_action`) for `open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command` (direct process spawn without shell), `global-search`, and `empty` slots.
+- Atomic local configuration persistence in `%APPDATA%\OrbitActions\config.json` (`src-tauri/src/config.rs`) with cross-window synchronization (`orbit://config-updated`) and reset-to-defaults (`reset_config`).
+- Configurable activation options: dynamic global keyboard shortcut registration (`update_global_shortcut`), mouse trigger mode (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), adjustable hold threshold (`120–600 ms`), drag tolerance (`4–32 px`), and cancellation rules (Safe Center, `Esc`, outside click).
+- **Preferências** live controls for **Lunar** / **Alchemy**, **Silent**, **Reduzir movimento**, slot labels, radial opacity (`0.1–1.0`), adaptive positioning simulator (`100% / 125% / 150%`), and synchronized Windows autostart (`get_autostart_enabled` / `set_autostart_enabled`).
+- Optional 4-step offline **Onboarding** flow and offline frontend unit test runner (`npm test`, 22 tests).
+
+### Security
+- Enforced strict command sanitization for `custom-command` (blocks `cmd`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`, and shell chaining metacharacters `& | ; > < \` $ ^`).
+- Enforced explicit `http://` / `https://` / `www.` URL validation, static SVG sanitization, and `512 KB` custom icon bounds in both React and Rust.
+- Scoped `src-tauri/capabilities/default.json` strictly to `["radial", "settings"]`.
+
 ## [0.1.0-alpha.1] - 2026-12-06
 
 ### Added

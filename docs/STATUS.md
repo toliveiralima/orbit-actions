@@ -1,54 +1,40 @@
 # Status do Projeto — Orbit Actions
 
-**Última atualização:** 2026-12-06  
-**Fase atual:** Repositório **público** (`PUBLIC`) em `https://github.com/toliveiralima/orbit-actions` (`v0.1.0-alpha.1`), histórico da branch `main` sem arquivos `.zip`, `Windows CI` aprovado (`PASS` na execução `47661485720`) e **draft prerelease** `v0.1.0-alpha.1` criado com instalador Windows NSIS + `SHA256SUMS.txt`.
+**Última atualização:** 2026-12-07  
+**Branch ativa de trabalho:** `feat/post-pub-evolution` (ramificada a partir de `origin/main` em `8b90edb`)  
+**Fase atual:** Integração da UI do Google AI Studio (**Settings UI**, **Onboarding**, **4/6/8 posições**, **ícones customizados**) com novo backend nativo Rust (`config.rs`, `actions.rs`, `mouse_hold.rs`, `lib.rs`) na versão **`v0.2.0-alpha.1`**, todas as verificações automatizadas frontend e Rust em **`PASS`**, e instalador Windows NSIS empacotado localmente com checksums SHA-256 verificados.
 
-## 1. Resumo da Auditoria do Ambiente
+## 1. Resumo da Sincronização e Ambiente
 
-- **Sistema operacional:** Windows 11 Home 26H2 (Build `26300.9974`, 64-bit / AMD64).
-- **Hardware:** Intel Celeron J4125 @ 2,00 GHz (4 núcleos) · 7,8 GB RAM (~1,4 GB livre durante a auditoria) · GPU Intel UHD Graphics 600 · `C:\` 122,3 GB livres · `D:\` 103,2 GB livres.
-- **Ferramentas disponíveis:**
-  - Google Antigravity App `44.9.1` (instalado e operacional; `agy.exe` presente em `~/.gemini/bin/`).
-  - Git `2.56.1.windows.1` (pronto; `user.name` e `user.email` globais ainda não definidos).
-  - Node.js `v26.13.1` e `npm.cmd` `11.20.0` (prontos; em PowerShell usar `npm.cmd` devido à política de execução de `npm.ps1`).
-  - Microsoft Edge WebView2 Runtime `158.0.4370.61` (pronto).
-  - Rust toolchain (`stable-x86_64-pc-windows-msvc`): `rustc 1.100.1`, `cargo 1.100.1`, `rustfmt 1.11.0`, `clippy 0.1.100` (instalados).
-  - Microsoft Visual Studio 2022 C++ Build Tools (`C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`) + `Windows Kits\10` (instalados).
-- **Adiados para pós-PoC:** JetBrains RustRover (licença gratuita Non-Commercial), ACP/MCP JetBrains e `gh` CLI (fase de publicação no GitHub).
+- **Repositório remoto (`https://github.com/toliveiralima/orbit-actions`):** `PUBLIC`, licença `Apache-2.0`, 8 tópicos, `0` stars, `0` forks, `0` issues, `0` PRs, `Windows CI` aprovado na `main` (`8b90edb`, run `47756060107`), 1 draft prerelease existente (`v0.1.0-alpha.1`).
+- **Commit de evolução AI Studio incorporado (`8b90edb`):** trouxe 35 arquivos frontend (`src/core/*`, `src/components/*`, `src/styles/desktop.css`, `tests/*.test.ts`, `docs/AI-STUDIO-HANDOFF.md`) com zero novas dependências e `src-tauri/` originalmente intacto.
+- **Hardware & Toolchain observados:** Windows 11 Home 26H2 · Intel Celeron J4125 (4 núcleos) · 7,8 GB RAM · Node `v26.13.1` (`npm.cmd 11.20.0`) · Rust `1.100.1` · VS 2022 C++ Build Tools (`vcvars64.bat`).
 
-## 2. Estado dos Itens de Configuração
+## 2. Estado dos Módulos (`v0.2.0-alpha.1`)
 
 | Item | Estado | Observação |
-| :--- | :--- | :--- |
-| Workspace mínimo (`AGENTS.md`, `README.md`, `DESIGN.md`, `docs/`, `.github/`, `.gitignore`, `.editorconfig`) | Configurado e Validado | Estrutura enxuta criada sem código de aplicativo. |
-| 7 Skills em `.agents/skills/` (`orbit-plan`, `orbit-design`, `orbit-build`, `orbit-fix`, `orbit-quality`, `orbit-release`, `orbit-community`) | Configurado e Validado | Frontmatter YAML e seções operacionais verificados. |
-| Entrega oficial do Google Stitch (`docs/design/references/stitch_orbit_actions_interface_design.zip`) | Configurado e Validado | Preservado intacto (`79.259` bytes, 11 telas HTML + `orbit_actions_saturn_design_system.md`); análise e tokens registrados em `DESIGN.md`. |
-| Referências conceituais anteriores (`docs/design/references/Orbit_Actions_Referencias_Stitch.zip`) | Validado | Preservado intacto (`1.104.240` bytes) como histórico conceitual. |
-| Ajustes de design + escolha de arquitetura desktop | Configurado e Validado | Aprovado: `Tauri v2 + Rust + React`, `Lunar + toggle Silent + Alchemy`, 8 posições, atalho padrão `Ctrl + Alt + Espaço`. |
-| Repositório Git local (branch `main`) | Configurado e Sincronizado | Branch `main` sincronizada com `origin/main` (`https://github.com/toliveiralima/orbit-actions.git`). |
-| Identidade Git local (`user.name` / `user.email`) e backup | Concluído | `user.name` = `Thiago Oliveira Lima`; `user.email` = `237346966+toliveiralima@users.noreply.github.com`; branch `backup/pre-github-publication` + backup do `.exe` (`d99d701`) validados. |
-| Google Stitch MCP | Opcional / Dispensado por ora | Design será enviado via arquivos/ZIP; Stitch MCP dispensado por enquanto. |
-| Context7 MCP (plugin oficial) | Opcional | Disponível no Marketplace do Antigravity para consulta de docs atualizadas durante a codificação. |
-| Validade do JetBrains Educational Pack | Pendente | Verificação manual pelo usuário; alternativa gratuita **Non-Commercial** já mapeada. |
-| JetBrains IDE (RustRover) + ACP/MCP | Pendente (pós-PoC) | Avaliar instalação única após validar a PoC nativa ao vivo. |
-| PoC Nativa Tauri v2 + Rust + React | Configurado e Validado (Ações Reais + Release GUI) | `npm.cmd run build` (`PASS`), `cargo test --offline` (14/14 `PASS`), `cargo clippy --offline -- -D warnings` (`PASS`), `tauri build --no-bundle` (`PASS`, `PE Subsystem = 2` Windows GUI). 8 ações reais implementadas em `actions.rs` com restauração de foco (`SetForegroundWindow`) e ordenação ergonômica horária a partir de 12h. |
-| Licença `Apache-2.0` e arquivos ZIP de referência | Concluído (`main` limpa) | `LICENSE`, `NOTICE` e SPDX aplicados (`Apache-2.0`); os 2 `.zip` de referência foram removidos de todo o histórico da `main` e preservados apenas localmente (`.gitignore`). |
-| GitHub CLI (`gh`) / Repositório remoto | Concluído (`PUBLIC` + CI `PASS` + Draft Prerelease) | `toliveiralima/orbit-actions` (`PUBLIC`, 8 tópicos), `Windows CI` aprovado (`https://github.com/toliveiralima/orbit-actions/actions/runs/47661485720`) e draft prerelease `v0.1.0-alpha.1` criado (`Orbit.Actions_0.1.0-alpha.1_x64-setup.exe` + `SHA256SUMS.txt`). |
-| Documentação internacional, governança `.github/` e CI Windows | Configurado | `README.md`, `README.pt-BR.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `THIRD_PARTY_NOTICES.md`, `docs/*` e `.github/workflows/ci.yml` prontos. |
+| :--- | :---: | :--- |
+| Frontend (`src/`, `src/core/`, `src/components/`) | Integrado e Validado | `npm.cmd run lint` (`PASS`), `npm.cmd test` (`22/22 PASS`), `npm.cmd run build` (`PASS`). |
+| Persistência local Rust (`src-tauri/src/config.rs`) | Implementado e Validado | Escrita atômica em `%APPDATA%\OrbitActions\config.json`, sanitização de bounds/ícones e fallback seguro. |
+| Ativação dinâmica (`mouse_hold.rs`, `lib.rs`) | Implementado e Validado | Suporta `right-hold` (`120–600 ms`, `4–32 px`), `middle-click`, `xbutton1`, `xbutton2` e registro dinâmico de atalho global (`Code::ContextMenu` incluso). |
+| Execução nativa personalizada (`actions.rs`) | Implementado e Validado | Suporta `open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command` (sem shell), `global-search`. |
+| Janela `settings` sob demanda (`lib.rs`, `capabilities/default.json`) | Implementado e Validado | Aberta pela bandeja (`Configurações...`) ou erro de ação; sincronizada via `orbit://config-updated`. |
+| Build Release & Instalador NSIS (`v0.2.0-alpha.1`) | Empacotado | `orbit-actions.exe` (`PE Subsystem = 2`, `NotSigned`) e `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,266,606` bytes) + `SHA256SUMS.txt`. |
+| Testes ao vivo na sessão desktop (`WinSta0\Default`) | `NOT RUN` | Hook/UI visual/NSIS/multi-monitor aguardam validação interativa na sessão real do usuário. |
+| Preparação Open Source & Apresentação Internacional | Concluído | `docs/OPEN-SOURCE-OPPORTUNITIES.md`, `docs/PROJECT-PRESENTATION.md`, `docs/RELEASE.md`, `docs/TESTING.md`, `README*`, `CHANGELOG.md`, `ROADMAP.md`, `SECURITY.md`, `.github/workflows/ci.yml`. |
 
-## 3. Como Ativar o Google Stitch MCP (Opcional — Caso Queira Usar no Futuro)
+## 3. Bloqueios e Limitações Conhecidas
 
-1. Acessar [stitch.withgoogle.com](https://stitch.withgoogle.com) → foto de perfil → **Stitch Settings** → **API Key** → **Create Key**.
-2. No Google Antigravity, abrir o menu de opções (**...**) → **MCP Servers**, localizar o servidor **Stitch** e colar a API Key quando solicitado *(nunca versionar a chave no repositório)*.
-3. Validar no chat perguntando pelos seus projetos do Stitch (ex.: listar projetos).
-4. **Opcional:** instalar o plugin **Context7** pelo Marketplace do Antigravity quando iniciar a etapa de implementação para consultar documentação atualizada de APIs.
+- **Sessão isolada do agente:** validação interativa visual (`WinSta0\Default`), clique/arraste real do mouse, atalhos globais reais, múltiplos monitores/DPI reais e assistente NSIS permanecem `NOT RUN` até teste direto do usuário.
+- **Binários sem assinatura digital:** `orbit-actions.exe` e o instalador NSIS estão `NotSigned` (SmartScreen exibirá aviso de editor desconhecido).
+- **`.msi` omitido em `-alpha.1`:** WiX exige versão numérica sem sufixo pré-release.
+- **Publicação e push pendentes de autorização:** nenhuma alteração foi enviada ao remoto (`git push`) nem publicada em GitHub Releases.
 
-## 4. Bloqueios e Limitações Conhecidas
+## 4. Próximo Passo
 
-- **Sandbox do terminal:** acesso a diretórios fora do workspace (`AppData\Roaming\JetBrains`, `~/.gemini/config/mcp_config.json`, `agy.exe`) e chamadas WMI/CIM foram bloqueados pela política de sandbox; nenhuma configuração global foi alterada.
-- **Sandbox / Desktop isolado do agente:** comandos iniciados pelo agente rodam no desktop isolado `WinSta0\exebox-...`, não visível na área de trabalho real (`WinSta0\Default`). Para testes visuais reais no Windows, usar o executável standalone via `Abrir_Orbit_Actions.bat`.
-- **Memória RAM limitada (7,8 GB):** evitar abrir múltiplos IDEs em paralelo e manter MCPs pesados desativados até uso efetivo.
-
-## 5. Próximo Passo
-
-Executar teste interativo ao vivo do instalador NSIS (`Orbit Actions_0.1.0-alpha.1_x64-setup.exe`) na sessão real do Windows (`WinSta0\Default`, atualmente `NOT RUN`) e, após validação, publicar o **draft prerelease** `v0.1.0-alpha.1` no GitHub se desejado. (Notas: `.msi` é omitido em pre-releases com sufixo `-alpha.1` por exigência numérica do WiX/Windows Installer.)
+1. Revisar as alterações na branch local `feat/post-pub-evolution`.
+2. Executar a validação interativa do instalador/aplicativo na sessão real do Windows (`docs/TESTING.md`, Seção 3).
+3. Autorizar explicitamente:
+   - Mesclagem de `feat/post-pub-evolution` em `main` e `git push origin main`.
+   - Criação da **draft prerelease** `v0.2.0-alpha.1` no GitHub (`docs/RELEASE.md`, Seção 4).
+   - Ativação das oportunidades open source já elegíveis (`GitHub Sponsors`, `CodeRabbit Open Source`, `SonarCloud`), conforme interesse do mantenedor (`docs/OPEN-SOURCE-OPPORTUNITIES.md`).

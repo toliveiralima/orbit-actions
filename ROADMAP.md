@@ -1,28 +1,25 @@
 # Roadmap
 
-## Current Version (`v0.1.0-alpha.1`)
+## Current Version (`v0.2.0-alpha.1`)
 
-- Native radial menu (`380 × 380 px` solid disc, `148 px` Safe Center, `76 × 76 px` slots).
-- Eight native Windows actions in ergonomic clockwise sequence.
-- Windows integration (windowless GUI release, focus capture & restoration, monitor/edge/DPI clamping).
-- Mouse hold (`240 ms`) and global keyboard shortcut (`Ctrl + Alt + Space`) activation.
-- System tray (`Orbit Sigil`), single-instance guard, and optional Windows autostart.
-- **Lunar** (default), **Alchemy** (optional), and independent **Silent** mode.
+- Native radial menu (`380 × 380 px` solid disc, `148 px` Safe Center, `76 × 76 px` slots) with full keyboard navigation (`Arrows`, `Home`, `End`, `1–8`, `Esc`).
+- Layout variations for `4` (`90°`), `6` (`60°`), and `8` (`45°`) orbital positions with non-destructive `slotArchive`.
+- Desktop **Settings** window (`Meu anel`, `Ativação`, `Preferências`, `Sobre`) opened on demand from the system tray.
+- Custom action types (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), built-in SVG icon picker, and sanitized local custom icon uploads.
+- Atomic local configuration persistence (`%APPDATA%\OrbitActions\config.json`) and reset-to-defaults.
+- Configurable activation: global keyboard shortcut (`Ctrl + Alt + Space` default), mouse trigger (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), adjustable hold threshold (`120–600 ms`), drag tolerance (`4–32 px`), and cancellation rules.
+- Live appearance preferences (**Lunar**, **Alchemy**, **Silent**, **Reduzir movimento**, slot labels, radial opacity `0.1–1.0`) and optional 4-step offline onboarding.
+- Windows integration: windowless GUI release, foreground `HWND` capture/restoration, monitor/edge/DPI clamping, single-instance guard, system tray (`Orbit Sigil`), synchronized HKCU autostart, and NSIS Windows installer.
 
-## Next Version
+## Next Milestones (`v0.2.x` / Beta Preparation)
 
-- **Meu anel (My Ring):** interactive radial slot editor.
-- **Ativação (Activation):** configurable keyboard shortcut, auxiliary mouse button, and hold threshold.
-- **Preferências (Preferences):** live appearance, labels, reduced ornamentation (`Silent`), and reduced motion controls.
-- **Action Editor:** custom URLs, keyboard shortcuts, system tools, directories, and confirmation prompts.
-- **Persistent Settings:** local-first configuration storage.
-- **Layout Variations:** support for `4`, `6`, and `8` orbital positions.
+- Interactive live-desktop validation across multi-monitor setups and `100% / 125% / 150%` DPI scaling.
+- Full UI internationalization (`en-US` alongside `pt-BR` and community translations).
+- Accessibility audit with keyboard-only workflows and Windows Narrator / NVDA screen readers.
+- Free open-source Windows code-signing integration (e.g., SignPath Foundation after meeting release history requirements) to eliminate SmartScreen unknown-publisher warnings.
 
-## Later Stages
+## Later Stages (`v1.0.0`)
 
-- Internationalization (`en-US`, `pt-BR`, and community translations).
-- Accessibility refinements (full keyboard ring navigation, high-contrast and DPI audits).
-- Performance tuning and idle footprint measurements.
-- Extended DPI and multi-monitor edge testing.
-- Windows installer distribution (NSIS / MSI + `SHA256SUMS.txt`).
-- International open-source collaboration and governance.
+- Stable numeric SemVer builds enabling Windows Installer (`.msi`) generation alongside NSIS.
+- Performance and memory profiling across long-running idle sessions.
+- Expanded community governance and contributor workflows.

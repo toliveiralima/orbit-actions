@@ -21,10 +21,12 @@ Thank you for your interest in **Orbit Actions**!
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites. Before opening a Pull Request, run:
 
 ```powershell
+npm.cmd run lint
+npm.cmd test
 npm.cmd run build
 cd src-tauri
 cargo fmt --check
-cargo clippy --offline -- -D warnings
+cargo clippy --offline --all-targets -- -D warnings
 cargo test --offline
 ```
 

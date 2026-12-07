@@ -4,7 +4,7 @@
 
 [Português (Brasil)](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-![Stage](https://img.shields.io/badge/stage-v0.1.0--alpha.1-AEBBC9?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.2.0--alpha.1-AEBBC9?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-20252C?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-2A3039?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -19,19 +19,21 @@ A free and open-source Windows radial action launcher designed to streamline wor
 Switching windows, reaching for repetitive keyboard chords, or hunting through menus interrupts focus. **Orbit Actions** opens a solid, distraction-free radial menu centered right under your cursor so common actions stay within a short directional flick — while preserving spatial muscle memory.
 
 - **100% free & open source** — no subscriptions, ads, paywalls, or telemetry.
-- **Offline & local-first** — zero cloud dependencies; bundled fonts and SVG icons work completely offline.
+- **Offline & local-first** — zero cloud dependencies; bundled styles, SVG icons, and `%APPDATA%\OrbitActions\config.json` storage work completely offline.
 - **Lightweight native footprint** — built with Tauri v2, Rust, React, and WebView2 without embedding a separate Chromium runtime.
 
 ---
 
-## Current Features (`v0.1.0-alpha.1`)
+## Features (`v0.2.0-alpha.1`)
 
-- **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly) and `76 × 76 px` action targets in 45° sectors.
-- **Right-Button Hold Activation (`240 ms`):** hold the right mouse button briefly to open, slide to any action and release (or release in the center and click). Quick right-clicks (`< 240 ms`) and right-drags (`> 10 px`) are preserved natively via Win32 `SendInput`.
-- **Keyboard & Tray Alternatives:** global shortcut `Ctrl + Alt + Space` and Saturn `Orbit Sigil` system tray icon.
-- **Target Window Focus Restoration:** captures the active foreground window (`HWND`) before opening and restores focus before sending keyboard chords.
-- **System Integration:** single-instance guard (`CreateMutexW`), windowless GUI release binary, and optional Windows startup registration (`HKCU\...\Run` with silent `--autostart` tray launch).
-- **Saturn Design System:** **Lunar** (default matte graphite & silver), **Alchemy** (optional obsidian & antique gold), and independent **Silent** mode (reduced ornamentation).
+- **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly), configurable `4` (`90°`), `6` (`60°`), or `8` (`45°`) orbital positions, non-destructive `slotArchive`, and full keyboard navigation (`Arrow` keys, `Home`, `End`, `1–8`, `Esc`).
+- **Desktop Settings Window (`Configurações...`):** on-demand Tauri window (`1120 × 760 px`) accessed from the system tray with four sections:
+  - **Meu anel:** interactive `360 × 360 px` preview, slot reordering, `4/6/8` layout selector, `Testar 380 px` modal, action inspector (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), built-in local SVG icon picker, and sanitized custom icon upload.
+  - **Ativação:** configurable trigger method (`Teclado`, `Mouse`, `Ambos`), dynamic global keyboard shortcut (`Ctrl + Alt + Space` default), mouse trigger selection (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), adjustable hold threshold (`120–600 ms`) & drag tolerance (`4–32 px`), cancellation rules, and interactive hold test pad.
+  - **Preferências:** live **Lunar** / **Alchemy** themes, independent **Silent** mode, **Reduzir movimento**, slot labels, radial opacity (`0.1–1.0`), adaptive monitor/DPI preview (`100%`, `125%`, `150%`), synchronized Windows autostart, and optional 4-step offline **Onboarding**.
+  - **Sobre:** verified metadata and static **Orbit Sigil** showcase.
+- **Native Windows Input & Focus Preservation:** mouse-only Win32 `WH_MOUSE_LL` hook with `SendInput` replay so quick right-clicks (`< 240 ms`) and right-drags (`> 10 px`) behave natively, plus foreground `HWND` capture & focus restoration before sending keyboard chords.
+- **System Integration:** single-instance guard (`CreateMutexW`), windowless GUI release binary, atomic local JSON persistence, and optional per-user Windows startup (`HKCU\...\Run` with silent `--autostart`).
 
 ### Default 8-Action Clockwise Sequence
 
@@ -42,7 +44,7 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 | **3:00** (`0°`) | **Capturar** *(Capture)* | Launches Windows Snipping (`ms-screenclip:` / `Win + Shift + S`) |
 | **4:30** (`45°`) | **Nova nota** *(New note)* | Opens Notepad (`notepad.exe`) |
 | **6:00** (`90°`) | **Colar** *(Paste)* | Restores target window focus and sends `Ctrl + V` |
-| **7:30** (`135°`) | **Pasta** *(Folder)* | Opens user `Downloads` folder in File Explorer |
+| **7:30** (`135°`) | **Pasta** *(Folder)* | Opens `%USERPROFILE%\Downloads` in File Explorer |
 | **9:00** (`180°`) | **Desfazer** *(Undo)* | Restores target window focus and sends `Ctrl + Z` |
 | **10:30** (`225°`) | **Abrir link** *(Open link)* | Validates `http(s)`/`www` URL from clipboard and opens in browser (safe Google fallback) |
 
@@ -55,20 +57,21 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 
 ## Installation & Usage
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for system requirements, building from source, unsigned alpha SmartScreen notes, and clean uninstall instructions. For local setup and architecture details, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for Windows NSIS setup, SHA-256 verification, building from source, unsigned alpha SmartScreen notes, and clean uninstall instructions. For local setup, architecture, testing, and release details, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Security & Privacy
 
 - **Local-first & least privilege:** no telemetry, no analytics, no remote execution, and **no keyboard logging** (the low-level mouse hook processes mouse button/move messages only and ignores injected events).
-- **Strict URL & IPC validation:** only allowlisted action IDs and validated `http://` / `https://` URLs are executed.
-- **Tauri CSP enabled:** scripts, styles, and IPC connections are restricted in `src-tauri/tauri.conf.json`.
+- **Strict URL, Icon & Command Validation:** `open-url` allows validated `http://` / `https://` targets only; `custom-command` spawns executables directly without a shell and blocks `cmd`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`, and shell metacharacters; custom SVGs are statically sanitized.
+- **Scoped Capabilities & CSP:** Tauri capabilities are limited to `["radial", "settings"]` and CSP restricts scripts, styles, fonts, and IPC connections.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
-## Current Limitations (`v0.1.0-alpha.1`)
+## Current Limitations (`v0.2.0-alpha.1`)
 
 - Windows-only (`x86_64`) in this alpha stage.
-- The 8 actions, `240 ms` hold threshold, and `Ctrl + Alt + Space` shortcut are currently fixed defaults; the visual **Settings** editor (`Meu anel`, `Ativação`, `Preferências`) is planned for the next milestone (see [ROADMAP.md](ROADMAP.md)).
-- Alpha binaries are currently **unsigned** (Windows SmartScreen may display an unrecognized app warning).
+- UI strings are currently in Brazilian Portuguese (`pt-BR`); full English (`en-US`) localization is planned on the [ROADMAP.md](ROADMAP.md).
+- Alpha binaries are currently **unsigned** (Windows SmartScreen may display an unrecognized publisher warning), and `.msi` packages are omitted while product versions carry `-alpha.1` pre-release suffixes.
+- Interactive live-desktop validation across multi-monitor/DPI setups and the NSIS installer wizard is tracked in [docs/TESTING.md](docs/TESTING.md).
 
 ## Contributing & Community
 

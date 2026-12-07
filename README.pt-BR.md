@@ -13,21 +13,23 @@ Um lançador radial de ações gratuito e open source para Windows, criado para 
 Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus interrompe a concentração. O **Orbit Actions** abre um disco radial sólido e discreto exatamente sob o cursor, mantendo suas ações mais frequentes em direções fixas para preservar a memória muscular.
 
 - **100% gratuito e open source** — sem assinaturas, anúncios, recursos bloqueados ou telemetria.
-- **Offline e local-first** — sem dependência de nuvem; fontes e ícones SVG embutidos funcionam offline.
+- **Offline e local-first** — sem dependência de nuvem; ícones SVG embutidos, estilos locais e configurações em `%APPDATA%\OrbitActions\config.json` funcionam totalmente offline.
 - **Leve no sistema** — construído com Tauri v2, Rust, React e WebView2 nativo do Windows.
 
 ---
 
-## Funcionalidades Reais (`v0.1.0-alpha.1`)
+## Funcionalidades Reais (`v0.2.0-alpha.1`)
 
-- **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança) e botões de `76 × 76 px` distribuídos em setores de `45°`.
-- **Ativação ao Segurar Botão Direito (`240 ms`):** segure brevemente o botão direito, deslize até uma ação e solte (ou solte no centro e clique). Cliques rápidos (`< 240 ms`) e arrastes (`> 10 px`) continuam funcionando nativamente via `SendInput`.
-- **Alternativas de Ativação:** atalho global `Ctrl + Alt + Espaço` e ícone **Saturno (`Orbit Sigil`)** na bandeja do sistema.
-- **Restauração de Foco:** captura a janela ativa (`HWND`) antes de abrir e devolve o foco antes de enviar atalhos como `Ctrl+C`, `Ctrl+V`, `Ctrl+Z` e `Ctrl+F`.
-- **Integração Windows:** trava de instância única (`CreateMutexW`), binário GUI sem janela de prompt e opção de iniciar com o Windows na bandeja (`HKCU\...\Run` com `--autostart` silencioso).
-- **Saturn Design System:** tema **Lunar** (padrão), **Alchemy** (alternativo) e modo independente **Silent** (redução de ornamentação).
+- **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
+- **Janela de Configurações Desktop (`Configurações...`):** aberta sob demanda pela bandeja do sistema (`1120 × 760 px`) com quatro seções:
+  - **Meu anel:** prévia interativa de `360 × 360 px`, reordenação horária/anti-horária, alternância `4/6/8` posições, modal `Testar 380 px`, inspetor de ações (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), biblioteca local de ícones SVG e upload sanitizado de ícone personalizado.
+  - **Ativação:** escolha entre `Teclado`, `Mouse` ou `Ambos`, atalho global dinâmico (padrão `Ctrl + Alt + Espaço`), botão de mouse configurável (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), limiar (`120–600 ms`), tolerância de arraste (`4–32 px`), regras de cancelamento e área de teste segura.
+  - **Preferências:** temas **Lunar** (padrão) e **Alchemy**, modo independente **Silent**, **Reduzir movimento**, rótulos nos slots, opacidade (`0.1–1.0`), simulador de posicionamento adaptativo (`100%`, `125%`, `150%`), inicialização automática sincronizada com o Windows e **Onboarding** opcional em 4 etapas.
+  - **Sobre:** metadados verificados e vitrine estática do **Orbit Sigil**.
+- **Ativação e Restauração de Foco no Windows:** hook `WH_MOUSE_LL` exclusivo de mouse com replay `SendInput` (preservando cliques rápidos e arrastes nativos do botão direito), captura e restauração da janela ativa (`HWND`) antes de enviar atalhos de teclado.
+- **Integração Windows:** trava de instância única (`CreateMutexW`), binário GUI sem console, persistência atômica local em JSON e inicialização opcional por usuário (`HKCU\...\Run` com `--autostart` silencioso).
 
-### Sequência Ergonômica das 8 Ações (Sentido Horário a Partir de 12h)
+### Sequência Ergonômica Padrão das 8 Ações (Sentido Horário a Partir de 12h)
 
 | Posição | Ação | Comportamento no Windows |
 | :--- | :--- | :--- |
@@ -36,7 +38,7 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 | **3h** (`0°`) | **Capturar** | Abre Captura de Tela (`ms-screenclip:` / `Win + Shift + S`) |
 | **4h30** (`45°`) | **Nova nota** | Abre o Bloco de Notas (`notepad.exe`) |
 | **6h** (`90°`) | **Colar** | Devolve o foco e envia `Ctrl + V` *(oposto direto de Copiar)* |
-| **7h30** (`135°`) | **Pasta** | Abre a pasta `Downloads` no Explorer |
+| **7h30** (`135°`) | **Pasta** | Abre `%USERPROFILE%\Downloads` no Explorer |
 | **9h** (`180°`) | **Desfazer** | Devolve o foco e envia `Ctrl + Z` |
 | **10h30** (`225°`) | **Abrir link** | Valida URL `http(s)`/`www` da área de transferência e abre no navegador *(fallback Google)* |
 
@@ -45,8 +47,8 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 ## Requisitos, Instalação e Limitações
 
 - **Sistema suportado:** Windows 10 (1803+) ou Windows 11 (64 bits) com WebView2 Runtime. *(Outros sistemas operacionais ainda não são suportados nem testados.)*
-- **Guias técnicos:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/TESTING.md](docs/TESTING.md).
-- **Limitações da versão `v0.1.0-alpha.1`:** as 8 ações, o tempo de `240 ms` e o atalho `Ctrl + Alt + Espaço` ainda são padrões fixos; o editor visual de configurações será entregue na próxima etapa ([ROADMAP.md](ROADMAP.md)). Binários alpha não possuem assinatura digital comercial.
+- **Guias técnicos:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md) e [docs/RELEASE.md](docs/RELEASE.md).
+- **Limitações atuais (`v0.2.0-alpha.1`):** suporte exclusivo ao Windows (`x86_64`); interface em `pt-BR` (tradução `en-US` prevista no [ROADMAP.md](ROADMAP.md)); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.1`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
 
 ## Licença e Créditos
 
