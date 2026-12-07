@@ -36,10 +36,10 @@ const GLOBAL_SHORTCUT_PRESETS: readonly { value: string; label: string }[] = [
 ];
 
 const MOUSE_BUTTONS: readonly { id: MouseTriggerButton; label: string; native: boolean }[] = [
-  { id: "right-hold", label: "Botão direito (segurar) — ativo no v0.1.0-alpha.1", native: true },
-  { id: "middle-click", label: "Botão do meio (prévia — integração futura)", native: false },
-  { id: "xbutton1", label: "Botão lateral 1 (prévia — integração futura)", native: false },
-  { id: "xbutton2", label: "Botão lateral 2 (prévia — integração futura)", native: false },
+  { id: "right-hold", label: "Botão direito (segurar)", native: true },
+  { id: "middle-click", label: "Botão do meio", native: true },
+  { id: "xbutton1", label: "Botão lateral 1 (XButton1)", native: true },
+  { id: "xbutton2", label: "Botão lateral 2 (XButton2)", native: true },
 ];
 
 export function ActivationPanel({

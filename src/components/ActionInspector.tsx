@@ -105,10 +105,10 @@ export function ActionInspector({
           </h2>
           <p className="panel-desc">
             {isNativeAction
-              ? "Ação padrão suportada nativamente pelo backend Rust (v0.1.0-alpha.1)."
+              ? "Ação padrão suportada nativamente pelo backend Rust."
               : slot.type === "empty"
                 ? "Posição livre — escolha um tipo abaixo para atribuir uma ação."
-                : "Configuração personalizada preparada para a futura camada de persistência nativa."}
+                : "Configuração personalizada integrada à persistência e execução nativas no Windows."}
           </p>
         </div>
 

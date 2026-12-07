@@ -33,11 +33,9 @@ export function getPlatformCapabilities(): PlatformCapabilities {
     runtime: native ? "tauri" : "web-preview",
     nativeActionExecution: native,
     nativeAppearanceSync: native,
-    // Integrates with Tauri v2 plugin:autostart and/or Rust autostart commands when available
     nativeAutostartControl: native,
-    // Pending Rust IPC command (load_config / save_config) documented in AI-STUDIO-HANDOFF.md
-    nativeConfigPersistence: false,
-    nativeCustomRingLayout: false,
+    nativeConfigPersistence: native,
+    nativeCustomRingLayout: native,
     // Tauri v2 host ships with tauri-plugin-global-shortcut initialized in src-tauri/src/lib.rs
     nativeShortcutRegistration: native,
   };
@@ -300,7 +298,7 @@ export async function registerGlobalShortcutWithTauri(
  */
 export function loadInitialConfig(): OrbitConfigV1 {
   if (isTauriRuntime()) {
-    // Until Rust exposes `load_config`, Tauri uses compiled defaults + live tray events.
+    // Hydrated asynchronously on mount via loadNativeConfig() (`load_config` command).
     return createDefaultConfig();
   }
 
@@ -310,6 +308,51 @@ export function loadInitialConfig(): OrbitConfigV1 {
   } catch {
     return createDefaultConfig();
   }
+}
+
+export async function loadNativeConfig(): Promise<OrbitConfigV1> {
+  if (!isTauriRuntime()) {
+    return loadInitialConfig();
+  }
+
+  try {
+    const raw = await invoke<unknown>("load_config");
+    return parseOrbitConfig(JSON.stringify(raw));
+  } catch {
+    return createDefaultConfig();
+  }
+}
+
+export async function saveNativeConfig(config: OrbitConfigV1): Promise<boolean> {
+  if (!isTauriRuntime()) {
+    return persistDemoConfig(config);
+  }
+
+  try {
+    await invoke("save_config", { config });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function resetNativeConfig(): Promise<OrbitConfigV1> {
+  if (!isTauriRuntime()) {
+    clearDemoConfig();
+    return createDefaultConfig();
+  }
+
+  try {
+    const raw = await invoke<unknown>("reset_config");
+    return parseOrbitConfig(JSON.stringify(raw));
+  } catch {
+    return createDefaultConfig();
+  }
+}
+
+export async function openNativeSettings(): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("open_settings").catch(() => undefined);
 }
 
 /**
@@ -383,29 +426,31 @@ export async function dispatchOrbitAction(action: RingActionConfig): Promise<Exe
   }
 
   if (isTauriRuntime()) {
-    const nativeId = action.nativeActionId;
-    if (isNativeSupportedActionId(nativeId)) {
-      try {
-        await invoke("execute_action", { actionId: nativeId });
-        return {
-          mode: "native",
-          status: "executed",
-          message: `Ação nativa "${action.label}" enviada ao Windows.`,
-        };
-      } catch {
-        return {
-          mode: "native",
-          status: "unsupported",
-          message: `Não foi possível executar "${action.label}" no host nativo.`,
-        };
-      }
+    try {
+      await invoke("execute_ring_action", {
+        action: {
+          id: action.id,
+          nativeActionId: action.nativeActionId ?? null,
+          type: action.type,
+          target: action.target,
+          parameters: action.parameters,
+          restoreFocus: action.restoreFocus,
+          enabled: action.enabled,
+        },
+      });
+      return {
+        mode: "native",
+        status: "executed",
+        message: `Ação nativa "${action.label}" enviada ao Windows.`,
+      };
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      return {
+        mode: "native",
+        status: "unsupported",
+        message: detail || `Não foi possível executar "${action.label}" no host nativo.`,
+      };
     }
-
-    return {
-      mode: "native",
-      status: "unsupported",
-      message: `Ação personalizada "${action.label}" aguarda integração do comando nativo em Rust.`,
-    };
   }
 
   return {
@@ -420,6 +465,7 @@ export interface NativeOverlayHandlers {
   onAppearance: (payload: AppearancePayload) => void;
   onCursorMove: (payload: CursorPayload) => void;
   onHoldReleased: (payload: CursorPayload) => void;
+  onConfigUpdated?: (config: OrbitConfigV1) => void;
 }
 
 /**
@@ -443,6 +489,11 @@ export function subscribeNativeOverlayEvents(handlers: NativeOverlayHandlers): (
     }),
     listen<CursorPayload>("orbit://hold-released", (event) => {
       if (active) handlers.onHoldReleased(event.payload);
+    }),
+    listen<unknown>("orbit://config-updated", (event) => {
+      if (active && handlers.onConfigUpdated) {
+        handlers.onConfigUpdated(parseOrbitConfig(JSON.stringify(event.payload)));
+      }
     }),
   ];
 

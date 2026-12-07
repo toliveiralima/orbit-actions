@@ -25,7 +25,7 @@ export function AboutPanel({ silent }: AboutPanelProps) {
         <div className="form-stack" style={{ gap: 10 }}>
           <div className="meta-inline">
             <strong>Versão:</strong>
-            <span className="mono-tabular">v0.1.0-alpha.1</span>
+            <span className="mono-tabular">v0.2.0-alpha.1</span>
           </div>
           <div className="meta-inline">
             <strong>Autor:</strong>

@@ -15,7 +15,11 @@ import {
   hideNativeOverlay,
   isTauriRuntime,
   loadInitialConfig,
+  loadNativeConfig,
+  openNativeSettings,
   persistDemoConfig,
+  resetNativeConfig,
+  saveNativeConfig,
   subscribeNativeOverlayEvents,
   type CursorPayload,
 } from "./core/platformAdapter";
@@ -47,6 +51,12 @@ function shouldOpenOnboardingFromUrl(): boolean {
   return params.get("onboarding") === "1";
 }
 
+function isAutostartUrl(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get("autostart") === "1";
+}
+
 export function App() {
   const windowMode = useMemo(() => resolveInitialWindowMode(), []);
   const capabilities = useMemo(() => getPlatformCapabilities(), []);
@@ -65,6 +75,7 @@ export function App() {
   const [pointerPos, setPointerPos] = useState<CursorPayload | null>(null);
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
 
   // Sync window mode, theme, and reduced-motion attributes on document root
   useEffect(() => {
@@ -73,10 +84,34 @@ export function App() {
     document.documentElement.dataset.reducedMotion = String(config.appearance.reducedMotion);
   }, [windowMode, config.appearance.theme, config.appearance.reducedMotion]);
 
+  // Hydrate persisted configuration from native Rust backend when running inside Tauri
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let active = true;
+    void loadNativeConfig().then((loaded) => {
+      if (!active) return;
+      setConfig(loaded);
+      if (
+        windowMode === "settings" &&
+        !isAutostartUrl() &&
+        loaded.preferences.showOnboardingOnFirstRun &&
+        !loaded.preferences.onboardingCompleted
+      ) {
+        setShowOnboarding(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [windowMode]);
+
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current !== null) {
         window.clearTimeout(noticeTimerRef.current);
+      }
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
       }
     };
   }, []);
@@ -95,13 +130,33 @@ export function App() {
   const handleUpdateConfig = useCallback(
     (next: OrbitConfigV1, notice?: string) => {
       setConfig(next);
-      persistDemoConfig(next);
+      if (isTauriRuntime()) {
+        if (saveTimerRef.current !== null) {
+          window.clearTimeout(saveTimerRef.current);
+        }
+        saveTimerRef.current = window.setTimeout(() => {
+          void saveNativeConfig(next);
+        }, 120);
+      } else {
+        persistDemoConfig(next);
+      }
       flashNotice(notice);
     },
     [flashNotice],
   );
 
-  const handleResetDemoData = useCallback(() => {
+  const handleResetDefaults = useCallback(async () => {
+    if (isTauriRuntime()) {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const fresh = await resetNativeConfig();
+      setConfig(fresh);
+      flashNotice("Configurações restauradas para os padrões.");
+      return;
+    }
+
     clearDemoConfig();
     const fresh = createDefaultConfig();
     setConfig(fresh);
@@ -113,8 +168,10 @@ export function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         if (windowMode === "overlay") {
-          event.preventDefault();
-          void hideNativeOverlay();
+          if (config.activation.cancelOnEscape) {
+            event.preventDefault();
+            void hideNativeOverlay();
+          }
         } else if (showOverlayModal) {
           if (config.activation.cancelOnEscape) {
             event.preventDefault();
@@ -193,6 +250,9 @@ export function App() {
           y: payload.y,
         });
       },
+      onConfigUpdated: (updated) => {
+        setConfig(updated);
+      },
     });
   }, []);
 
@@ -240,7 +300,12 @@ export function App() {
           slots={config.slots}
           slotCount={config.slotCount}
           onExecute={handleOverlayExecute}
-          onCancel={() => void hideNativeOverlay()}
+          onEditAction={() => void openNativeSettings()}
+          onCancel={() => {
+            if (config.activation.cancelOnSafeCenter) {
+              void hideNativeOverlay();
+            }
+          }}
         />
       </main>
     );
@@ -295,7 +360,7 @@ export function App() {
             capabilities={capabilities}
             onUpdateConfig={handleUpdateConfig}
             onOpenOnboarding={() => setShowOnboarding(true)}
-            onResetDemoData={handleResetDemoData}
+            onResetDemoData={() => void handleResetDefaults()}
           />
         )}
 

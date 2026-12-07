@@ -49,6 +49,7 @@ obj/
 coverage/
 .turbo/
 .vite/
+.tmp-test-dist/
 playwright-report/
 test-results/
 

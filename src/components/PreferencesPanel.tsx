@@ -419,23 +419,21 @@ export function PreferencesPanel({
             </div>
           </div>
 
-          {capabilities.runtime === "web-preview" && (
-            <>
-              <hr className="hairline-divider" />
-              <div className="ring-stage-actions">
-                <span className="field-hint">
-                  Persistência demonstrativa ativa apenas neste navegador.
-                </span>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={onResetDemoData}
-                >
-                  Limpar dados da prévia
-                </button>
-              </div>
-            </>
-          )}
+          <hr className="hairline-divider" />
+          <div className="ring-stage-actions">
+            <span className="field-hint">
+              {capabilities.nativeConfigPersistence
+                ? "Configurações salvas localmente em %APPDATA%\\OrbitActions\\config.json."
+                : "Persistência demonstrativa ativa apenas neste navegador."}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={onResetDemoData}
+            >
+              {capabilities.nativeConfigPersistence ? "Restaurar padrões" : "Limpar dados da prévia"}
+            </button>
+          </div>
         </section>
       </div>
 

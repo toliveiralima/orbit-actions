@@ -79,7 +79,7 @@ export function RingEditor({
   const handleSlotChange = (updatedSlot: RingActionConfig) => {
     const nextSlots = [...config.slots];
     nextSlots[safeIndex] = updatedSlot;
-    onUpdateConfig({ ...config, slots: nextSlots }, "Alterações salvas na prévia.");
+    onUpdateConfig({ ...config, slots: nextSlots }, "Alterações salvas.");
   };
 
   const handleClearSlot = () => {
@@ -158,11 +158,11 @@ export function RingEditor({
         {config.slotCount !== 8 && (
           <div className="notice">
             <span className="notice-title">
-              Prévia visual de {config.slotCount} posições ({360 / config.slotCount}°)
+              Layout de {config.slotCount} posições ({360 / config.slotCount}°)
             </span>
             <span>
-              O backend nativo v0.1.0-alpha.1 utiliza 8 posições fixas. As posições ocultas permanecem
-              guardadas e voltam automaticamente ao retornar para 8 posições.
+              As posições ocultas permanecem arquivadas com segurança e voltam automaticamente ao
+              retornar para 8 posições.
             </span>
           </div>
         )}
