@@ -24,8 +24,8 @@
 - Não copiar código proprietário nem identidade visual de terceiros.
 
 ## Autonomia e Aprovações
-- **Executar com autonomia:** análise de workspace, consulta a documentação oficial, investigação de erros, edição/organização local segura e reversível, criação de skills/regras, validações e testes autorizados.
-- **Solicitar aprovação agrupada antes de:** instalações ou alterações importantes no sistema; escolha definitiva da arquitetura; dependências relevantes; conexão de contas ou integrações externas; alteração de permissões sensíveis; mudanças em configurações globais; alterações importantes de UX; qualquer custo; operações destrutivas; `git push` ou publicação; definição/alteração de licenciamento.
+- **Executar com autonomia:** análise de workspace, consulta a documentação oficial, investigação de erros, implementação de melhorias e refatorações, edição/organização local, criação/atualização de skills e regras, validações, testes, builds e empacotamento Windows, commits locais, merge em `main`, `git push` seguro (sem `--force`), configuração de CI/CD e recursos gratuitos de segurança do repositório no GitHub (Dependabot, secret scanning, Discussions) e criação/atualização de **draft prereleases** no GitHub após todos os checks automatizados estarem em `PASS`.
+- **Solicitar aprovação agrupada antes de:** qualquer custo financeiro; definição/alteração de licenciamento (`Apache-2.0`); operações destrutivas (`git push --force`, reescrita de histórico compartilhado, remoção irreversível de dados do usuário); publicação pública final de release estável (remover status `draft` sem validação ao vivo); alterações de segurança que reduzam proteções ou exponham credenciais; envio de candidaturas externas ou conexões OAuth/bancárias em contas de terceiros.
 
 ## Segurança, Privacidade e Honestidade
 - Estratégia **local-first** e menor privilégio. Nunca implementar keylogger, captura indiscriminada de teclas, monitoramento oculto, telemetria não autorizada ou execução remota arbitrária.
@@ -42,7 +42,7 @@
 - **Desenvolvimento:** `Entender → Planejar → Implementar → Testar → Revisar → Documentar`
 - **Correção:** `Reproduzir → Investigar → Identificar causa → Corrigir → Testar regressão`
 - **Design:** `Importar → Analisar → Mapear componentes → Implementar → Comparar → Validar`
-- **Release:** `Validar → Build → Testar instalador → Documentar → Solicitar publicação`
+- **Release:** `Validar → Build → Documentar → Criar Draft Prerelease → Validar ao vivo → Publicar`
 
 ## Especializações Sob Demanda (Coordenador: Antigravity)
 Ativar via subagentes nativos apenas quando houver ganho concreto, nunca todos simultaneamente:
