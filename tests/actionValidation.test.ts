@@ -47,6 +47,36 @@ test("custom command rejects shell chaining operators", () => {
 
   assert.equal(result.valid, false);
   assert.ok(result.issues.some((i) => i.field === "target"));
+
+  const shellBlocked = validateActionConfig({
+    id: "custom-2",
+    label: "Shell",
+    hint: "Bloqueado",
+    type: "custom-command",
+    icon: "terminal",
+    target: "C:\\Windows\\System32\\powershell.exe",
+    parameters: "",
+    restoreFocus: false,
+    requireConfirmation: false,
+    enabled: true,
+  });
+  assert.equal(shellBlocked.valid, false);
+  assert.ok(shellBlocked.issues.some((i) => i.field === "target"));
+
+  const paramsBlocked = validateActionConfig({
+    id: "custom-3",
+    label: "Editor",
+    hint: "Args inseguros",
+    type: "custom-command",
+    icon: "code",
+    target: "notepad.exe",
+    parameters: "notes.txt && calc.exe",
+    restoreFocus: false,
+    requireConfirmation: false,
+    enabled: true,
+  });
+  assert.equal(paramsBlocked.valid, false);
+  assert.ok(paramsBlocked.issues.some((i) => i.field === "parameters"));
 });
 
 test("shortcut conflict evaluator flags Windows reserved chords and accepts Ctrl+Alt+Space and Ctrl+Menu", () => {

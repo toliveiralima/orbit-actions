@@ -67,6 +67,7 @@ export function ActionInspector({
 
   const labelIssue = validation.issues.find((i) => i.field === "label");
   const targetIssue = validation.issues.find((i) => i.field === "target");
+  const parametersIssue = validation.issues.find((i) => i.field === "parameters");
 
   const handleTypeChange = (nextType: ActionType) => {
     if (nextType === "empty") {
@@ -338,8 +339,9 @@ export function ActionInspector({
                 <div className="notice notice--warning">
                   <span className="notice-title">Execução isolada no backend nativo</span>
                   <span>
-                    Por segurança, comandos personalizados nunca são executados no navegador e
-                    exigirão lista de permissão explícita no host Rust antes de funcionar no Windows.
+                    Comandos personalizados são iniciados diretamente no Windows sem passar por
+                    shell (cmd, powershell, pwsh, wscript, cscript e mshta são bloqueados); na
+                    prévia web nunca são executados.
                   </span>
                 </div>
                 <div className="field">
@@ -402,6 +404,7 @@ export function ActionInspector({
                 type="text"
                 className="input input--mono"
                 value={slot.parameters}
+                aria-invalid={Boolean(parametersIssue)}
                 placeholder={
                   slot.type === "open-url"
                     ? "fallback:https://www.google.com"
@@ -414,6 +417,11 @@ export function ActionInspector({
                   })
                 }
               />
+              {parametersIssue && (
+                <span className="field-error">
+                  {parametersIssue.message} {parametersIssue.suggestion}
+                </span>
+              )}
             </div>
 
             {/* Searchable Local Icon Library + Custom Image Upload */}

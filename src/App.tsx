@@ -275,6 +275,10 @@ export function App() {
       if (showOverlayModal) {
         setOverlayModalFeedback(outcome.message);
       }
+      if (outcome.status === "unsupported") {
+        return outcome.message;
+      }
+      return undefined;
     },
     [showOverlayModal],
   );

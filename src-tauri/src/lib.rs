@@ -207,6 +207,26 @@ fn apply_shortcut_registration(
     Ok(Some(normalized))
 }
 
+fn build_tray_tooltip(cfg: &config::OrbitConfig) -> String {
+    let mouse_label = match cfg.activation.mouse_button.as_str() {
+        "middle-click" => "Botão do meio",
+        "xbutton1" => "Botão lateral 1",
+        "xbutton2" => "Botão lateral 2",
+        _ => "Segurar botão direito",
+    };
+    let shortcut_label = if cfg.activation.global_shortcut.trim().is_empty() {
+        DEFAULT_SHORTCUT
+    } else {
+        cfg.activation.global_shortcut.as_str()
+    };
+
+    match cfg.activation.method.as_str() {
+        "mouse" => format!("Orbit Actions — {mouse_label}"),
+        "keyboard" => format!("Orbit Actions — {shortcut_label}"),
+        _ => format!("Orbit Actions — {mouse_label} ou {shortcut_label}"),
+    }
+}
+
 fn sync_runtime_from_config(
     app: &AppHandle,
     state: &AppRuntimeState,
@@ -242,6 +262,10 @@ fn sync_runtime_from_config(
         if let Some(item) = guard.as_ref() {
             let _ = item.set_checked(autostart::is_enabled());
         }
+    }
+
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let _ = tray.set_tooltip(Some(build_tray_tooltip(cfg)));
     }
 
     emit_appearance(app);
@@ -387,12 +411,7 @@ fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
 
 #[tauri::command]
 fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> Result<(), String> {
-    if !action.enabled {
-        return Err("A ação selecionada está desabilitada.".to_string());
-    }
-    if action.action_type == "empty" {
-        return Err("Esta posição está livre.".to_string());
-    }
+    actions::validate_ring_action(&action)?;
 
     if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
         return Ok(());
@@ -602,9 +621,9 @@ pub fn run() {
                 .clone();
 
             let autostart_item_handle = autostart_item.clone();
-            TrayIconBuilder::new()
+            TrayIconBuilder::with_id("main-tray")
                 .icon(icon)
-                .tooltip("Orbit Actions — Segure botão direito ou Ctrl+Alt+Espaço")
+                .tooltip(build_tray_tooltip(&initial_snapshot))
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| match event.id().as_ref() {

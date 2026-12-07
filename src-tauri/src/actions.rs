@@ -282,6 +282,42 @@ pub fn validate_and_split_custom_command(
     Ok((clean_target.to_string(), args))
 }
 
+pub fn validate_ring_action(req: &CustomActionRequest) -> Result<(), String> {
+    if !req.enabled {
+        return Err("Ação desabilitada.".to_string());
+    }
+
+    match req.action_type.as_str() {
+        "empty" => Err("Posição livre sem ação configurada.".to_string()),
+        "open-url" => {
+            let trimmed = req.target.trim();
+            if trimmed.eq_ignore_ascii_case("clipboard") {
+                Ok(())
+            } else {
+                validate_explicit_http_url(trimmed).map(|_| ())
+            }
+        }
+        "keyboard-shortcut" => parse_shortcut_chord(&req.target).map(|_| ()),
+        "system-tool" => match req.target.trim() {
+            "notepad" | "snipping-tool" | "file-explorer" | "calculator" | "task-manager" => Ok(()),
+            other => Err(format!("Ferramenta do sistema não permitida: {other}")),
+        },
+        "open-directory" => {
+            let expanded = expand_safe_windows_env(&req.target);
+            if Path::new(&expanded).is_dir() || req.native_action_id.as_deref() == Some("folder") {
+                Ok(())
+            } else {
+                Err(format!("Diretório não encontrado: {expanded}"))
+            }
+        }
+        "global-search" => Ok(()),
+        "custom-command" => {
+            validate_and_split_custom_command(&req.target, &req.parameters).map(|_| ())
+        }
+        other => Err(format!("Tipo de ação não suportado: {other}")),
+    }
+}
+
 #[cfg(windows)]
 mod platform {
     use std::path::{Path, PathBuf};
@@ -765,5 +801,43 @@ mod tests {
     fn expands_known_windows_env_vars() {
         let expanded = expand_safe_windows_env("%TEMP%\\orbit");
         assert!(!expanded.contains("%TEMP%"));
+    }
+
+    #[test]
+    fn validates_ring_action_synchronously() {
+        use super::{validate_ring_action, CustomActionRequest};
+
+        let valid_url = CustomActionRequest {
+            id: "a1".to_string(),
+            native_action_id: None,
+            action_type: "open-url".to_string(),
+            target: "https://github.com/toliveiralima/orbit-actions".to_string(),
+            parameters: String::new(),
+            restore_focus: false,
+            enabled: true,
+        };
+        assert!(validate_ring_action(&valid_url).is_ok());
+
+        let missing_dir = CustomActionRequest {
+            id: "a2".to_string(),
+            native_action_id: None,
+            action_type: "open-directory".to_string(),
+            target: r"C:\OrbitActions_NonExistent_Dir_12345".to_string(),
+            parameters: String::new(),
+            restore_focus: false,
+            enabled: true,
+        };
+        assert!(validate_ring_action(&missing_dir).is_err());
+
+        let blocked_cmd = CustomActionRequest {
+            id: "a3".to_string(),
+            native_action_id: None,
+            action_type: "custom-command".to_string(),
+            target: "cmd.exe".to_string(),
+            parameters: "/c dir".to_string(),
+            restore_focus: false,
+            enabled: true,
+        };
+        assert!(validate_ring_action(&blocked_cmd).is_err());
     }
 }

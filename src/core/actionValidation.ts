@@ -9,6 +9,21 @@ import type {
 const CONTROL_CHAR_REGEX = /[\x00-\x1F\x7F]/;
 const WINDOWS_PATH_REGEX = /^([a-zA-Z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+|%[A-Za-z0-9_()]+%[\\/]?)/;
 const UNIX_OR_HOME_PATH_REGEX = /^(~\/|\/)/;
+const SHELL_META_REGEX = /[|&;<>`$^]/;
+const BLOCKED_SHELL_EXECUTABLES = new Set([
+  "cmd",
+  "cmd.exe",
+  "powershell",
+  "powershell.exe",
+  "pwsh",
+  "pwsh.exe",
+  "wscript",
+  "wscript.exe",
+  "cscript",
+  "cscript.exe",
+  "mshta",
+  "mshta.exe",
+]);
 
 const MODIFIER_ORDER = ["Ctrl", "Alt", "Shift", "Win"] as const;
 
@@ -176,23 +191,41 @@ export function validateActionConfig(action: RingActionConfig): ActionValidation
     }
 
     case "custom-command": {
-      if (!target) {
+      const cleanedTarget = target.trim().replace(/^"+|"+$/g, "").trim();
+      const baseName = cleanedTarget.split(/[\\/]/).pop()?.toLowerCase() ?? "";
+      if (!cleanedTarget) {
         issues.push({
           field: "target",
           message: "Informe o executável ou comando permitido.",
           suggestion: "Defina apenas o caminho do executável e separe argumentos no campo abaixo.",
         });
-      } else if (CONTROL_CHAR_REGEX.test(target)) {
+      } else if (CONTROL_CHAR_REGEX.test(cleanedTarget) || cleanedTarget.length > 260) {
         issues.push({
           field: "target",
-          message: "O comando contém caracteres de controle não permitidos.",
-          suggestion: "Remova quebras de linha ou caracteres especiais inválidos.",
+          message: "O comando contém caracteres de controle ou excede 260 caracteres.",
+          suggestion: "Remova quebras de linha ou encurte o caminho do executável.",
         });
-      } else if (/[|&;<>`]|\$\(/.test(target)) {
+      } else if (SHELL_META_REGEX.test(cleanedTarget)) {
         issues.push({
           field: "target",
-          message: "Operadores de encadeamento de shell (|, &, ;, >, <) não são permitidos.",
-          suggestion: "Informe apenas o binário principal; comandos não são executados no navegador.",
+          message: "Operadores de encadeamento de shell (|, &, ;, >, <, `, $, ^) não são permitidos.",
+          suggestion: "Informe apenas o binário principal sem encadeamento de shell.",
+        });
+      } else if (BLOCKED_SHELL_EXECUTABLES.has(baseName)) {
+        issues.push({
+          field: "target",
+          message:
+            "Interpretadores de shell (cmd, powershell, pwsh, wscript, cscript, mshta) são bloqueados por segurança.",
+          suggestion: "Aponte diretamente para o aplicativo ou utilitário desejado.",
+        });
+      }
+
+      const params = action.parameters.trim();
+      if (params && (CONTROL_CHAR_REGEX.test(params) || SHELL_META_REGEX.test(params))) {
+        issues.push({
+          field: "parameters",
+          message: "Parâmetros contêm caracteres de controle ou operadores de shell bloqueados.",
+          suggestion: "Informe apenas argumentos diretos sem |, &, ;, >, <, `, $ ou ^.",
         });
       }
       break;

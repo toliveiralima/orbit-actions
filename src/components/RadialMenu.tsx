@@ -49,8 +49,12 @@ interface RadialMenuProps {
   selectedSlotIndex?: number | null;
   /** Optional visual state override for testing/inspecting states on the selected slot. */
   forcedPreviewState?: SlotVisualState | null;
-  /** Preserves original native signature while also passing the full RingActionConfig. */
-  onExecute?: (actionId: OrbitActionId, action?: RingActionConfig, index?: number) => Promise<void> | void;
+  /** Preserves original native signature while also passing the full RingActionConfig. May return an error string to surface in SafeCenter. */
+  onExecute?: (
+    actionId: OrbitActionId,
+    action?: RingActionConfig,
+    index?: number,
+  ) => Promise<string | void> | string | void;
   onSelectSlot?: (index: number) => void;
   onEditAction?: (index: number) => void;
   onCancel: () => void;
@@ -197,7 +201,22 @@ export function RadialMenu({
       setPulseKey((k) => k + 1);
 
       const actionId = (slot.nativeActionId ?? slot.id) as OrbitActionId;
-      void onExecute?.(actionId, slot, index);
+      const result = onExecute?.(actionId, slot, index);
+      Promise.resolve(result)
+        .then((errorMsg) => {
+          if (typeof errorMsg === "string" && errorMsg.trim().length > 0) {
+            if (timerRef.current !== null) {
+              window.clearTimeout(timerRef.current);
+              timerRef.current = null;
+            }
+            confirmedIndexRef.current = null;
+            setConfirmedIndex(null);
+            setErrorIndex(index);
+            setErrorDetail(errorMsg);
+            setHoveredIndex(index);
+          }
+        })
+        .catch(() => undefined);
 
       timerRef.current = window.setTimeout(() => {
         resetSelection();
@@ -235,19 +254,20 @@ export function RadialMenu({
   // Native Tauri release confirmation
   useEffect(() => {
     if (isEditor || releaseEvent === null) return;
-    const idx =
-      resolveSlotIndexAtPoint(
-        releaseEvent.x,
-        releaseEvent.y,
-        windowCenter,
-        windowCenter,
-        safeCenterRadius,
-        maxRingRadius,
-        slotCount,
-      ) ?? hoveredIndexRef.current;
+    const idx = resolveSlotIndexAtPoint(
+      releaseEvent.x,
+      releaseEvent.y,
+      windowCenter,
+      windowCenter,
+      safeCenterRadius,
+      maxRingRadius,
+      slotCount,
+    );
 
     if (idx !== null) {
       triggerSlot(idx);
+    } else {
+      setHoveredIndex(null);
     }
   }, [isEditor, releaseEvent, windowCenter, safeCenterRadius, maxRingRadius, slotCount, triggerSlot]);
 

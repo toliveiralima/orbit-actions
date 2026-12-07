@@ -44,6 +44,7 @@ export function PreferencesPanel({
   const [simPresetId, setSimPresetId] = useState("top-right");
   const [isSyncingAutostart, setIsSyncingAutostart] = useState(false);
   const [autostartResult, setAutostartResult] = useState<AutostartSyncResult | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   // Sync Windows auto-start state on mount when running inside native Tauri host
   useEffect(() => {
@@ -344,9 +345,12 @@ export function PreferencesPanel({
               <div className="meta-inline">
                 <span>API Tauri:</span>
                 <span className="mono-tabular" data-testid="autostart-api-command">
-                  {preferences.startWithWindows
-                    ? "plugin:autostart|enable"
-                    : "plugin:autostart|disable"}
+                  {autostartResult?.source === "rust-command" ||
+                  (capabilities.runtime === "tauri" && autostartResult?.source !== "tauri-plugin")
+                    ? `set_autostart_enabled(${preferences.startWithWindows})`
+                    : preferences.startWithWindows
+                      ? "plugin:autostart|enable"
+                      : "plugin:autostart|disable"}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span data-testid="autostart-state-label">
@@ -426,13 +430,35 @@ export function PreferencesPanel({
                 ? "Configurações salvas localmente em %APPDATA%\\OrbitActions\\config.json."
                 : "Persistência demonstrativa ativa apenas neste navegador."}
             </span>
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={onResetDemoData}
-            >
-              {capabilities.nativeConfigPersistence ? "Restaurar padrões" : "Limpar dados da prévia"}
-            </button>
+            {confirmingReset ? (
+              <div className="ring-reorder-group">
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => setConfirmingReset(false)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--danger btn--sm"
+                  onClick={() => {
+                    setConfirmingReset(false);
+                    onResetDemoData();
+                  }}
+                >
+                  Confirmar restauração
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setConfirmingReset(true)}
+              >
+                {capabilities.nativeConfigPersistence ? "Restaurar padrões" : "Limpar dados da prévia"}
+              </button>
+            )}
           </div>
         </section>
       </div>
