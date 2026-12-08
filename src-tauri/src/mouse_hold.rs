@@ -1,9 +1,48 @@
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicU8, Ordering};
+use std::time::{Duration, Instant};
 
 pub const BUTTON_RIGHT_HOLD: u8 = 0;
 pub const BUTTON_MIDDLE_CLICK: u8 = 1;
 pub const BUTTON_XBUTTON1: u8 = 2;
 pub const BUTTON_XBUTTON2: u8 = 3;
+pub const MOVE_THROTTLE_MS: u64 = 16;
+
+/// Deduplicates identical cursor coordinates and rate-limits cursor-move IPC emissions
+/// during hold-drag (~60 Hz) to avoid saturating the main thread / WebView2 on low-power CPUs.
+pub struct MoveThrottle {
+    min_interval: Duration,
+    last_sent: Option<Instant>,
+    last_pos: Option<(i32, i32)>,
+}
+
+impl MoveThrottle {
+    pub fn new(min_interval: Duration) -> Self {
+        Self {
+            min_interval,
+            last_sent: None,
+            last_pos: None,
+        }
+    }
+
+    pub fn reset(&mut self) {
+        self.last_sent = None;
+        self.last_pos = None;
+    }
+
+    pub fn should_emit(&mut self, x: i32, y: i32, now: Instant) -> bool {
+        if self.last_pos == Some((x, y)) {
+            return false;
+        }
+        if let Some(prev) = self.last_sent {
+            if now.saturating_duration_since(prev) < self.min_interval {
+                return false;
+            }
+        }
+        self.last_sent = Some(now);
+        self.last_pos = Some((x, y));
+        true
+    }
+}
 
 static MOUSE_ENABLED: AtomicBool = AtomicBool::new(true);
 static MOUSE_BUTTON_MODE: AtomicU8 = AtomicU8::new(BUTTON_RIGHT_HOLD);
@@ -48,7 +87,7 @@ pub fn configure_mouse_activation(
 mod win {
     use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
     use std::sync::{mpsc, OnceLock};
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
@@ -62,8 +101,9 @@ mod win {
     };
 
     use super::{
-        within_drag_tolerance, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD, BUTTON_XBUTTON1,
-        BUTTON_XBUTTON2, DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE, MOUSE_ENABLED,
+        within_drag_tolerance, MoveThrottle, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD,
+        BUTTON_XBUTTON1, BUTTON_XBUTTON2, DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE,
+        MOUSE_ENABLED, MOVE_THROTTLE_MS,
     };
 
     const LLMHF_INJECTED: u32 = 0x01;
@@ -287,6 +327,7 @@ mod win {
 
         std::thread::spawn(move || {
             let mut pending: Option<(u64, i32, i32)> = None;
+            let mut move_throttle = MoveThrottle::new(Duration::from_millis(MOVE_THROTTLE_MS));
             loop {
                 let next = match pending {
                     Some((gen_id, x, y)) => {
@@ -317,25 +358,32 @@ mod win {
                     match msg {
                         WorkerMsg::Start { gen_id, x, y } => {
                             crate::actions::capture_foreground_target();
+                            move_throttle.reset();
                             pending = Some((gen_id, x, y));
                         }
                         WorkerMsg::OpenImmediate { x, y } => {
                             crate::actions::capture_foreground_target();
+                            move_throttle.reset();
                             pending = None;
                             on_hold_open(x as f64, y as f64);
                         }
                         WorkerMsg::Move { x, y } => {
-                            on_hold_move(x as f64, y as f64);
+                            if move_throttle.should_emit(x, y, Instant::now()) {
+                                on_hold_move(x as f64, y as f64);
+                            }
                         }
                         WorkerMsg::ReplayDown => {
+                            move_throttle.reset();
                             pending = None;
                             send_mouse_flags(&[MOUSEEVENTF_RIGHTDOWN]);
                         }
                         WorkerMsg::ReplayClick => {
+                            move_throttle.reset();
                             pending = None;
                             send_mouse_flags(&[MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP]);
                         }
                         WorkerMsg::Release { x, y } => {
+                            move_throttle.reset();
                             pending = None;
                             on_hold_release(x as f64, y as f64);
                         }
@@ -393,9 +441,27 @@ pub use win::{current_cursor_pos, is_holding, start_right_hold_listener};
 mod tests {
     use super::{
         clamp_drag_tolerance_px, clamp_hold_threshold_ms, parse_mouse_button,
-        within_drag_tolerance, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD, BUTTON_XBUTTON1,
-        BUTTON_XBUTTON2,
+        within_drag_tolerance, MoveThrottle, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD,
+        BUTTON_XBUTTON1, BUTTON_XBUTTON2, MOVE_THROTTLE_MS,
     };
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn move_throttle_deduplicates_and_rate_limits_cursor_updates() {
+        let mut throttle = MoveThrottle::new(Duration::from_millis(MOVE_THROTTLE_MS));
+        let t0 = Instant::now();
+
+        assert!(throttle.should_emit(100, 100, t0));
+        // Duplicate coordinate even after interval is ignored
+        assert!(!throttle.should_emit(100, 100, t0 + Duration::from_millis(20)));
+        // Different coordinate within interval is throttled
+        assert!(!throttle.should_emit(105, 100, t0 + Duration::from_millis(5)));
+        // Different coordinate after interval is emitted
+        assert!(throttle.should_emit(110, 100, t0 + Duration::from_millis(16)));
+        // After reset, same coordinate is accepted again immediately
+        throttle.reset();
+        assert!(throttle.should_emit(110, 100, t0 + Duration::from_millis(17)));
+    }
 
     #[test]
     fn accepts_small_jitter_within_tolerance() {

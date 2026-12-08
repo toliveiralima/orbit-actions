@@ -30,6 +30,22 @@ static SILENT_MODE: AtomicBool = AtomicBool::new(false);
 static CANCEL_ON_OUTSIDE_CLICK: AtomicBool = AtomicBool::new(true);
 static EXECUTING_ACTION: AtomicBool = AtomicBool::new(false);
 
+struct ExecutingActionGuard;
+
+impl Drop for ExecutingActionGuard {
+    fn drop(&mut self) {
+        EXECUTING_ACTION.store(false, Ordering::SeqCst);
+    }
+}
+
+fn acquire_action_guard() -> Option<ExecutingActionGuard> {
+    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+        None
+    } else {
+        Some(ExecutingActionGuard)
+    }
+}
+
 const ALLOWED_ACTIONS: &[&str] = &[
     "copy",
     "search",
@@ -391,11 +407,12 @@ fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
         return Err(format!("Unsupported action: {action_id}"));
     }
 
-    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+    let Some(guard) = acquire_action_guard() else {
         return Ok(());
-    }
+    };
 
     std::thread::spawn(move || {
+        let _guard = guard;
         std::thread::sleep(std::time::Duration::from_millis(110));
         if let Some(window) = app.get_webview_window("radial") {
             let _ = window.hide();
@@ -403,7 +420,6 @@ fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
         if let Err(err) = actions::perform_action(&action_id) {
             eprintln!("[orbit-actions] action error ({action_id}): {err}");
         }
-        EXECUTING_ACTION.store(false, Ordering::SeqCst);
     });
 
     Ok(())
@@ -413,12 +429,13 @@ fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
 fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> Result<(), String> {
     actions::validate_ring_action(&action)?;
 
-    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+    let Some(guard) = acquire_action_guard() else {
         return Ok(());
-    }
+    };
 
     let action_clone = action.clone();
     std::thread::spawn(move || {
+        let _guard = guard;
         std::thread::sleep(std::time::Duration::from_millis(110));
         if let Some(window) = app.get_webview_window("radial") {
             let _ = window.hide();
@@ -429,7 +446,6 @@ fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> 
                 action_clone.id, action_clone.action_type
             );
         }
-        EXECUTING_ACTION.store(false, Ordering::SeqCst);
     });
 
     Ok(())
@@ -749,7 +765,24 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{normalize_global_shortcut_str, parse_global_shortcut};
+    use super::{acquire_action_guard, normalize_global_shortcut_str, parse_global_shortcut};
+
+    #[test]
+    fn action_guard_prevents_reentry_and_releases_on_panic() {
+        {
+            let guard = acquire_action_guard().expect("first acquisition succeeds");
+            assert!(acquire_action_guard().is_none());
+            drop(guard);
+        }
+
+        let panicked = std::panic::catch_unwind(|| {
+            let _guard = acquire_action_guard().expect("re-acquisition succeeds");
+            panic!("simulated action panic");
+        });
+        assert!(panicked.is_err());
+
+        assert!(acquire_action_guard().is_some());
+    }
 
     #[test]
     fn normalizes_and_parses_global_shortcuts() {

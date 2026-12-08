@@ -205,6 +205,11 @@ pub fn parse_shortcut_chord(shortcut: &str) -> Result<(Vec<u16>, u16), String> {
     Ok((modifiers, key))
 }
 
+pub fn is_unc_path(raw: &str) -> bool {
+    let trimmed = raw.trim().trim_matches('"').trim();
+    trimmed.starts_with(r"\\") || trimmed.starts_with("//")
+}
+
 pub fn validate_and_split_custom_command(
     target: &str,
     parameters: &str,
@@ -222,12 +227,27 @@ pub fn validate_and_split_custom_command(
         "cscript.exe",
         "mshta",
         "mshta.exe",
+        "conhost",
+        "conhost.exe",
+        "rundll32",
+        "rundll32.exe",
+        "regsvr32",
+        "regsvr32.exe",
+    ];
+    const BLOCKED_SCRIPT_EXTS: &[&str] = &[
+        "bat", "cmd", "ps1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "scr", "pif",
     ];
     const SHELL_META: &[char] = &['&', '|', ';', '>', '<', '`', '$', '^'];
 
     let clean_target = target.trim().trim_matches('"').trim();
     if clean_target.is_empty() || clean_target.len() > 260 {
         return Err("Informe um executável válido (até 260 caracteres).".to_string());
+    }
+    if is_unc_path(clean_target) {
+        return Err(
+            "Caminhos de rede UNC (\\\\servidor\\compartilhamento) são bloqueados por segurança."
+                .to_string(),
+        );
     }
     if clean_target.chars().any(char::is_control)
         || clean_target.chars().any(|c| SHELL_META.contains(&c))
@@ -237,16 +257,25 @@ pub fn validate_and_split_custom_command(
         );
     }
 
-    let file_name = Path::new(clean_target)
+    let target_path = Path::new(clean_target);
+    let file_name = target_path
         .file_name()
         .and_then(|n| n.to_str())
         .unwrap_or(clean_target)
         .to_ascii_lowercase();
     if BLOCKED_SHELLS.contains(&file_name.as_str()) {
         return Err(
-            "Interpretadores de shell (cmd, powershell, pwsh, wscript, mshta) são bloqueados por segurança."
+            "Interpretadores de shell e launchers indiretos (cmd, powershell, pwsh, wscript, mshta, rundll32, regsvr32) são bloqueados por segurança."
                 .to_string(),
         );
+    }
+    if let Some(ext) = target_path.extension().and_then(|e| e.to_str()) {
+        let lower_ext = ext.to_ascii_lowercase();
+        if BLOCKED_SCRIPT_EXTS.contains(&lower_ext.as_str()) {
+            return Err(format!(
+                "Scripts e atalhos executáveis (.{lower_ext}) são bloqueados por segurança."
+            ));
+        }
     }
 
     let clean_params = parameters.trim();
@@ -304,6 +333,12 @@ pub fn validate_ring_action(req: &CustomActionRequest) -> Result<(), String> {
         },
         "open-directory" => {
             let expanded = expand_safe_windows_env(&req.target);
+            if is_unc_path(&expanded) {
+                return Err(
+                    "Caminhos de rede UNC (\\\\servidor\\compartilhamento) são bloqueados por segurança."
+                        .to_string(),
+                );
+            }
             if Path::new(&expanded).is_dir() || req.native_action_id.as_deref() == Some("folder") {
                 Ok(())
             } else {
@@ -343,9 +378,9 @@ mod platform {
     };
 
     use super::{
-        expand_safe_windows_env, parse_shortcut_chord, resolve_safe_url_from_clipboard,
-        resolve_safe_url_with_fallback, validate_and_split_custom_command,
-        validate_explicit_http_url, CustomActionRequest,
+        expand_safe_windows_env, is_unc_path, parse_shortcut_chord,
+        resolve_safe_url_from_clipboard, resolve_safe_url_with_fallback,
+        validate_and_split_custom_command, validate_explicit_http_url, CustomActionRequest,
     };
 
     const CF_UNICODETEXT: u32 = 13;
@@ -660,6 +695,12 @@ mod platform {
             },
             "open-directory" => {
                 let expanded = expand_safe_windows_env(&req.target);
+                if is_unc_path(&expanded) {
+                    return Err(
+                        "Caminhos de rede UNC (\\\\servidor\\compartilhamento) são bloqueados por segurança."
+                            .to_string(),
+                    );
+                }
                 if Path::new(&expanded).is_dir() {
                     shell_open(&expanded)
                 } else if req.native_action_id.as_deref() == Some("folder") {
@@ -788,6 +829,15 @@ mod tests {
         assert!(
             validate_and_split_custom_command(r"C:\Windows\System32\powershell.exe", "").is_err()
         );
+        assert!(
+            validate_and_split_custom_command("rundll32.exe", "shell32.dll,Control_RunDLL")
+                .is_err()
+        );
+        assert!(validate_and_split_custom_command("conhost.exe", "calc.exe").is_err());
+        assert!(validate_and_split_custom_command(r"C:\scripts\run.bat", "").is_err());
+        assert!(validate_and_split_custom_command(r"C:\scripts\run.ps1", "").is_err());
+        assert!(validate_and_split_custom_command(r"C:\scripts\run.vbs", "").is_err());
+        assert!(validate_and_split_custom_command(r"\\attacker\share\tool.exe", "").is_err());
         assert!(validate_and_split_custom_command("notepad.exe", "notes.txt && calc.exe").is_err());
 
         let (prog, args) =
@@ -795,6 +845,22 @@ mod tests {
                 .expect("valid custom command");
         assert_eq!(prog, "code");
         assert_eq!(args, vec!["--reuse-window", "D:\\My Repo"]);
+    }
+
+    #[test]
+    fn blocks_unc_paths_in_open_directory() {
+        use super::{validate_ring_action, CustomActionRequest};
+
+        let unc_dir = CustomActionRequest {
+            id: "a-unc".to_string(),
+            native_action_id: None,
+            action_type: "open-directory".to_string(),
+            target: r"\\fileserver\public".to_string(),
+            parameters: String::new(),
+            restore_focus: false,
+            enabled: true,
+        };
+        assert!(validate_ring_action(&unc_dir).is_err());
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # Status do Projeto — Orbit Actions
 
-**Última atualização:** 2026-12-07  
+**Última atualização:** 2026-12-08  
 **Branch principal:** `main` (sincronizada com `origin/main` após integração da evolução `v0.2.0-alpha.1`)  
 **Fase atual:** `v0.2.0-alpha.1` integrada na `main`, verificações automatizadas (`22/22` frontend, `23/23` Rust, `Windows CI` `47933711534`) e ciclo ao vivo do instalador NSIS (instalação, WebView2, janela `420×420`, instância única e desinstalação) em **`PASS`**, proteções GitHub configuradas e **Prerelease `v0.2.0-alpha.1`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.1`.
 
@@ -21,6 +21,7 @@
 | Janela `settings` sob demanda (`lib.rs`, `capabilities/default.json`) | Implementado e Validado | Aberta pela bandeja (`Configurações...`) ou erro de ação; tooltip dinâmico na bandeja e sincronização via `orbit://config-updated`. |
 | Build Release & Instalador NSIS (`v0.2.0-alpha.1`) | Empacotado | `orbit-actions.exe` (`10,294,784` bytes, `PE Subsystem = 2`, `NotSigned`) e `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,265,789` bytes) + `SHA256SUMS.txt`. |
 | Testes ao vivo na sessão desktop (`WinSta0\Default`) | Parcial (`PASS` / `NOT RUN`) | Instalação NSIS, atalho, registro Uninstall, WebView2 (`12` procs), janela `420×420` + bandeja/atalho, instância única e desinstalação limpa em `PASS`; interação física humana com mouse/teclado/multi-monitor permanece `NOT RUN`. |
+| Auditoria Fase 0+1 & Hardening Fase 2 (`ORBIT-024/025/026/020/037`) | Validado (local, não commitado) | Verificações em `PASS` (`22/22` frontend, `27/27` Rust, `clippy` 0 warnings, `npm audit` 0 vulns); bloqueio de scripts/launchers/UNC em `actions.rs`, paridade de sanitização SVG/MIME em `config.rs`, RAII guard em `lib.rs` e `MoveThrottle` (`16 ms`) em `mouse_hold.rs`. |
 | GitHub CI, Segurança & Prerelease `v0.2.0-alpha.1` | Publicada (Prerelease) | `.github/dependabot.yml`, `.github/workflows/ci.yml` (`PASS`), `.github/workflows/release-draft.yml`, alertas Dependabot/secret scanning/Discussions e prerelease `v0.2.0-alpha.1` publicada. |
 
 ## 3. Bloqueios e Limitações Conhecidas
@@ -32,6 +33,6 @@
 
 ## 4. Próximo Passo
 
-1. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md` (hold direito, clique rápido, arraste, `Ctrl + Alt + Espaço`, Settings `Configurações...`, temas e DPI).
-2. Conectar opcionalmente `GitHub Sponsors`, `CodeRabbit Open Source` e `SonarCloud` na conta do mantenedor (`docs/OPEN-SOURCE-OPPORTUNITIES.md`).
-3. Após histórico regular de releases públicas, avaliar submissão à **SignPath Foundation** para assinatura digital gratuita dos binários Windows.
+1. Fazer commit local das melhorias da Fase 2 (`ORBIT-024/025/026/020/037` + `docs/BACKLOG.md` + `docs/HANDOFF.md`) e avançar no restante da Fase 2 (`ORBIT-022/023` capabilities/IPC, `ORBIT-010` `// SAFETY:`) ou na **Auditoria Saturn & Acessibilidade + `ORBIT-019`** (`docs/HANDOFF.md`).
+2. Coletar linha de base de desempenho (`ORBIT-033`–`036`) em `docs/PERFORMANCE.md` no Celeron J4125.
+3. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md`.
