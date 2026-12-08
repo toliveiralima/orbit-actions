@@ -22,6 +22,7 @@
 | Build Release & Instalador NSIS (`v0.2.0-alpha.1`) | Empacotado | `orbit-actions.exe` (`10,294,784` bytes, `PE Subsystem = 2`, `NotSigned`) e `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,265,789` bytes) + `SHA256SUMS.txt`. |
 | Testes ao vivo na sessão desktop (`WinSta0\Default`) | Parcial (`PASS` / `NOT RUN`) | Instalação NSIS, atalho, registro Uninstall, WebView2 (`12` procs), janela `420×420` + bandeja/atalho, instância única e desinstalação limpa em `PASS`; interação física humana com mouse/teclado/multi-monitor permanece `NOT RUN`. |
 | Auditoria Fase 0+1, Hardening Fase 2 & `ORBIT-019` | Validado e Integrado na `main` | `50/50` testes automatizados em `PASS` (`23/23` frontend, `27/27` Rust, `clippy` 0 warnings, `npm audit` 0 vulns); bloqueio de scripts/launchers/UNC, sanitização MIME/SVG no Rust, RAII guard, `MoveThrottle` (`16 ms`), `capabilities` mínimas (`core:default`, `core:event:default`), shutdown limpo do hook (`WM_QUIT`) e distinção `safe-center` vs `outside-ring`. |
+| Linha de Base de Desempenho & Portfólio (`docs/PERFORMANCE.md`, `CASE-STUDY.md`, `INTERVIEW-GUIDE.md`) | Validado e Integrado na `main` | Benchmark real em 3 execuções (`d347dec` release `--autostart` no Celeron J4125): `orbit-actions.exe` `9.71 MB`, Rust `5.70 MB` priv + `6` WebView2 `~123.87 MB` priv (`~129.56 MB` total priv), CPU repouso `0.62–0.70%`, warm boot `1.42–1.94s`, `0` órfãos; Estudo de Caso bilíngue e Guia de Entrevistas publicados. |
 | GitHub CI, Segurança & Prerelease `v0.2.0-alpha.1` | Publicada (Prerelease) | `.github/dependabot.yml`, `.github/workflows/ci.yml` (`PASS`), `.github/workflows/release-draft.yml`, alertas Dependabot/secret scanning/Discussions e prerelease `v0.2.0-alpha.1` publicada. |
 
 ## 3. Bloqueios e Limitações Conhecidas
@@ -33,6 +34,6 @@
 
 ## 4. Próximo Passo
 
-1. Coletar linha de base de desempenho (`ORBIT-033`–`036`) em `docs/PERFORMANCE.md` no Celeron J4125 (RAM total + WebView2, CPU em repouso, inicialização fria/quente).
-2. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md`.
-3. Avançar no portfólio internacional (`ORBIT-046` demonstração visual real, `ORBIT-047` estudo de caso bilíngue, `ORBIT-049` guia de entrevistas).
+1. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md` (`ORBIT-042`) e capturar screenshots limpos / GIF curto para o `README.md` (`ORBIT-046`).
+2. Avaliar otimizações mensuráveis (`lto = "thin"` / `strip = true`, code-splitting da tela Settings) comparando antes/depois em `docs/PERFORMANCE.md` e preparar a próxima prerelease (`v0.2.0-alpha.2`) após validação ao vivo.
+3. Conectar opcionalmente `GitHub Sponsors`, `CodeRabbit Open Source` e `SonarCloud` na conta do mantenedor (`docs/OPEN-SOURCE-OPPORTUNITIES.md`).

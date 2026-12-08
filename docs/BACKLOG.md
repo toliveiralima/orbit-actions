@@ -22,7 +22,7 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 | **ORBIT-020** | **P1** | ~~`EXECUTING_ACTION` podia ficar travado em `true` em caso de panic.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/lib.rs` | Adicionado `ExecutingActionGuard` (RAII `Drop`) em `execute_action` e `execute_ring_action` + teste `catch_unwind` (`PASS`). |
 | **ORBIT-019** | **P1** | ~~Soltar fora do raio máximo do anel mantinha o menu aberto como no Safe Center.~~ **Corrigido e validado (2026-12-08).** | `src/core/radialGeometry.ts`, `src/components/RadialMenu.tsx` | Criado `classifyRadialPoint` (`safe-center` vs `outside-ring` vs `slot`), fechando ao soltar fora do anel + teste unitário (`23/23 PASS`). |
 | **ORBIT-010** | **P1** | ~~Blocos `unsafe` Win32 sem `// SAFETY:` e hook `WH_MOUSE_LL` sem `WM_QUIT`.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/mouse_hold.rs`, `autostart.rs`, `actions.rs`, `lib.rs` | Adicionados comentários `// SAFETY:` e `stop_right_hold_listener()` com `PostThreadMessageW(WM_QUIT)` no encerramento. |
-| **ORBIT-033** | **P1** | Sem medições reais consolidadas de RAM total (app + WebView2), CPU em repouso, inicialização fria/quente e latência de abertura. | `docs/PERFORMANCE.md` (inexistente) | Criar `docs/PERFORMANCE.md` e coletar linha de base reproduzível no hardware alvo (Celeron J4125 / 7,8 GB RAM). |
+| **ORBIT-033** | **P1** | ~~Sem medições reais consolidadas de RAM, WebView2, CPU e inicialização.~~ **Concluído e validado (2026-12-08).** | `docs/PERFORMANCE.md` | 3 execuções reais no Celeron J4125 (`d347dec` release): Rust `5.7 MB` priv + WebView2 `~123.9 MB` priv (`~129.6 MB` total), CPU repouso `0.62–0.70%`, warm boot `1.42–1.94s`, `0` órfãos. |
 
 ---
 
@@ -94,10 +94,10 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 
 | ID | Prioridade | Descrição | Responsável | Status | Evidência / Critério |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| ORBIT-033 | P1 | Linha de base de desempenho documentada (`docs/PERFORMANCE.md`) | Codex / Antigravity | **Pronta** | Medir no Celeron J4125 / 7,8 GB RAM (build release `v0.2.0-alpha.1`). |
-| ORBIT-034 | P1 | Consumo de CPU (repouso e durante arraste/interação) | Codex | **Pronta** | Depende da linha de base `ORBIT-033`. |
-| ORBIT-035 | P1 | Consumo de memória (processo Rust + processos WebView2 + após uso repetido) | Codex | **Pronta** | `STATUS.md` registrou `12` processos WebView2; medir MB totais em repouso e após abrir/fechar Settings. |
-| ORBIT-036 | P1 | Tempo de inicialização fria e quente | Codex | **Pronta** | Medir após `ORBIT-033`. |
+| ORBIT-033 | P1 | Linha de base de desempenho documentada (`docs/PERFORMANCE.md`) | Antigravity | **Validada** | 3 execuções reais em `d347dec` release no Celeron J4125 registradas em `docs/PERFORMANCE.md`. |
+| ORBIT-034 | P1 | Consumo de CPU (repouso e durante arraste/interação) | Antigravity | **Implementada** | Repouso medido: `0.624% – 0.704%` (quente) em 4 núcleos; uso ativo com mouse real permanece `NOT RUN`. |
+| ORBIT-035 | P1 | Consumo de memória (processo Rust + processos WebView2 + encerramento limpo) | Antigravity | **Validada** | Rust `5.70 MB` priv + `6` WebView2 `~123.87 MB` priv = `~129.56 MB` priv total; `0` órfãos após exit (`3/3`). |
+| ORBIT-036 | P1 | Tempo de inicialização fria e quente (`--autostart` até WebView2 pronto) | Antigravity | **Validada** | Fria: `4,901 ms`; quente: `1,422 – 1,936 ms` (`docs/PERFORMANCE.md`). |
 | ORBIT-037 | P1 | Otimização de eventos e IPC (`MoveThrottle` `16 ms` + deduplicação em `orbit://cursor-move`) | Antigravity / Codex | **Validada** | Implementado em `mouse_hold.rs` com teste unitário (`PASS` em 2026-12-08). |
 | ORBIT-038 | P2 | Tamanho dos artefatos (`orbit-actions.exe` `10.29 MB`, NSIS `2.27 MB`, JS `341.7 kB`) | Codex / Antigravity | **Implementada** | Linha de base de tamanho já conhecida; avaliar `lto`/`strip`/code-splitting só com medição. |
 
@@ -118,7 +118,7 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 | ORBIT-044 | P1 | README internacional (`README.md` e `README.pt-BR.md`) | Antigravity | **Implementada** | Ambos existem e estão sincronizados com `v0.2.0-alpha.1`; incluir demonstração visual real quando pronta. |
 | ORBIT-045 | P1 | Documentação de arquitetura (`docs/ARCHITECTURE.md`) | Codex / Antigravity | **Implementada** | Existe; sincronizar após correções P0/P1 de segurança/IPC. |
 | ORBIT-046 | P1 | Demonstração visual real (screenshots limpos + GIF curto do menu radial e Settings) | Mantenedor / Antigravity | **Pronta** | Capturar em ambiente limpo sem dados pessoais. |
-| ORBIT-047 | P1 | Estudo de caso técnico bilíngue (PT-BR e EN) com evidências e métricas reais | Antigravity | **Pronta** | Redigir após coletar métricas reais (`ORBIT-033`). |
+| ORBIT-047 | P1 | Estudo de caso técnico bilíngue (PT-BR e EN) com evidências e métricas reais | Antigravity | **Validada** | Criado `docs/CASE-STUDY.md` com arquitetura, segurança e métricas reais de `docs/PERFORMANCE.md`. |
 | ORBIT-048 | P1 | Guia de contribuição e saúde open source (`CONTRIBUTING.md`, `SECURITY.md`, issues reais) | Antigravity | **Implementada** | Templates `.github/` e licença `Apache-2.0` prontos; revisar aderência após consolidar P0/P1. |
-| ORBIT-049 | P1 | Guia de preparação para entrevistas técnicas (PT-BR + inglês simples baseado no código real) | Antigravity | **Pronta** | Baseado nos arquivos reais de Rust, Tauri IPC, geometria radial e segurança. |
+| ORBIT-049 | P1 | Guia de preparação para entrevistas técnicas (PT-BR + inglês simples baseado no código real) | Antigravity | **Validada** | Criado `docs/INTERVIEW-GUIDE.md` baseado nos arquivos reais do repositório. |
 | ORBIT-050 | P1 | Revisão independente final pré-candidatura | Antigravity + Codex | **Proposta** | Executar após concluir Fases 2–6. |

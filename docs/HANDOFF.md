@@ -17,7 +17,7 @@
   - Versão `0.2.0-alpha.1` confirmada e sincronizada em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `README.md`.
 - **Entregas da Fase 2 + `ORBIT-019` + Auditoria Saturn concluídas e validadas (`ORBIT-010`, `ORBIT-011`, `ORBIT-019`, `ORBIT-020`, `ORBIT-022`, `ORBIT-023`, `ORBIT-024`, `ORBIT-025`, `ORBIT-026`, `ORBIT-028`, `ORBIT-037`):**
   - Bloco 1 (commit `5481e3a`): endurecimento de `custom-command`/`open-directory` (`actions.rs`), paridade de sanitização MIME/SVG em Rust (`config.rs`), `ExecutingActionGuard` RAII (`lib.rs`) e `MoveThrottle` `16 ms` (`mouse_hold.rs`).
-  - Bloco 2: `capabilities/default.json` reduzido a `core:default` + `core:event:default`, remoção de `execute_action` legado e fallbacks `plugin:*` (`lib.rs`, `platformAdapter.ts`), shutdown explícito do hook `WH_MOUSE_LL` (`PostThreadMessageW(WM_QUIT)`) + `// SAFETY:` (`mouse_hold.rs`, `autostart.rs`, `actions.rs`), `classifyRadialPoint` diferenciando `safe-center` vs `outside-ring` (`radialGeometry.ts`, `RadialMenu.tsx`, `App.tsx`) e auditoria Saturn (`0` hex hardcoded em `desktop.css`, `9` regras `:focus-visible`).
+  - Bloco 3 (Fase 3 + Fase 6): benchmark real em 3 execuções no Celeron J4125 (`docs/PERFORMANCE.md` — Rust `5.70 MB` priv, `6` WebView2 `~123.87 MB` priv, `~129.56 MB` priv total, CPU repouso `0.62–0.70%`, warm boot `1.42–1.94s`, `0` órfãos, `orbit-actions.exe` `9.71 MB`), Estudo de Caso bilíngue (`docs/CASE-STUDY.md`) e Guia de Entrevistas (`docs/INTERVIEW-GUIDE.md`).
 - **Verificações executadas (50/50 testes em `PASS`):**
   - `npm.cmd run lint` (`tsc --noEmit`): `PASS`
   - `npm.cmd test` (`23/23` testes unitários): `PASS` (`677 ms`)
@@ -41,8 +41,8 @@
 
 ## 4. Próximas Ações Exatas (Prontas para Execução)
 
-### Opção 1 — Próxima Tarefa (Fase 3 — Linha de Base de Desempenho)
-- **Escopo:** `ORBIT-033`, `ORBIT-034`, `ORBIT-035`, `ORBIT-036` — criar `docs/PERFORMANCE.md` com medições reais no Celeron J4125 (RAM total + WebView2, CPU em repouso, inicialização fria/quente, latência de abertura).
+### Opção 1 — Validação Física Humana + Demonstração Visual (`ORBIT-042`, `ORBIT-046`)
+- **Escopo:** executar o roteiro físico da Seção 4 de `docs/TESTING.md` (mouse real, `Ctrl+Alt+Espaço`, Settings, temas, DPI/multi-monitor) e capturar screenshots limpos / GIF curto do menu radial e Settings para o `README.md`.
 
-### Opção 2 — Próxima Tarefa (Fase 6 — Portfólio Internacional)
-- **Escopo:** `ORBIT-046` (capturas limpas/GIF), `ORBIT-047` (estudo de caso bilíngue PT-BR/EN com evidências reais), `ORBIT-049` (guia de preparação para entrevistas técnicas).
+### Opção 2 — Otimização Mensurável de Artefatos & Preparação da Próxima Prerelease (`ORBIT-038`, `ORBIT-043`)
+- **Escopo:** testar `lto = "thin"` / `strip = true` ou code-splitting de `Settings` comparando antes/depois em `docs/PERFORMANCE.md`, e preparar `v0.2.0-alpha.2` (ou `v0.2.0-beta.1`) após validação física.
