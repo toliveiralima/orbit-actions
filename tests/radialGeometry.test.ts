@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   clampOverlayPosition,
+  classifyRadialPoint,
   getSlotAngles,
   getSlotClockLabel,
   resolveSlotIndexAtPoint,
@@ -24,6 +25,19 @@ test("resolveSlotIndexAtPoint returns null inside Safe Center and outside max ra
   assert.equal(resolveSlotIndexAtPoint(210, 210, 210, 210, 74, 195, 8), null);
   assert.equal(resolveSlotIndexAtPoint(210, 140, 210, 210, 74, 195, 8), null); // dist 70 <= 74
   assert.equal(resolveSlotIndexAtPoint(210, 5, 210, 210, 74, 195, 8), null); // dist 205 > 195
+});
+
+test("classifyRadialPoint distinguishes safe-center, outside-ring, and exact boundaries", () => {
+  // Exact center and exact safe-center boundary (dist === 74)
+  assert.deepEqual(classifyRadialPoint(210, 210, 210, 210, 74, 195, 8), { zone: "safe-center" });
+  assert.deepEqual(classifyRadialPoint(210, 136, 210, 210, 74, 195, 8), { zone: "safe-center" });
+
+  // Outside outer radius (dist > 195) including negative coordinates
+  assert.deepEqual(classifyRadialPoint(210, 5, 210, 210, 74, 195, 8), { zone: "outside-ring" });
+  assert.deepEqual(classifyRadialPoint(-50, -50, 210, 210, 74, 195, 8), { zone: "outside-ring" });
+
+  // Active slot just outside safe-center (dist === 75 at 12 o'clock)
+  assert.deepEqual(classifyRadialPoint(210, 135, 210, 210, 74, 195, 8), { zone: "slot", index: 0 });
 });
 
 test("resolveSlotIndexAtPoint hits accurate sectors for 8, 6, and 4 slots", () => {

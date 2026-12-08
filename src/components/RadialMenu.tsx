@@ -8,6 +8,7 @@ import {
 } from "../core/haptics";
 import {
   RADIAL_METRICS,
+  classifyRadialPoint,
   getSlotAngles,
   getSlotClockLabel,
   polarToCartesian,
@@ -45,6 +46,8 @@ interface RadialMenuProps {
   opacity?: number;
   /** Respects user reducedMotion preference by disabling overlay entrance keyframes. */
   reducedMotion?: boolean;
+  /** Cancels/closes overlay when hold is released outside the outer ring radius. */
+  cancelOnOutsideRelease?: boolean;
   /** In editor mode, highlights the currently inspected slot index. */
   selectedSlotIndex?: number | null;
   /** Optional visual state override for testing/inspecting states on the selected slot. */
@@ -72,6 +75,7 @@ export function RadialMenu({
   showLabels = true,
   opacity = 1,
   reducedMotion = false,
+  cancelOnOutsideRelease = true,
   selectedSlotIndex = null,
   forcedPreviewState = null,
   onExecute,
@@ -254,7 +258,7 @@ export function RadialMenu({
   // Native Tauri release confirmation
   useEffect(() => {
     if (isEditor || releaseEvent === null) return;
-    const idx = resolveSlotIndexAtPoint(
+    const hit = classifyRadialPoint(
       releaseEvent.x,
       releaseEvent.y,
       windowCenter,
@@ -264,12 +268,25 @@ export function RadialMenu({
       slotCount,
     );
 
-    if (idx !== null) {
-      triggerSlot(idx);
+    if (hit.zone === "slot") {
+      triggerSlot(hit.index);
+    } else if (hit.zone === "outside-ring" && cancelOnOutsideRelease) {
+      handleCancel();
     } else {
+      // Safe Center (or outside-ring when cancelOnOutsideRelease is disabled): keep open for click
       setHoveredIndex(null);
     }
-  }, [isEditor, releaseEvent, windowCenter, safeCenterRadius, maxRingRadius, slotCount, triggerSlot]);
+  }, [
+    isEditor,
+    releaseEvent,
+    windowCenter,
+    safeCenterRadius,
+    maxRingRadius,
+    slotCount,
+    cancelOnOutsideRelease,
+    triggerSlot,
+    handleCancel,
+  ]);
 
   // Numeric quick-keys 1..8 when overlay is focused
   const handleRingKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

@@ -21,7 +21,7 @@
 | Janela `settings` sob demanda (`lib.rs`, `capabilities/default.json`) | Implementado e Validado | Aberta pela bandeja (`Configurações...`) ou erro de ação; tooltip dinâmico na bandeja e sincronização via `orbit://config-updated`. |
 | Build Release & Instalador NSIS (`v0.2.0-alpha.1`) | Empacotado | `orbit-actions.exe` (`10,294,784` bytes, `PE Subsystem = 2`, `NotSigned`) e `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2,265,789` bytes) + `SHA256SUMS.txt`. |
 | Testes ao vivo na sessão desktop (`WinSta0\Default`) | Parcial (`PASS` / `NOT RUN`) | Instalação NSIS, atalho, registro Uninstall, WebView2 (`12` procs), janela `420×420` + bandeja/atalho, instância única e desinstalação limpa em `PASS`; interação física humana com mouse/teclado/multi-monitor permanece `NOT RUN`. |
-| Auditoria Fase 0+1 & Hardening Fase 2 (`ORBIT-024/025/026/020/037`) | Validado (local, não commitado) | Verificações em `PASS` (`22/22` frontend, `27/27` Rust, `clippy` 0 warnings, `npm audit` 0 vulns); bloqueio de scripts/launchers/UNC em `actions.rs`, paridade de sanitização SVG/MIME em `config.rs`, RAII guard em `lib.rs` e `MoveThrottle` (`16 ms`) em `mouse_hold.rs`. |
+| Auditoria Fase 0+1, Hardening Fase 2 & `ORBIT-019` | Validado e Integrado na `main` | `50/50` testes automatizados em `PASS` (`23/23` frontend, `27/27` Rust, `clippy` 0 warnings, `npm audit` 0 vulns); bloqueio de scripts/launchers/UNC, sanitização MIME/SVG no Rust, RAII guard, `MoveThrottle` (`16 ms`), `capabilities` mínimas (`core:default`, `core:event:default`), shutdown limpo do hook (`WM_QUIT`) e distinção `safe-center` vs `outside-ring`. |
 | GitHub CI, Segurança & Prerelease `v0.2.0-alpha.1` | Publicada (Prerelease) | `.github/dependabot.yml`, `.github/workflows/ci.yml` (`PASS`), `.github/workflows/release-draft.yml`, alertas Dependabot/secret scanning/Discussions e prerelease `v0.2.0-alpha.1` publicada. |
 
 ## 3. Bloqueios e Limitações Conhecidas
@@ -33,6 +33,6 @@
 
 ## 4. Próximo Passo
 
-1. Fazer commit local das melhorias da Fase 2 (`ORBIT-024/025/026/020/037` + `docs/BACKLOG.md` + `docs/HANDOFF.md`) e avançar no restante da Fase 2 (`ORBIT-022/023` capabilities/IPC, `ORBIT-010` `// SAFETY:`) ou na **Auditoria Saturn & Acessibilidade + `ORBIT-019`** (`docs/HANDOFF.md`).
-2. Coletar linha de base de desempenho (`ORBIT-033`–`036`) em `docs/PERFORMANCE.md` no Celeron J4125.
-3. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md`.
+1. Coletar linha de base de desempenho (`ORBIT-033`–`036`) em `docs/PERFORMANCE.md` no Celeron J4125 (RAM total + WebView2, CPU em repouso, inicialização fria/quente).
+2. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md`.
+3. Avançar no portfólio internacional (`ORBIT-046` demonstração visual real, `ORBIT-047` estudo de caso bilíngue, `ORBIT-049` guia de entrevistas).

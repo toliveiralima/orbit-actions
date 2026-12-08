@@ -29,12 +29,17 @@ mod platform {
         let name: Vec<u16> = "Local\\OrbitActions_SingleInstance\0"
             .encode_utf16()
             .collect();
+        // SAFETY: `name` is a valid NUL-terminated UTF-16 buffer for the duration of the call;
+        // `CreateMutexW` accepts a null security-attributes pointer and returns either null or
+        // a valid kernel handle owned by this process.
         let handle = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
         if handle.is_null() {
             return true;
         }
+        // SAFETY: `GetLastError` reads the calling thread's last Win32 error code with no preconditions.
         let err = unsafe { GetLastError() };
         if err == ERROR_ALREADY_EXISTS {
+            // SAFETY: `handle` is non-null and owned by this process; closing it releases our duplicate handle.
             unsafe {
                 CloseHandle(handle);
             }

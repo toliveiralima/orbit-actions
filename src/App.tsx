@@ -298,6 +298,7 @@ export function App() {
           showLabels={config.appearance.showLabels}
           opacity={config.appearance.opacity}
           reducedMotion={config.appearance.reducedMotion}
+          cancelOnOutsideRelease={config.activation.cancelOnOutsideClick}
           openToken={openToken}
           pointerPos={pointerPos}
           releaseEvent={releaseEvent}

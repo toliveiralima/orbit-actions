@@ -126,6 +126,43 @@ export function describeRegularPolygon(
   return points.join(" ");
 }
 
+export type RadialPointZone =
+  | { zone: "safe-center" }
+  | { zone: "outside-ring" }
+  | { zone: "slot"; index: number };
+
+/**
+ * Classifies a point `(x, y)` relative to `(cx, cy)` into `safe-center`, `outside-ring`,
+ * or an active `slot` sector `[0 .. slotCount - 1]`.
+ */
+export function classifyRadialPoint(
+  x: number,
+  y: number,
+  cx: number,
+  cy: number,
+  safeCenterRadius: number,
+  maxRadius: number,
+  slotCount: RingSlotCount,
+): RadialPointZone {
+  const dx = x - cx;
+  const dy = y - cy;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist <= safeCenterRadius) {
+    return { zone: "safe-center" };
+  }
+  if (dist > maxRadius) {
+    return { zone: "outside-ring" };
+  }
+
+  const sectorDeg = 360 / slotCount;
+  const halfSector = sectorDeg / 2;
+  let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  // Normalize so 12 o'clock (-90 deg) starts at index 0
+  deg = (((deg + 90 + halfSector) % 360) + 360) % 360;
+  return { zone: "slot", index: Math.floor(deg / sectorDeg) % slotCount };
+}
+
 /**
  * Resolves which sector index `[0 .. slotCount - 1]` contains `(x, y)` relative to
  * a center `(cx, cy)`. Returns `null` inside the Safe Center or outside `maxRadius`.
@@ -139,20 +176,8 @@ export function resolveSlotIndexAtPoint(
   maxRadius: number,
   slotCount: RingSlotCount,
 ): number | null {
-  const dx = x - cx;
-  const dy = y - cy;
-  const dist = Math.hypot(dx, dy);
-
-  if (dist <= safeCenterRadius || dist > maxRadius) {
-    return null;
-  }
-
-  const sectorDeg = 360 / slotCount;
-  const halfSector = sectorDeg / 2;
-  let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
-  // Normalize so 12 o'clock (-90 deg) starts at index 0
-  deg = (((deg + 90 + halfSector) % 360) + 360) % 360;
-  return Math.floor(deg / sectorDeg) % slotCount;
+  const result = classifyRadialPoint(x, y, cx, cy, safeCenterRadius, maxRadius, slotCount);
+  return result.zone === "slot" ? result.index : null;
 }
 
 /**

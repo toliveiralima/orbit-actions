@@ -46,17 +46,6 @@ fn acquire_action_guard() -> Option<ExecutingActionGuard> {
     }
 }
 
-const ALLOWED_ACTIONS: &[&str] = &[
-    "copy",
-    "search",
-    "capture",
-    "new-note",
-    "paste",
-    "folder",
-    "undo",
-    "open-link",
-];
-
 struct AppRuntimeState {
     config: Mutex<config::OrbitConfig>,
     active_shortcut: Mutex<Option<String>>,
@@ -402,30 +391,6 @@ fn hide_overlay(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
-    if !ALLOWED_ACTIONS.contains(&action_id.as_str()) {
-        return Err(format!("Unsupported action: {action_id}"));
-    }
-
-    let Some(guard) = acquire_action_guard() else {
-        return Ok(());
-    };
-
-    std::thread::spawn(move || {
-        let _guard = guard;
-        std::thread::sleep(std::time::Duration::from_millis(110));
-        if let Some(window) = app.get_webview_window("radial") {
-            let _ = window.hide();
-        }
-        if let Err(err) = actions::perform_action(&action_id) {
-            eprintln!("[orbit-actions] action error ({action_id}): {err}");
-        }
-    });
-
-    Ok(())
-}
-
-#[tauri::command]
 fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> Result<(), String> {
     actions::validate_ring_action(&action)?;
 
@@ -688,6 +653,7 @@ pub fn run() {
                         }
                     }
                     "quit" => {
+                        mouse_hold::stop_right_hold_listener();
                         app.exit(0);
                     }
                     _ => {}
@@ -749,7 +715,6 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hide_overlay,
-            execute_action,
             execute_ring_action,
             load_config,
             save_config,

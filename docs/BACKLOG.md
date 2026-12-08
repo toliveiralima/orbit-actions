@@ -17,11 +17,11 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 | :--- | :---: | :--- | :--- | :--- |
 | **ORBIT-025** | **P0/P1** | ~~`validate_and_split_custom_command` não bloqueava extensões de script nem caminhos UNC.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/actions.rs` | Bloqueio de `.bat/.cmd/.ps1/.vbs/.js/.hta/.scr/.pif`, `conhost/rundll32/regsvr32` e caminhos UNC (`\\`) em `custom-command` e `open-directory` + testes de regressão (`27/27 PASS`). |
 | **ORBIT-026** | **P1** | ~~`sanitize_slot` no backend Rust aceitava qualquer `data:image/*` até 512 KB.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/config.rs` | Paridade com `customIcon.ts` (allowlist MIME, limite `96 KB`, decoder Base64 puro sem crates novas, bloqueio de SVG ativo) + teste de regressão (`PASS`). |
-| **ORBIT-022** | **P1** | `capabilities/default.json` expõe `global-shortcut:allow-*` e `core:window:allow-*` para ambas as janelas (`radial`, `settings`), mas o frontend usa comandos Rust dedicados (`update_global_shortcut`, `hide_overlay`); `execute_action` legado ainda está exposto no `invoke_handler`. | `src-tauri/capabilities/default.json`, `src-tauri/src/lib.rs:388,735` | Revisar e reduzir permissions ao menor privilégio real após confirmar remoção dos fallbacks legados em `platformAdapter.ts`. |
+| **ORBIT-022** | **P1** | ~~`capabilities/default.json` expunha permissões amplas e `execute_action` legado.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/capabilities/default.json`, `lib.rs`, `platformAdapter.ts` | Reduzido a `core:default` + `core:event:default`; removido `execute_action` legado e fallbacks `plugin:*` ociosos (`50/50 PASS`). |
 | **ORBIT-037** | **P1** | ~~`WM_MOUSEMOVE` emitia `orbit://cursor-move` sem throttling/coalescing.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/mouse_hold.rs` | Adicionado `MoveThrottle` (`16 ms` / ~60 Hz + deduplicação de coordenadas) na thread worker + teste unitário (`PASS`). |
 | **ORBIT-020** | **P1** | ~~`EXECUTING_ACTION` podia ficar travado em `true` em caso de panic.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/lib.rs` | Adicionado `ExecutingActionGuard` (RAII `Drop`) em `execute_action` e `execute_ring_action` + teste `catch_unwind` (`PASS`). |
-| **ORBIT-019** | **P1** | No `releaseEvent`, soltar o mouse **fora** do raio máximo do anel (`dist > maxRingRadius`) cai no mesmo `idx === null` do Safe Center e mantém o menu aberto em vez de cancelar/fechar. | `src/components/RadialMenu.tsx:255-272` | Diferenciar zona `safe-center` (mantém aberto para clique) de `outside-ring` (cancela/fecha conforme `cancelOnOutsideClick`). |
-| **ORBIT-010** | **P1** | Blocos `unsafe` Win32 (`actions.rs`, `mouse_hold.rs`, `autostart.rs`) não possuem comentários `// SAFETY:` formais e o hook `WH_MOUSE_LL` não recebe `WM_QUIT` explícito no encerramento. | `src-tauri/src/mouse_hold.rs:347-364`, `actions.rs`, `autostart.rs` | Documentar invariantes `// SAFETY:` em todos os `unsafe` e avaliar shutdown explícito do hook. |
+| **ORBIT-019** | **P1** | ~~Soltar fora do raio máximo do anel mantinha o menu aberto como no Safe Center.~~ **Corrigido e validado (2026-12-08).** | `src/core/radialGeometry.ts`, `src/components/RadialMenu.tsx` | Criado `classifyRadialPoint` (`safe-center` vs `outside-ring` vs `slot`), fechando ao soltar fora do anel + teste unitário (`23/23 PASS`). |
+| **ORBIT-010** | **P1** | ~~Blocos `unsafe` Win32 sem `// SAFETY:` e hook `WH_MOUSE_LL` sem `WM_QUIT`.~~ **Corrigido e validado (2026-12-08).** | `src-tauri/src/mouse_hold.rs`, `autostart.rs`, `actions.rs`, `lib.rs` | Adicionados comentários `// SAFETY:` e `stop_right_hold_listener()` com `PostThreadMessageW(WM_QUIT)` no encerramento. |
 | **ORBIT-033** | **P1** | Sem medições reais consolidadas de RAM total (app + WebView2), CPU em repouso, inicialização fria/quente e latência de abertura. | `docs/PERFORMANCE.md` (inexistente) | Criar `docs/PERFORMANCE.md` e coletar linha de base reproduzível no hardware alvo (Celeron J4125 / 7,8 GB RAM). |
 
 ---
@@ -46,13 +46,13 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 | ORBIT-007 | P0 | Testes e lint Rust (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`) | Antigravity / Codex | **Validada** | `PASS` em 2026-12-08 (`fmt` ok, `clippy` 0 warnings, `23/23` testes em `0.09s`). |
 | ORBIT-008 | P0 | Verificação TypeScript e testes unitários frontend (`npm.cmd run lint`, `npm.cmd test`) | Antigravity | **Validada** | `PASS` em 2026-12-08 (`22/22` testes em `922ms`). |
 | ORBIT-009 | P1 | Auditoria de dependências (`package.json`, `Cargo.toml`, `npm audit`, licenças) | Codex / Antigravity | **Implementada** | `npm audit --omit=dev` (`0 vulnerabilities`, `PASS` em 2026-12-08); falta `cargo audit` (não instalado localmente). |
-| ORBIT-010 | P1 | Revisão de código `unsafe` Win32 e invariantes `// SAFETY:` | Codex | **Pronta** | `unsafe` identificados em `actions.rs`, `mouse_hold.rs`, `autostart.rs`; faltam comentários `// SAFETY:`. |
+| ORBIT-010 | P1 | Revisão de código `unsafe` Win32 e invariantes `// SAFETY:` | Antigravity / Codex | **Validada** | Comentários `// SAFETY:` adicionados em `mouse_hold.rs`, `autostart.rs` e `actions.rs` + `clippy` 0 warnings. |
 
 ### Integração Nativa Windows (`ORBIT-011` – `ORBIT-016`)
 
 | ID | Prioridade | Descrição | Responsável | Status | Evidência / Critério |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| ORBIT-011 | P0 | Auditoria dos hooks (`WH_MOUSE_LL`, `SendInput` replay, shutdown limpo) | Codex | **Pronta** | Código auditado; pendente `WM_QUIT`/unhook explícito e validação física com mouse real. |
+| ORBIT-011 | P0 | Auditoria dos hooks (`WH_MOUSE_LL`, `SendInput` replay, shutdown limpo `WM_QUIT`) | Antigravity / Codex | **Implementada** | `stop_right_hold_listener()` + `PostThreadMessageW(WM_QUIT)` adicionados; resta validação física com mouse real. |
 | ORBIT-012 | P1 | Atalhos globais (`parse_global_shortcut`, conflitos, fallback) | Codex | **Implementada** | Testes unitários em `lib.rs`; falta validação física de conflitos no Windows. |
 | ORBIT-013 | P0 | Gerenciamento de foco (`capture_foreground_target`, `restore_target_focus`, `BLUR_GRACE_MS`) | Codex | **Implementada** | Implementado com `AttachThreadInput`; requer teste físico em múltiplos apps e janelas maximizadas. |
 | ORBIT-014 | P1 | Múltiplos monitores (coordenadas negativas, desconexão, monitor primário) | Codex | **Implementada** | Testes matemáticos em `positioning.rs` (`PASS`); teste físico multi-monitor `NOT RUN`. |
@@ -65,7 +65,7 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 | :--- | :---: | :--- | :---: | :---: | :--- |
 | ORBIT-017 | P1 | Geometria radial (`4/6/8` setores, ângulos, wrap `360°/0°`) | Antigravity / Codex | **Validada** | `radialGeometry.ts` + testes unitários `PASS`; ampliar testes de borda exata e coordenadas negativas. |
 | ORBIT-018 | P1 | Seleção e limites (hover, clique, setas, teclas `1–8`, `Home/End`) | Antigravity | **Implementada** | Revisado em `RadialMenu.tsx`; falta teste de componente para fluxo teclado/hover. |
-| ORBIT-019 | P1 | Safe Center (cancelamento, distinção Safe Center vs fora do anel no `releaseEvent`) | Codex / Antigravity | **Pronta** | Achado confirmado em `RadialMenu.tsx:255-272` (ver Seção 1). |
+| ORBIT-019 | P1 | Safe Center (distinção `safe-center` vs `outside-ring` no `releaseEvent`) | Antigravity | **Validada** | `classifyRadialPoint` implementado em `radialGeometry.ts` + `RadialMenu.tsx` + teste unitário (`23/23 PASS`). |
 | ORBIT-020 | P0 | Prevenção de ações duplicadas (`ExecutingActionGuard` RAII + `confirmedIndexRef`) | Antigravity / Codex | **Validada** | RAII guard (`Drop`) implementado em `lib.rs` com teste `catch_unwind` (`PASS` em 2026-12-08). |
 | ORBIT-021 | P1 | Latência de abertura do menu radial | Codex | **Pronta** | Sem medição real ainda; vincular a `ORBIT-033` (`docs/PERFORMANCE.md`). |
 
@@ -73,8 +73,8 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 
 | ID | Prioridade | Descrição | Responsável | Status | Evidência / Critério |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| ORBIT-022 | P0 | Capabilities do Tauri (`src-tauri/capabilities/default.json` menor privilégio) | Codex | **Pronta** | Permissões `global-shortcut` e `core:window` podem ser reduzidas (ver Seção 1). |
-| ORBIT-023 | P0 | Comandos IPC expostos (`invoke_handler` em `lib.rs`, remover `execute_action` legado se ocioso) | Codex | **Pronta** | `execute_action` legado ainda exposto; `platformAdapter.ts` usa `execute_ring_action`. |
+| ORBIT-022 | P0 | Capabilities do Tauri (`src-tauri/capabilities/default.json` menor privilégio) | Antigravity / Codex | **Validada** | Reduzido a `core:default` e `core:event:default` (sem permissões amplas de janela/atalho no WebView). |
+| ORBIT-023 | P0 | Comandos IPC expostos (`invoke_handler` em `lib.rs`, remoção de `execute_action` legado) | Antigravity / Codex | **Validada** | `execute_action` legado e fallbacks `plugin:*` removidos; somente `execute_ring_action` e comandos validados expostos. |
 | ORBIT-024 | P0 | Validação de ações no backend (`validate_ring_action`, URLs, diretórios, bloqueio UNC) | Antigravity / Codex | **Validada** | Bloqueio de caminhos UNC (`\\` / `//`) em `open-directory` e `custom-command` validado com testes Rust (`PASS`). |
 | ORBIT-025 | P0 | Execução segura de `custom-command` (bloquear `.bat/.cmd/.ps1/.vbs/.js/.hta`, launchers indiretos e UNC) | Antigravity / Codex | **Validada** | Implementado em `actions.rs` com testes de regressão (`27/27 PASS` em 2026-12-08). |
 | ORBIT-026 | P1 | Sanitização de configurações e ícones customizados no backend Rust (`config.rs`) | Antigravity / Codex | **Validada** | Paridade completa com `customIcon.ts` em Rust puro (sem novas crates) + teste de regressão (`PASS`). |
@@ -84,10 +84,10 @@ Este backlog consolida os 50 itens estratégicos (`ORBIT-001` a `ORBIT-050`) com
 
 | ID | Prioridade | Descrição | Responsável | Status | Evidência / Critério |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| ORBIT-028 | P1 | Auditoria do Sistema de Design Saturn (`DESIGN.md` vs `tokens.css` e `desktop.css`) | Antigravity | **Pronta** | Tokens base existem em `tokens.css`; falta auditoria de valores hardcoded em `desktop.css` e componentes. |
+| ORBIT-028 | P1 | Auditoria do Sistema de Design Saturn (`DESIGN.md` vs `tokens.css` e `desktop.css`) | Antigravity | **Validada** | Auditado em 2026-12-08: `0` cores hex hardcoded em `desktop.css` (100% via tokens Saturn de `tokens.css`). |
 | ORBIT-029 | P1 | Consistência visual entre overlay (`420×420`), editor (`360×360`) e Settings (`1120×760`) | Antigravity | **Pronta** | Revisar alinhamento visual dos temas Lunar, Alchemy e modo Silent. |
 | ORBIT-030 | P1 | Experiência de configuração (`RingEditor`, `ActionInspector`, `ActivationPanel`, `PreferencesPanel`) | Antigravity | **Pronta** | Revisar clareza de fluxos, estados vazios, erros e feedback de salvamento. |
-| ORBIT-031 | P1 | Acessibilidade (WCAG 2.2 AA: contraste, foco visível, ARIA, teclado, `reducedMotion`) | Antigravity | **Pronta** | Base ARIA presente em `RadialMenu.tsx`; falta auditoria completa nos painéis de Settings. |
+| ORBIT-031 | P1 | Acessibilidade (WCAG 2.2 AA: contraste, foco visível, ARIA, teclado, `reducedMotion`) | Antigravity | **Implementada** | `9` regras `:focus-visible` confirmadas em `desktop.css` + ARIA em `RadialMenu.tsx`; falta auditoria visual/leitor de tela ao vivo. |
 | ORBIT-032 | P2 | Animações, micro-interações e feedback (`--motion-*`, `Silent`, `reducedMotion`) | Antigravity | **Pronta** | Verificar orçamentos de animação (`90–180 ms`) e zero animações sob `reducedMotion`. |
 
 ### Desempenho (`ORBIT-033` – `ORBIT-038`)

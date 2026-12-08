@@ -85,19 +85,21 @@ pub fn configure_mouse_activation(
 
 #[cfg(windows)]
 mod win {
-    use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, Ordering};
     use std::sync::{mpsc, OnceLock};
     use std::time::{Duration, Instant};
 
     use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
+    use windows_sys::Win32::System::Threading::GetCurrentThreadId;
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP,
         MOUSEINPUT, MOUSE_EVENT_FLAGS,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, DispatchMessageW, GetCursorPos, GetMessageW, SetWindowsHookExW,
-        TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MBUTTONDOWN,
-        WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_XBUTTONDOWN, WM_XBUTTONUP,
+        CallNextHookEx, DispatchMessageW, GetCursorPos, GetMessageW, PostThreadMessageW,
+        SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL,
+        WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP,
+        WM_XBUTTONDOWN, WM_XBUTTONUP,
     };
 
     use super::{
@@ -124,7 +126,19 @@ mod win {
     static GENERATION: AtomicU64 = AtomicU64::new(0);
     static DOWN_X: AtomicI32 = AtomicI32::new(0);
     static DOWN_Y: AtomicI32 = AtomicI32::new(0);
+    static HOOK_THREAD_ID: AtomicU32 = AtomicU32::new(0);
     static WORKER_TX: OnceLock<mpsc::Sender<WorkerMsg>> = OnceLock::new();
+
+    pub fn stop_right_hold_listener() {
+        let tid = HOOK_THREAD_ID.swap(0, Ordering::SeqCst);
+        if tid != 0 {
+            // SAFETY: Posting `WM_QUIT` to the recorded hook thread ID wakes `GetMessageW`
+            // so the hook thread exits its loop and calls `UnhookWindowsHookEx` cleanly.
+            unsafe {
+                PostThreadMessageW(tid, WM_QUIT, 0, 0);
+            }
+        }
+    }
 
     pub fn is_holding() -> bool {
         IS_DOWN.load(Ordering::SeqCst) || OPENED_BY_HOLD.load(Ordering::SeqCst)
@@ -392,23 +406,34 @@ mod win {
             }
         });
 
-        std::thread::spawn(|| unsafe {
-            let hook = SetWindowsHookExW(
-                WH_MOUSE_LL,
-                Some(low_level_mouse_proc),
-                std::ptr::null_mut(),
-                0,
-            );
-            if hook.is_null() {
-                eprintln!("[orbit-actions] failed to install WH_MOUSE_LL hook");
-                return;
+        std::thread::spawn(|| {
+            // SAFETY: `GetCurrentThreadId` has no preconditions and returns the Win32 TID of this thread.
+            let tid = unsafe { GetCurrentThreadId() };
+            HOOK_THREAD_ID.store(tid, Ordering::SeqCst);
+
+            // SAFETY: Installing a process-global `WH_MOUSE_LL` hook on a dedicated message-loop
+            // thread with a valid `extern "system"` callback (`low_level_mouse_proc`). The hook is
+            // explicitly unhooked via `UnhookWindowsHookEx` when `GetMessageW` receives `WM_QUIT`.
+            unsafe {
+                let hook = SetWindowsHookExW(
+                    WH_MOUSE_LL,
+                    Some(low_level_mouse_proc),
+                    std::ptr::null_mut(),
+                    0,
+                );
+                if hook.is_null() {
+                    HOOK_THREAD_ID.store(0, Ordering::SeqCst);
+                    eprintln!("[orbit-actions] failed to install WH_MOUSE_LL hook");
+                    return;
+                }
+                let mut msg: MSG = std::mem::zeroed();
+                while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+                    TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+                UnhookWindowsHookEx(hook);
+                HOOK_THREAD_ID.store(0, Ordering::SeqCst);
             }
-            let mut msg: MSG = std::mem::zeroed();
-            while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
-                TranslateMessage(&msg);
-                DispatchMessageW(&msg);
-            }
-            UnhookWindowsHookEx(hook);
         });
     }
 }
@@ -433,9 +458,12 @@ mod win {
         FRelease: Fn(f64, f64) + Send + 'static,
     {
     }
+    pub fn stop_right_hold_listener() {}
 }
 
-pub use win::{current_cursor_pos, is_holding, start_right_hold_listener};
+pub use win::{
+    current_cursor_pos, is_holding, start_right_hold_listener, stop_right_hold_listener,
+};
 
 #[cfg(test)]
 mod tests {

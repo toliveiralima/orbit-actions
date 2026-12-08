@@ -66,6 +66,7 @@ pub fn resolve_safe_url_with_fallback(raw: &str, fallback: &str) -> String {
     validate_explicit_http_url(fallback).unwrap_or_else(|_| "https://www.google.com".to_string())
 }
 
+#[cfg(test)]
 pub fn resolve_safe_url_from_clipboard(raw: &str) -> String {
     resolve_safe_url_with_fallback(raw, "https://www.google.com")
 }
@@ -378,8 +379,7 @@ mod platform {
     };
 
     use super::{
-        expand_safe_windows_env, is_unc_path, parse_shortcut_chord,
-        resolve_safe_url_from_clipboard, resolve_safe_url_with_fallback,
+        expand_safe_windows_env, is_unc_path, parse_shortcut_chord, resolve_safe_url_with_fallback,
         validate_and_split_custom_command, validate_explicit_http_url, CustomActionRequest,
     };
 
@@ -391,6 +391,7 @@ mod platform {
     struct ClipboardGuard;
     impl Drop for ClipboardGuard {
         fn drop(&mut self) {
+            // SAFETY: Constructed only immediately after `OpenClipboard` succeeded.
             unsafe {
                 CloseClipboard();
             }
@@ -400,6 +401,7 @@ mod platform {
     struct GlobalLockGuard(HANDLE);
     impl Drop for GlobalLockGuard {
         fn drop(&mut self) {
+            // SAFETY: Constructed only immediately after `GlobalLock` returned a non-null pointer.
             unsafe {
                 GlobalUnlock(self.0);
             }
@@ -590,62 +592,6 @@ mod platform {
         "explorer.exe".to_string()
     }
 
-    pub fn perform_action(action_id: &str) -> Result<(), String> {
-        match action_id {
-            "copy" => {
-                restore_target_focus();
-                thread::sleep(Duration::from_millis(55));
-                wait_for_modifiers_released();
-                send_chord(&[VK_CONTROL], b'C' as u16);
-                Ok(())
-            }
-            "paste" => {
-                restore_target_focus();
-                thread::sleep(Duration::from_millis(55));
-                wait_for_modifiers_released();
-                send_chord(&[VK_CONTROL], b'V' as u16);
-                Ok(())
-            }
-            "undo" => {
-                restore_target_focus();
-                thread::sleep(Duration::from_millis(55));
-                wait_for_modifiers_released();
-                send_chord(&[VK_CONTROL], b'Z' as u16);
-                Ok(())
-            }
-            "search" => {
-                let target = restore_target_focus();
-                thread::sleep(Duration::from_millis(55));
-                wait_for_modifiers_released();
-                if is_desktop_shell_window(target) {
-                    send_chord(&[VK_LWIN], b'S' as u16);
-                } else {
-                    send_chord(&[VK_CONTROL], b'F' as u16);
-                }
-                Ok(())
-            }
-            "capture" => {
-                thread::sleep(Duration::from_millis(80));
-                if shell_open("ms-screenclip:").is_err() {
-                    wait_for_modifiers_released();
-                    send_chord(&[VK_LWIN, VK_SHIFT], b'S' as u16);
-                }
-                Ok(())
-            }
-            "new-note" => shell_open("notepad.exe"),
-            "folder" => {
-                let path = resolve_downloads_folder();
-                shell_open(&path)
-            }
-            "open-link" => {
-                let raw = read_clipboard_text().unwrap_or_default();
-                let url = resolve_safe_url_from_clipboard(&raw);
-                shell_open(&url)
-            }
-            _ => Err(format!("Unsupported action: {action_id}")),
-        }
-    }
-
     pub fn perform_ring_action(req: &CustomActionRequest) -> Result<(), String> {
         if !req.enabled {
             return Err("Ação desabilitada.".to_string());
@@ -745,16 +691,12 @@ mod platform {
 
     pub fn capture_foreground_target() {}
 
-    pub fn perform_action(_action_id: &str) -> Result<(), String> {
-        Ok(())
-    }
-
     pub fn perform_ring_action(_req: &CustomActionRequest) -> Result<(), String> {
         Ok(())
     }
 }
 
-pub use platform::{capture_foreground_target, perform_action, perform_ring_action};
+pub use platform::{capture_foreground_target, perform_ring_action};
 
 #[cfg(test)]
 mod tests {
