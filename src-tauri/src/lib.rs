@@ -30,16 +30,21 @@ static SILENT_MODE: AtomicBool = AtomicBool::new(false);
 static CANCEL_ON_OUTSIDE_CLICK: AtomicBool = AtomicBool::new(true);
 static EXECUTING_ACTION: AtomicBool = AtomicBool::new(false);
 
-const ALLOWED_ACTIONS: &[&str] = &[
-    "copy",
-    "search",
-    "capture",
-    "new-note",
-    "paste",
-    "folder",
-    "undo",
-    "open-link",
-];
+struct ExecutingActionGuard;
+
+impl Drop for ExecutingActionGuard {
+    fn drop(&mut self) {
+        EXECUTING_ACTION.store(false, Ordering::SeqCst);
+    }
+}
+
+fn acquire_action_guard() -> Option<ExecutingActionGuard> {
+    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+        None
+    } else {
+        Some(ExecutingActionGuard)
+    }
+}
 
 struct AppRuntimeState {
     config: Mutex<config::OrbitConfig>,
@@ -386,39 +391,16 @@ fn hide_overlay(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn execute_action(app: AppHandle, action_id: String) -> Result<(), String> {
-    if !ALLOWED_ACTIONS.contains(&action_id.as_str()) {
-        return Err(format!("Unsupported action: {action_id}"));
-    }
-
-    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
-        return Ok(());
-    }
-
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(110));
-        if let Some(window) = app.get_webview_window("radial") {
-            let _ = window.hide();
-        }
-        if let Err(err) = actions::perform_action(&action_id) {
-            eprintln!("[orbit-actions] action error ({action_id}): {err}");
-        }
-        EXECUTING_ACTION.store(false, Ordering::SeqCst);
-    });
-
-    Ok(())
-}
-
-#[tauri::command]
 fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> Result<(), String> {
     actions::validate_ring_action(&action)?;
 
-    if EXECUTING_ACTION.swap(true, Ordering::SeqCst) {
+    let Some(guard) = acquire_action_guard() else {
         return Ok(());
-    }
+    };
 
     let action_clone = action.clone();
     std::thread::spawn(move || {
+        let _guard = guard;
         std::thread::sleep(std::time::Duration::from_millis(110));
         if let Some(window) = app.get_webview_window("radial") {
             let _ = window.hide();
@@ -429,7 +411,6 @@ fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> 
                 action_clone.id, action_clone.action_type
             );
         }
-        EXECUTING_ACTION.store(false, Ordering::SeqCst);
     });
 
     Ok(())
@@ -672,6 +653,7 @@ pub fn run() {
                         }
                     }
                     "quit" => {
+                        mouse_hold::stop_right_hold_listener();
                         app.exit(0);
                     }
                     _ => {}
@@ -733,7 +715,6 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hide_overlay,
-            execute_action,
             execute_ring_action,
             load_config,
             save_config,
@@ -749,7 +730,24 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{normalize_global_shortcut_str, parse_global_shortcut};
+    use super::{acquire_action_guard, normalize_global_shortcut_str, parse_global_shortcut};
+
+    #[test]
+    fn action_guard_prevents_reentry_and_releases_on_panic() {
+        {
+            let guard = acquire_action_guard().expect("first acquisition succeeds");
+            assert!(acquire_action_guard().is_none());
+            drop(guard);
+        }
+
+        let panicked = std::panic::catch_unwind(|| {
+            let _guard = acquire_action_guard().expect("re-acquisition succeeds");
+            panic!("simulated action panic");
+        });
+        assert!(panicked.is_err());
+
+        assert!(acquire_action_guard().is_some());
+    }
 
     #[test]
     fn normalizes_and_parses_global_shortcuts() {
