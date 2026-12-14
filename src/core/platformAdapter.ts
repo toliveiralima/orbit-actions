@@ -1,4 +1,4 @@
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { OrbitActionId } from "../data/defaultActions";
 import { formatShortcutForDisplay, toTauriGlobalShortcutAccelerator } from "./actionValidation";
@@ -70,24 +70,7 @@ export async function getAutostartStatusFromTauri(
     };
   }
 
-  // 1) Official Tauri v2 autostart plugin IPC (`tauri-plugin-autostart`)
-  try {
-    const enabled = await invoke<boolean>("plugin:autostart|is_enabled");
-    return {
-      ok: true,
-      enabled: Boolean(enabled),
-      runtime: "tauri",
-      source: "tauri-plugin",
-      status: "synced",
-      message: enabled
-        ? "Inicialização automática ativa no Windows (plugin:autostart)."
-        : "Inicialização automática desativada no Windows (plugin:autostart).",
-    };
-  } catch {
-    // Fall through to custom Rust command if plugin:autostart is not registered
-  }
-
-  // 2) Custom Rust command wrapping `src-tauri/src/autostart.rs`
+  // Dedicated Rust command wrapping `src-tauri/src/autostart.rs`
   try {
     const enabled = await invoke<boolean>("get_autostart_enabled");
     return {
@@ -102,16 +85,13 @@ export async function getAutostartStatusFromTauri(
     };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    const permissionIssue = /permission|not allowed|acl|capability/i.test(detail);
     return {
       ok: false,
       enabled: fallbackEnabled,
       runtime: "tauri",
       source: "tray-only",
-      status: permissionIssue ? "permission-pending" : "capability-pending",
-      message: permissionIssue
-        ? "Permissão 'autostart:default' pendente em src-tauri/capabilities/default.json; use também o menu da bandeja."
-        : "Host Tauri atual controla autostart pelo menu da bandeja até habilitar plugin:autostart ou comando IPC dedicado.",
+      status: "error",
+      message: `Não foi possível consultar a inicialização automática: ${detail}`,
     };
   }
 }
@@ -134,24 +114,7 @@ export async function setAutostartWithTauri(enabled: boolean): Promise<Autostart
     };
   }
 
-  // 1) Official Tauri v2 autostart plugin IPC (`tauri-plugin-autostart`)
-  try {
-    await invoke(enabled ? "plugin:autostart|enable" : "plugin:autostart|disable");
-    return {
-      ok: true,
-      enabled,
-      runtime: "tauri",
-      source: "tauri-plugin",
-      status: "synced",
-      message: enabled
-        ? "Orbit Actions configurado para iniciar com o Windows via plugin:autostart."
-        : "Inicialização automática com o Windows desativada via plugin:autostart.",
-    };
-  } catch {
-    // Fall through to custom Rust command
-  }
-
-  // 2) Custom Rust command wrapping `src-tauri/src/autostart.rs`
+  // Dedicated Rust command wrapping `src-tauri/src/autostart.rs`
   try {
     await invoke("set_autostart_enabled", { enabled });
     return {
@@ -166,16 +129,13 @@ export async function setAutostartWithTauri(enabled: boolean): Promise<Autostart
     };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    const permissionIssue = /permission|not allowed|acl|capability/i.test(detail);
     return {
       ok: false,
       enabled,
       runtime: "tauri",
       source: "tray-only",
-      status: permissionIssue ? "permission-pending" : "capability-pending",
-      message: permissionIssue
-        ? "Preferência salva, mas requer permissão 'autostart:default' em src-tauri/capabilities/default.json."
-        : "Preferência salva; no host v0.1.0-alpha.1 sem plugin:autostart, alterne também pelo menu da bandeja.",
+      status: "error",
+      message: `Não foi possível atualizar a inicialização automática: ${detail}`,
     };
   }
 }
@@ -230,7 +190,7 @@ export async function registerGlobalShortcutWithTauri(
     ? toTauriGlobalShortcutAccelerator(options.previousShortcut)
     : null;
 
-  // 1) Prefer dedicated Rust command when exposed by the native backend.
+  // Dedicated Rust command (`update_global_shortcut`) enforces validation and least privilege.
   try {
     await invoke("update_global_shortcut", {
       shortcut: accelerator,
@@ -244,50 +204,15 @@ export async function registerGlobalShortcutWithTauri(
       status: "registered",
       message: `Atalho global ${display} (${accelerator}) registrado no Windows via Tauri.`,
     };
-  } catch {
-    // Fall through to direct Tauri v2 plugin:global-shortcut capability call.
-  }
-
-  // 2) Direct Tauri v2 plugin:global-shortcut IPC (`tauri-plugin-global-shortcut`).
-  try {
-    if (prevAccelerator && prevAccelerator !== accelerator) {
-      await invoke("plugin:global-shortcut|unregister", {
-        shortcuts: [prevAccelerator],
-      }).catch(() => undefined);
-    }
-
-    const handler = new Channel<{ state?: string }>();
-    handler.onmessage = (event) => {
-      if (!event?.state || event.state === "Pressed") {
-        options?.onTriggered?.();
-      }
-    };
-
-    await invoke("plugin:global-shortcut|register", {
-      shortcuts: [accelerator],
-      handler,
-    });
-
-    return {
-      ok: true,
-      runtime: "tauri",
-      shortcut: nextShortcut,
-      accelerator,
-      status: "registered",
-      message: `Atalho global ${display} (${accelerator}) ativado via plugin:global-shortcut do Tauri.`,
-    };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    const permissionIssue = /permission|not allowed|acl|capability/i.test(detail);
     return {
       ok: false,
       runtime: "tauri",
       shortcut: nextShortcut,
       accelerator,
-      status: permissionIssue ? "permission-pending" : "error",
-      message: permissionIssue
-        ? `Atalho ${display} (${accelerator}) salvo, mas requer permissão "global-shortcut:default" em src-tauri/capabilities/default.json.`
-        : `Não foi possível registrar ${display} (${accelerator}) no sistema: ${detail}`,
+      status: "error",
+      message: `Não foi possível registrar ${display} (${accelerator}) no sistema: ${detail}`,
     };
   }
 }
