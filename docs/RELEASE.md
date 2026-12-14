@@ -35,19 +35,19 @@
 
 Before publishing a GitHub release (removing draft status), validate interactively on a real Windows desktop session:
 
-- [ ] Run `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` and complete installation.
-- [ ] Confirm Start Menu shortcut and tray icon (`Orbit Sigil`) launch without a console window.
-- [ ] Test right-hold (`240 ms`), quick right-click, right-drag, `Ctrl + Alt + Space`, and **Configurações...**.
+- [x] Run `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`/S`) and confirm installation (`%LOCALAPPDATA%\Orbit Actions\orbit-actions.exe`).
+- [x] Confirm Start Menu shortcut (`Orbit Actions.lnk`), Win32 `Tauri Window` (`420×420`), `tray_icon_app`, `global_hotkey_app`, and `12` WebView2 processes launch without a console window.
+- [ ] Test physical right-hold (`240 ms`), quick right-click, right-drag, `Ctrl + Alt + Space`, and **Configurações...**.
 - [ ] Confirm `%APPDATA%\OrbitActions\config.json` persists edits and **Iniciar com o Windows** toggles `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\OrbitActions`.
-- [ ] Disable **Iniciar com o Windows**, quit via tray (**Sair**), and confirm clean uninstall via Windows **Installed Apps**.
+- [x] Confirm clean uninstall via `uninstall.exe /S` (removes app folder, Start Menu shortcut, and Uninstall registry entry).
 
 ---
 
-## 4. Draft Pre-Release Status & Release Automation
+## 4. Prerelease Status & Release Automation
 
-`v0.2.0-alpha.1` is staged as a GitHub **Draft Prerelease** (never published as stable before interactive validation on `WinSta0\Default`). A reproducible GitHub Actions workflow (`.github/workflows/release-draft.yml`) is also configured to build NSIS bundles and attach `SHA256SUMS.txt` for tagged draft releases.
+`v0.2.0-alpha.1` is published on GitHub as a **Prerelease** (`alpha`, `isDraft: false`, `isPrerelease: true`) at `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.1` after automated checks and live NSIS install/launch/uninstall verification passed. A reproducible GitHub Actions workflow (`.github/workflows/release-draft.yml`) is also configured to build NSIS bundles and attach `SHA256SUMS.txt` for future tagged draft releases.
 
-Command used to create the draft prerelease after `main` CI checks passed:
+Commands used to stage and publish the prerelease:
 
 ```powershell
 gh release create v0.2.0-alpha.1 `

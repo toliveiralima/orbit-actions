@@ -3,7 +3,159 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const MAX_CUSTOM_ICON_BYTES: usize = 512_000;
+const MAX_CUSTOM_ICON_BYTES: usize = 96_000;
+
+const ALLOWED_ICON_PREFIXES: &[&str] = &[
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/webp;base64,",
+    "data:image/x-icon;base64,",
+    "data:image/vnd.microsoft.icon;base64,",
+    "data:image/svg+xml;base64,",
+];
+
+fn decode_base64_utf8(input: &str) -> Option<String> {
+    if input.is_empty() || !input.len().is_multiple_of(4) {
+        return None;
+    }
+
+    let mut out = Vec::with_capacity((input.len() / 4) * 3);
+    let bytes = input.as_bytes();
+    let (chunks, remainder) = bytes.as_chunks::<4>();
+    if !remainder.is_empty() {
+        return None;
+    }
+    for chunk in chunks {
+        let mut vals = [0u8; 4];
+        let mut pad = 0usize;
+        for (i, &b) in chunk.iter().enumerate() {
+            vals[i] = match b {
+                b'A'..=b'Z' => b - b'A',
+                b'a'..=b'z' => b - b'a' + 26,
+                b'0'..=b'9' => b - b'0' + 52,
+                b'+' => 62,
+                b'/' => 63,
+                b'=' if i >= 2 => {
+                    pad += 1;
+                    0
+                }
+                _ => return None,
+            };
+        }
+        if pad == 2 && chunk[2] != b'=' {
+            return None;
+        }
+        out.push((vals[0] << 2) | (vals[1] >> 4));
+        if pad < 2 {
+            out.push((vals[1] << 4) | (vals[2] >> 2));
+        }
+        if pad == 0 {
+            out.push((vals[2] << 6) | vals[3]);
+        }
+    }
+
+    String::from_utf8(out).ok()
+}
+
+fn has_inline_event_handler(lower_svg: &str) -> bool {
+    let bytes = lower_svg.as_bytes();
+    let len = bytes.len();
+    let mut i = 0;
+    while i + 3 < len {
+        let is_boundary = i == 0
+            || bytes[i - 1].is_ascii_whitespace()
+            || matches!(bytes[i - 1], b'<' | b'/' | b'"' | b'\'');
+        if is_boundary && bytes[i] == b'o' && bytes[i + 1] == b'n' {
+            let mut j = i + 2;
+            while j < len && bytes[j].is_ascii_alphabetic() {
+                j += 1;
+            }
+            if j > i + 2 {
+                let mut k = j;
+                while k < len && bytes[k].is_ascii_whitespace() {
+                    k += 1;
+                }
+                if k < len && bytes[k] == b'=' {
+                    return true;
+                }
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+fn is_safe_static_svg(svg: &str) -> bool {
+    let trimmed = svg.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if !lower.contains("<svg") || !lower.contains("</svg>") {
+        return false;
+    }
+
+    const FORBIDDEN_SUBSTRINGS: &[&str] = &[
+        "<script",
+        "<foreignobject",
+        "<iframe",
+        "<object",
+        "<embed",
+        "<link",
+        "<meta",
+        "javascript:",
+        "vbscript:",
+        "data:text/html",
+        "http://",
+        "https://",
+        "href=\"//",
+        "href='//",
+        "url(//",
+        "url(\"//",
+        "url('//",
+    ];
+
+    if FORBIDDEN_SUBSTRINGS.iter().any(|pat| lower.contains(pat)) {
+        return false;
+    }
+
+    !has_inline_event_handler(&lower)
+}
+
+pub fn is_safe_custom_icon_data_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > MAX_CUSTOM_ICON_BYTES
+        || trimmed.chars().any(char::is_control)
+    {
+        return false;
+    }
+
+    let Some(prefix) = ALLOWED_ICON_PREFIXES
+        .iter()
+        .find(|prefix| trimmed.starts_with(**prefix))
+    else {
+        return false;
+    };
+
+    let payload = &trimmed[prefix.len()..];
+    if payload.is_empty()
+        || !payload
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+    {
+        return false;
+    }
+
+    if *prefix == "data:image/svg+xml;base64," {
+        let Some(decoded) = decode_base64_utf8(payload) else {
+            return false;
+        };
+        return is_safe_static_svg(&decoded);
+    }
+
+    true
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
@@ -279,12 +431,7 @@ fn sanitize_slot(
         .custom_icon_data_url
         .as_deref()
         .map(str::trim)
-        .filter(|url| {
-            !url.is_empty()
-                && url.len() <= MAX_CUSTOM_ICON_BYTES
-                && url.starts_with("data:image/")
-                && !url.chars().any(char::is_control)
-        })
+        .filter(|url| is_safe_custom_icon_data_url(url))
         .map(ToString::to_string);
 
     if valid_icon.is_none() {
@@ -506,6 +653,34 @@ mod tests {
             clean.slots[1].custom_icon_data_url.as_deref(),
             Some("data:image/png;base64,AAAA")
         );
+    }
+
+    #[test]
+    fn custom_icon_validator_allows_static_svg_and_blocks_active_or_disallowed_icons() {
+        // Static SVG: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+        let safe_svg = "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjgiLz48L3N2Zz4=";
+        assert!(is_safe_custom_icon_data_url(safe_svg));
+
+        // Malicious SVG: <svg><script>alert(1)</script></svg>
+        let script_svg =
+            "data:image/svg+xml;base64,PHN2Zz48c2NyaXB0PmFsZXJ0KDEpPC9zY3JpcHQ+PC9zdmc+";
+        assert!(!is_safe_custom_icon_data_url(script_svg));
+
+        // Event handler SVG: <svg onload="alert(1)"></svg>
+        let onload_svg = "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9ImFsZXJ0KDEpIj48L3N2Zz4=";
+        assert!(!is_safe_custom_icon_data_url(onload_svg));
+
+        // External URL SVG: <svg><image href="https://evil.example/x.png"/></svg>
+        let ext_svg = "data:image/svg+xml;base64,PHN2Zz48aW1hZ2UgaHJlZj0iaHR0cHM6Ly9ldmlsLmV4YW1wbGUveC5wbmciLz48L3N2Zz4=";
+        assert!(!is_safe_custom_icon_data_url(ext_svg));
+
+        // Disallowed MIME (gif) and non-base64 payload
+        assert!(!is_safe_custom_icon_data_url(
+            "data:image/gif;base64,R0lGODlhAQABAIAAAAUEBA=="
+        ));
+        assert!(!is_safe_custom_icon_data_url(
+            "data:image/svg+xml,<svg></svg>"
+        ));
     }
 
     #[test]
