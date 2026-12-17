@@ -47,3 +47,9 @@
 1. Validar fisicamente com o mouse/teclado na instância ativa na bandeja (`orbit-actions.exe`) os fluxos da Seção 4 de `docs/TESTING.md` (`ORBIT-042`) e capturar screenshots limpos / GIF curto para o `README.md` (`ORBIT-046`).
 2. Avaliar otimizações mensuráveis (`lto = "thin"` / `strip = true`, code-splitting da tela Settings) comparando antes/depois em `docs/PERFORMANCE.md` e preparar a próxima prerelease (`v0.2.0-alpha.2`) após validação ao vivo.
 3. Conectar opcionalmente `GitHub Sponsors`, `CodeRabbit Open Source` e `SonarCloud` na conta do mantenedor (`docs/OPEN-SOURCE-OPPORTUNITIES.md`).
+
+## 2026-12-17 — Ações prontas e teste seguro
+
+Em Meu anel, selecione uma posição, escolha uma ação pronta e confirme a substituição. A biblioteca local usa os tipos de ação existentes, sem novos serviços ou migração. O teste de 380 px apenas simula a escolha. A janela real continua executando ações. O aviso de gravação aguarda o resultado da persistência.
+
+Validação manual pendente em Windows: testar busca por “print” e “aba fechada”, cancelar sem modificar a posição, substituir e reabrir as configurações. Simular uma captura sem abrir o recorte, depois testar pelo anel real. Verificar falha de gravação e navegação com teclado em 125% e 150%.
