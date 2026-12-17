@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatShortcutForDisplay } from "../core/actionValidation";
 import type { OrbitConfigV1, RingActionConfig, SettingsSection } from "../core/types";
-import { OrbitSigil } from "./OrbitSigil";
+import { OrbitBrandMark } from "./OrbitBrandMark";
 import { RadialMenu } from "./RadialMenu";
 
 interface OnboardingFlowProps {
@@ -57,7 +57,7 @@ export function OnboardingFlow({
         {step === 1 && (
           <div className="form-stack">
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <OrbitSigil size={60} simplified={config.appearance.silent} />
+              <OrbitBrandMark size={60} />
               <div>
                 <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
                   Conheça o Orbit Actions

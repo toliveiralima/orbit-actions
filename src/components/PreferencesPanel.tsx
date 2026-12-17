@@ -136,7 +136,7 @@ export function PreferencesPanel({
   const cursorTopPct = (activePreset.cursorY / SIM_MONITOR.height) * 100;
 
   return (
-    <div className="settings-two-col">
+    <div className="settings-two-col preferences-layout">
       <div className="form-stack">
         {/* Theme & Silent Mode */}
         <section className="panel" aria-label="Aparência e tema">
@@ -158,14 +158,14 @@ export function PreferencesPanel({
               onClick={() => setTheme("lunar")}
             >
               <div className="theme-swatch-row" aria-hidden="true">
-                <span className="theme-swatch" style={{ background: "#101216" }} />
-                <span className="theme-swatch" style={{ background: "#20252C" }} />
-                <span className="theme-swatch" style={{ background: "#AEBBC9" }} />
-                <span className="theme-swatch" style={{ background: "#D7E4F3" }} />
+                <span className="theme-swatch" style={{ background: "#000000" }} />
+                <span className="theme-swatch" style={{ background: "#121212" }} />
+                <span className="theme-swatch" style={{ background: "#A78BFA" }} />
+                <span className="theme-swatch" style={{ background: "#C4B5FD" }} />
               </div>
               <span className="toggle-title">Lunar (padrão)</span>
               <span className="toggle-desc">
-                Grafite profundo, prata fosca e geometria orbital precisa.
+                Preto, superfícies neutras e detalhes em violeta.
               </span>
             </button>
 
@@ -408,7 +408,7 @@ export function PreferencesPanel({
               <div className="toggle-copy">
                 <span className="toggle-title">Idioma da interface</span>
                 <span className="toggle-desc">
-                  Português (Brasil) ativo. Tradução para inglês prevista no roadmap internacional.
+                  A interface permanece em português; a página Desenvolvedor também oferece inglês.
                 </span>
               </div>
               <select

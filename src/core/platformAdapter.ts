@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { OrbitActionId } from "../data/defaultActions";
+import { DEVELOPER_LINK_URLS, type DeveloperLinkId } from "./developerLinks";
 import { formatShortcutForDisplay, toTauriGlobalShortcutAccelerator } from "./actionValidation";
 import { createDefaultConfig, parseOrbitConfig } from "./configStore";
 import type { OrbitConfigV1, OrbitTheme, PlatformCapabilities, RingActionConfig } from "./types";
@@ -278,6 +279,14 @@ export async function resetNativeConfig(): Promise<OrbitConfigV1> {
 export async function openNativeSettings(): Promise<void> {
   if (!isTauriRuntime()) return;
   await invoke("open_settings").catch(() => undefined);
+}
+
+export async function openDeveloperLink(destination: DeveloperLinkId): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("open_developer_link", {
+    destination,
+    url: DEVELOPER_LINK_URLS[destination],
+  });
 }
 
 /**

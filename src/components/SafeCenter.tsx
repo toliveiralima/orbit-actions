@@ -1,9 +1,8 @@
-import { OrbitSigil } from "./OrbitSigil";
+import { OrbitBrandMark } from "./OrbitBrandMark";
 
 export interface SafeCenterProps {
   title: string;
   hint: string;
-  silent: boolean;
   variant?: "overlay" | "editor";
   tone?: "default" | "confirmed" | "error";
   errorActionLabel?: string;
@@ -19,7 +18,6 @@ export interface SafeCenterProps {
 export function SafeCenter({
   title,
   hint,
-  silent,
   variant = "overlay",
   tone = "default",
   errorActionLabel,
@@ -42,7 +40,7 @@ export function SafeCenter({
         aria-label="Centro seguro. Clique ou pressione Esc para cancelar."
         title="Cancelar (Esc)"
       >
-        <OrbitSigil size={isEditor ? 44 : 52} simplified={silent} />
+        <OrbitBrandMark size={showErrorAction ? 36 : isEditor ? 48 : 56} />
         <span className="orbit-center-title">{title}</span>
         <span className="orbit-center-hint">{hint}</span>
       </button>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AboutPanel } from "./components/AboutPanel";
 import { ActivationPanel } from "./components/ActivationPanel";
+import { DeveloperPanel } from "./components/DeveloperPanel";
 import { OnboardingFlow } from "./components/OnboardingFlow";
 import { PreferencesPanel } from "./components/PreferencesPanel";
 import { RadialMenu, type ReleaseEvent } from "./components/RadialMenu";
@@ -23,7 +24,12 @@ import {
   subscribeNativeOverlayEvents,
   type CursorPayload,
 } from "./core/platformAdapter";
-import type { OrbitConfigV1, RingActionConfig, SettingsSection } from "./core/types";
+import type {
+  DeveloperLanguage,
+  OrbitConfigV1,
+  RingActionConfig,
+  SettingsSection,
+} from "./core/types";
 import type { OrbitActionId } from "./data/defaultActions";
 
 function resolveInitialWindowMode(): "overlay" | "settings" {
@@ -63,6 +69,7 @@ export function App() {
 
   const [config, setConfig] = useState<OrbitConfigV1>(() => loadInitialConfig());
   const [activeSection, setActiveSection] = useState<SettingsSection>("ring");
+  const [developerLanguage, setDeveloperLanguage] = useState<DeveloperLanguage>("pt-BR");
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [showOverlayModal, setShowOverlayModal] = useState(false);
   const [overlayModalFeedback, setOverlayModalFeedback] = useState<string | null>(null);
@@ -324,7 +331,7 @@ export function App() {
       <SettingsShell
         activeSection={activeSection}
         onSelectSection={setActiveSection}
-        silent={config.appearance.silent}
+        developerLanguage={developerLanguage}
         capabilities={capabilities}
         saveNotice={saveNotice}
         onOpenOverlayTest={() => {
@@ -369,7 +376,13 @@ export function App() {
           />
         )}
 
-        {activeSection === "about" && <AboutPanel silent={config.appearance.silent} />}
+        {activeSection === "about" && <AboutPanel />}
+        {activeSection === "developer" && (
+          <DeveloperPanel
+            language={developerLanguage}
+            onLanguageChange={setDeveloperLanguage}
+          />
+        )}
       </SettingsShell>
 
       {/* Interactive Full-Size 380x380 Radial Overlay Test Modal */}

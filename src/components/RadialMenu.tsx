@@ -494,7 +494,6 @@ export function RadialMenu({
         <SaturnCore
           title={centerTitle}
           hint={centerHint}
-          silent={silent}
           variant={variant}
           tone={centerTone}
           errorActionLabel={activeHasError && onEditAction && activeIdx !== null ? "Editar ação" : undefined}

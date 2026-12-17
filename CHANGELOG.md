@@ -4,6 +4,24 @@ All notable changes to **Orbit Actions** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Official Orbit Actions logo, compact Saturn mark, and `toliveiralima.dev` developer wordmark sourced directly from the portfolio with transparent UI and native icon derivatives (`16` to `1024 px` PNG, multi-resolution `.ico`, `.icns`, and matching browser favicons).
+- New **Desenvolvedor / Developer** section in Settings with PT-BR/EN language switcher, dynamic app version via Tauri API (`useAppVersion`), and allowlisted native link opening (`open_developer_link`) for official channels.
+- Local offline Latin variable fonts **Geist** and **JetBrains Mono** in `public/fonts/` with SIL OFL 1.1 notices in `THIRD_PARTY_NOTICES.md`.
+- Regression test suite `tests/branding.test.ts` (transparent corners, favicon/native parity, official link allowlist) and post-build verification script `scripts/check-windows-icons.mjs`.
+- Documentation for brand assets and icon regeneration in `docs/BRANDING.md`.
+
+### Changed
+- Aligned the default **Lunar** theme palette with the portfolio dark identity (`#000000` canvas, `#121212`/`#1A1A1A` surfaces, `#A78BFA` violet primary, `#C4B5FD` focus) while preserving **Alchemy** gold tokens and radial geometry.
+- Updated **About** (`Sobre`), **Onboarding**, **SafeCenter**, and **SettingsShell** to use the official transparent brand artwork and reset scroll position when switching Settings sections.
+- Configured NSIS `installerIcon` and `uninstallerIcon` in `src-tauri/tauri.conf.json` to embed the transparent multi-resolution `icon.ico`.
+
+### Fixed
+- Added `cargo:rerun-if-changed=icons` in `src-tauri/build.rs` so incremental Rust builds always refresh embedded Windows `.ico` resources when artwork changes.
+- Prevented radial preview clipping in **Preferências** across narrow and medium desktop window widths (`preferences-layout`).
+
 ## [0.2.0-alpha.1] - 2026-12-07
 
 ### Added

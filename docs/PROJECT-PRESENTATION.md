@@ -46,7 +46,7 @@ Orbit Actions replaces linear menu hunting with **fixed-angle radial muscle memo
 - **Native Windows Input Preservation:** Uses a mouse-only Win32 low-level hook (`WH_MOUSE_LL`) with `SendInput` replay so quick right-clicks (`< 240 ms`) and right-button drags (`> 10 px`) pass through cleanly without breaking native Windows context menus or drag-selection.
 - **Foreground Focus Restoration (`HWND`):** Captures the active target window before displaying the radial overlay and restores focus before sending keyboard chords (`Ctrl+C`, `Ctrl+V`, `Ctrl+Z`, `Ctrl+F`, custom shortcuts).
 - **100% Local-First & Zero Telemetry:** No accounts, no cloud sync, no ads, no analytics, no AI APIs in the app runtime, and strict `no keylogging` guarantees (the global hook inspects mouse events only and ignores injected events).
-- **Saturn Design System (`DESIGN.md`):** Matte, solid opaque surfaces without heavy `backdrop-blur` or looping animations; **Lunar** (default graphite & silver), **Alchemy** (obsidian & antique gold), and an independent **Silent** mode (reduced ornamentation).
+- **Saturn Design System (`DESIGN.md`):** Matte, solid opaque surfaces without heavy `backdrop-blur` or looping animations; **Lunar** (default black & violet), **Alchemy** (obsidian & antique gold), and an independent **Silent** mode (reduced ornamentation).
 - **Safety-by-Design Action Execution:** Strict `http://` / `https://` URL validation, local SVG sanitization for custom icons, and direct process spawning for custom commands with shell-interpreter (`cmd`, `powershell`, `pwsh`, `wscript`, `mshta`) and metacharacter blocking.
 
 ---
@@ -80,7 +80,7 @@ While full screen-reader and multi-monitor testing on live desktop hardware is s
   - `positioning.rs`: multi-monitor edge clamping and DPI physical/logical conversion.
   - `config.rs`: atomic local JSON persistence (`%APPDATA%\OrbitActions\config.json`) with schema sanitization.
   - `autostart.rs`: single-instance guard (`CreateMutexW`) and HKCU autostart registration.
-  - `lib.rs`: tray lifecycle (`Orbit Sigil`), on-demand `"settings"` window, IPC commands, and runtime sync.
+  - `lib.rs`: tray lifecycle using the official Orbit Actions mark, on-demand `"settings"` window, IPC commands, and runtime sync.
 - **Frontend Layer (`src/`):** React 19 + TypeScript (strict mode) + Vite 6 + local CSS tokens (`tokens.css`, `desktop.css`), bundled with zero runtime CDN calls.
 
 ---
@@ -111,7 +111,7 @@ Licensed under the **Apache License, Version 2.0** (`LICENSE`), with attribution
    npm.cmd run tauri build -- --bundles nsis
    ```
 2. **Test Flows:**
-   - Launch `orbit-actions.exe` (windowless GUI binary; system tray `Orbit Sigil` appears).
+   - Launch `orbit-actions.exe` (windowless GUI binary; the official Orbit Actions system-tray mark appears).
    - Hold right mouse button (`240 ms`) or press `Ctrl + Alt + Space` to summon the `380 × 380 px` dial under the cursor.
    - Right-click the tray icon → **Configurações...** to inspect `Meu anel` (4/6/8 layouts, slot editor, custom SVG/PNG icons, `Testar 380 px`), `Ativação` (shortcut recorder, mouse buttons, thresholds, test pad), and `Preferências` (Lunar/Alchemy, Silent, Reduced Motion, Opacity, DPI positioning preview, Autostart).
 

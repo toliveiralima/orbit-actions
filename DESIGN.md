@@ -16,10 +16,10 @@
 
 - **Proporção estética orientadora:** 55% minimalismo funcional · 25% tecnologia contemporânea · 15% astronomia e geometria orbital · 5% simbolismo hermético discreto.
 - **Direções e modos recebidos:**
-  - **Lunar (identidade principal recomendada):** grafite profundo, superfícies foscas, Saturno prateado e geometria orbital de precisão.
+  - **Lunar (identidade principal recomendada):** preto, superfícies neutras, violeta e ametista do portfólio.
   - **Alchemy (alternativa opcional):** obsidiana profunda, superfícies quentes, destaque em dourado envelhecido e octógono geométrico sutil.
   - **Silent (modo essencial / redução de ornamentação):** mesma arquitetura funcional com remoção de marcações angulares e Saturno vetorial simplificado.
-- **Assinatura visual:** planeta **Saturno** (`Saturn Core` no centro do menu radial e `Orbit Sigil` para marca, bandeja do sistema e ícone do aplicativo em `16 px`, `24 px`, `32 px` e variantes monocromática/positiva).
+- **Assinatura visual:** logotipo oficial do Orbit Actions; o Saturno presente na arte aprovada é usado como recorte fiel para marca compacta, bandeja e ícone do aplicativo. Em Lunar e Alchemy, exibir o logotipo, o Saturno e a assinatura pessoal com transparência, diretamente sobre o tema. Preservar o canal alfa no favicon, nos ícones do Windows e no instalador. O centro seguro usa essa mesma marca compacta; não desenhar um símbolo substituto.
 - **Restrições obrigatórias (Don'ts):**
   - Nunca usar **Arcana** como nome ou subtítulo.
   - Nunca usar estética medieval, pergaminho, tipografia gótica, caveiras, pentagramas dominantes ou neon/cyberpunk.
@@ -33,21 +33,21 @@
 ```yaml
 colors:
   # Lunar (Identidade Principal)
-  background: "#101216"
-  on-background: "#E7ECF2"
-  surface: "#20252C"
-  on-surface: "#E7ECF2"
-  surface-elevated: "#2A3039"
-  on-surface-elevated: "#E7ECF2"
-  surface-variant: "#181C22"
-  on-surface-variant: "#9EA9B7"
-  primary: "#AEBBC9"
-  on-primary: "#101216"
-  secondary: "#9EA9B7"
-  on-secondary: "#101216"
-  border: "#39424E"
-  ornament: "#4B5665"
-  focus: "#D7E4F3"
+  background: "#000000"
+  on-background: "#F5F5F5"
+  surface: "#121212"
+  on-surface: "#F5F5F5"
+  surface-elevated: "#1A1A1A"
+  on-surface-elevated: "#F5F5F5"
+  surface-variant: "#121212"
+  on-surface-variant: "#A3A3A3"
+  primary: "#A78BFA"
+  on-primary: "#000000"
+  secondary: "#A3A3A3"
+  on-secondary: "#000000"
+  border: "#333333"
+  ornament: "#555555"
+  focus: "#C4B5FD"
 
   # Semântica de Estado
   success: "#4ADE80"
@@ -72,20 +72,20 @@ colors:
 
 ### 3.2 Tipografia
 
-- **Famílias:** `Inter` (interface funcional) e `JetBrains Mono` (atalhos de teclado e números tabulares `tabular-nums`). Tipografia ornamental nunca é usada em botões, configurações, atalhos ou nomes de ações.
-- **Requisito desktop:** as telas exportadas carregam fontes e ícones via CDN; no aplicativo real, `Inter`, `JetBrains Mono` e os ícones SVG devem ser **empacotados localmente** (100% offline).
+- **Famílias:** `Geist` (interface funcional) e `JetBrains Mono` (navegação, ação primária, links do desenvolvedor, atalhos de teclado e números tabulares `tabular-nums`). Tipografia ornamental nunca é usada em botões, configurações, atalhos ou nomes de ações.
+- **Requisito desktop:** as telas exportadas carregam fontes e ícones via CDN; no aplicativo real, `Geist`, `JetBrains Mono` e os ícones SVG devem ser **empacotados localmente** (100% offline).
 
 ```yaml
 typography:
-  display-lg:         { fontFamily: "Inter", fontSize: "36px", fontWeight: 600, lineHeight: "44px", letterSpacing: "-0.5px" }
-  display-lg-mobile:  { fontFamily: "Inter", fontSize: "28px", fontWeight: 600, lineHeight: "36px", letterSpacing: "-0.25px" }
-  headline-lg:        { fontFamily: "Inter", fontSize: "24px", fontWeight: 600, lineHeight: "32px", letterSpacing: "-0.25px" }
-  headline-md:        { fontFamily: "Inter", fontSize: "18px", fontWeight: 600, lineHeight: "26px", letterSpacing: "-0.15px" }
-  title-sm:           { fontFamily: "Inter", fontSize: "15px", fontWeight: 600, lineHeight: "22px", letterSpacing: "0px" }
-  body-md:            { fontFamily: "Inter", fontSize: "14px", fontWeight: 400, lineHeight: "22px", letterSpacing: "0px" }
-  body-sm:            { fontFamily: "Inter", fontSize: "12px", fontWeight: 400, lineHeight: "18px", letterSpacing: "0.1px" }
-  label-lg:           { fontFamily: "Inter", fontSize: "13px", fontWeight: 600, lineHeight: "18px", letterSpacing: "0.15px" }
-  label-sm:           { fontFamily: "Inter", fontSize: "11px", fontWeight: 500, lineHeight: "16px", letterSpacing: "0.25px" }
+  display-lg:         { fontFamily: "Geist", fontSize: "36px", fontWeight: 600, lineHeight: "44px", letterSpacing: "-0.5px" }
+  display-lg-mobile:  { fontFamily: "Geist", fontSize: "28px", fontWeight: 600, lineHeight: "36px", letterSpacing: "-0.25px" }
+  headline-lg:        { fontFamily: "Geist", fontSize: "24px", fontWeight: 600, lineHeight: "32px", letterSpacing: "-0.25px" }
+  headline-md:        { fontFamily: "Geist", fontSize: "18px", fontWeight: 600, lineHeight: "26px", letterSpacing: "-0.15px" }
+  title-sm:           { fontFamily: "Geist", fontSize: "15px", fontWeight: 600, lineHeight: "22px", letterSpacing: "0px" }
+  body-md:            { fontFamily: "Geist", fontSize: "14px", fontWeight: 400, lineHeight: "22px", letterSpacing: "0px" }
+  body-sm:            { fontFamily: "Geist", fontSize: "12px", fontWeight: 400, lineHeight: "18px", letterSpacing: "0.1px" }
+  label-lg:           { fontFamily: "Geist", fontSize: "13px", fontWeight: 600, lineHeight: "18px", letterSpacing: "0.15px" }
+  label-sm:           { fontFamily: "Geist", fontSize: "11px", fontWeight: 500, lineHeight: "16px", letterSpacing: "0.25px" }
   mono-sm:            { fontFamily: "JetBrains Mono", fontSize: "12px", fontWeight: 500, lineHeight: "16px", letterSpacing: "0px" }
 ```
 
@@ -102,7 +102,7 @@ spacing:
   page-margin: 24px
 
 rounded:
-  sm: 4px
+  sm: 6px
   DEFAULT: 8px
   md: 12px
   lg: 16px
@@ -130,7 +130,7 @@ motion:
 
 | Grupo | Telas do Stitch | Componentes Extraídos |
 | :--- | :--- | :--- |
-| **Menu Radial & Identidade** | `proposta_a_lunar_menu_radial`, `proposta_b_alchemy_menu_radial`, `proposta_c_silent_modo_essencial`, `painel_comparativo_e_recomenda_o`, `identidade_visual_saturno_e_orbit_sigil` | `RadialMenu` (8 posições padrão), `SaturnCore / SafeCenter` (cancela ao clicar/retornar), `OrbitArcFeedback` (arco direcional), `ActionSlot`, `OrbitSigil` (detalhado e simplificado 16/24/32 px). |
+| **Menu Radial & Identidade** | `proposta_a_lunar_menu_radial`, `proposta_b_alchemy_menu_radial`, `proposta_c_silent_modo_essencial`, `painel_comparativo_e_recomenda_o`, `identidade_visual_saturno_e_orbit_sigil` | `RadialMenu` (8 posições padrão), `SaturnCore / SafeCenter` (cancela ao clicar/retornar), `OrbitArcFeedback` (arco direcional), `ActionSlot` e recorte compacto do Saturno a partir do logotipo oficial (16/24/32 px). |
 | **Variações, Estados & Contexto** | `matriz_de_estados_e_varia_es_4_6_e_8_posi_es`, `posicionamento_adaptativo_e_contexto` | Variantes de `4` (90°), `6` (60°) e `8` (45°) posições; estados `Repouso`, `Selecionado`, `Foco teclado`, `Confirmação`, `Posição vazia`, `Indisponível/Bloqueada`, `Erro`; clamp em bordas/cantos mantendo posições estáveis (memória muscular). |
 | **Configurações** | `configura_es_meu_anel`, `configura_es_ativa_o`, `configura_es_prefer_ncias` | `SettingsShell` (sidebar `Meu anel` / `Ativação` / `Preferências` + indicador `Orbit ativo`), `RingEditor`, `ActionInspector` (tipos: `Abrir URL`, `Atalho de teclado`, `Ferramenta do sistema`, `Abrir diretório`, `Comando personalizado`, `Pesquisa global`, `Posição livre` + confirmação opcional), `ShortcutRecorder` (`Teclado`, `Mouse`, `Ambos` + detector de conflito), `PreferencesPanel` + prévia instantânea. |
 | **Primeira Experiência** | `primeira_experi_ncia_onboarding` | `OnboardingFlow` opcional em 4 passos (sem login/cadastro, botão `Pular`, área interativa de teste e link para Configurações). |
@@ -151,7 +151,7 @@ motion:
 ### Inconsistências e decisões aplicadas para a PoC
 1. **Pasta `components/` referenciada, mas ausente:** sem impacto — os componentes equivalentes estão presentes nas 11 telas HTML e são extraídos na implementação.
 2. **Dimensões do menu radial (aprovado):** `380 × 380 px` (centro seguro `148 px`, slots `76 × 76 px`) para o overlay flutuante e variante compacta `360 × 360 px` para a futura prévia do editor.
-3. **Dependência de CDNs no HTML exportado:** eliminado no app real — tipografia local (`Inter`, `Segoe UI`, `system-ui`), CSS compilado e ícones SVG embutidos 100% offline/local-first.
+3. **Dependência de CDNs no HTML exportado:** eliminado no app real — tipografia local (`Geist`, `Segoe UI`, `system-ui`), CSS compilado e ícones SVG embutidos 100% offline/local-first.
 4. **Atalho padrão no Windows (aprovado):** substituído `Alt + Espaço` por `Ctrl + Alt + Espaço` para evitar conflito com o menu de janela nativo do Windows (personalizável + suporte futuro a botão auxiliar do mouse).
 5. **Modelo de `Silent` (aprovado):** **Tema** (`Lunar` padrão ou `Alchemy` opcional) + toggle independente **Silent (Reduzir ornamentação)**, mantendo **8 posições** como padrão inicial.
 6. **Artefatos menores de exportação:** comentários HTML vazados na Proposta A descartados e conjunto inicial das 8 ações organizado em sequência ergonômica horária a partir de 12h (`12h Copiar`, `1h30 Buscar`, `3h Capturar`, `4h30 Nova nota`, `6h Colar`, `7h30 Pasta`, `9h Desfazer`, `10h30 Abrir link`).

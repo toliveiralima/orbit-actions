@@ -35,7 +35,7 @@ Outputs:
 
 - **Mouse Activation (Default):** Hold the right mouse button (`>= 240 ms`) to open the radial menu centered under the cursor, glide to an action, and release (or release in the Safe Center and click). Quick right-clicks and right-drags work normally. Configurable in **Ativação** (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`, `120–600 ms`).
 - **Keyboard Shortcut:** `Ctrl + Alt + Space` (customizable in **Ativação**).
-- **System Tray (`Orbit Sigil`):** Open radial menu, open **Configurações...** (`Meu anel`, `Ativação`, `Preferências`, `Sobre`), switch between **Lunar**, **Alchemy**, and **Silent**, toggle **Iniciar com o Windows**, or **Sair**.
+- **System Tray (official Orbit Actions mark):** Open radial menu, open **Configurações...** (`Meu anel`, `Ativação`, `Preferências`, `Sobre`, `Desenvolvedor`), switch between **Lunar**, **Alchemy**, and **Silent**, toggle **Iniciar com o Windows**, or **Sair**.
 - **Local Configuration File:** `%APPDATA%\OrbitActions\config.json`.
 - **Uninstall / Clean Removal:**
   1. Disable **Iniciar com o Windows** in Settings or the tray menu (removes `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\OrbitActions`) and click **Sair**.

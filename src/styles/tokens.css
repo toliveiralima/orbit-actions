@@ -1,20 +1,34 @@
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
 :root {
   /* Saturn Design System — Lunar (Default) */
-  --orbit-bg: #101216;
-  --orbit-on-bg: #E7ECF2;
-  --orbit-surface: #20252C;
-  --orbit-on-surface: #E7ECF2;
-  --orbit-surface-elevated: #2A3039;
-  --orbit-on-surface-elevated: #E7ECF2;
-  --orbit-surface-variant: #181C22;
-  --orbit-secondary: #9EA9B7;
-  --orbit-primary: #AEBBC9;
-  --orbit-on-primary: #101216;
-  --orbit-border: #39424E;
-  --orbit-border-subtle: #282F38;
-  --orbit-ornament: #4B5665;
-  --orbit-focus: #D7E4F3;
-  --orbit-icon-glow: rgba(215, 228, 243, 0.48);
+  --orbit-bg: #000000;
+  --orbit-on-bg: #F5F5F5;
+  --orbit-surface: #121212;
+  --orbit-on-surface: #F5F5F5;
+  --orbit-surface-elevated: #1A1A1A;
+  --orbit-on-surface-elevated: #F5F5F5;
+  --orbit-surface-variant: #121212;
+  --orbit-secondary: #A3A3A3;
+  --orbit-primary: #A78BFA;
+  --orbit-on-primary: #000000;
+  --orbit-border: #333333;
+  --orbit-border-subtle: #292929;
+  --orbit-ornament: #555555;
+  --orbit-focus: #C4B5FD;
+  --orbit-icon-glow: rgba(196, 181, 253, 0.42);
 
   /* Semantic State Tokens */
   --orbit-success: #4ADE80;
@@ -25,7 +39,7 @@
   --orbit-on-error: #260909;
 
   /* Typography */
-  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ui: "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
 
   /* Spacing Scale (DESIGN.md) */
@@ -37,7 +51,7 @@
   --space-section: 48px;
 
   /* Radii Scale (DESIGN.md) */
-  --radius-sm: 4px;
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
@@ -98,6 +112,10 @@ body[data-window-mode="overlay"] #root {
 }
 
 /* Desktop Settings window uses solid matte theme canvas */
+body[data-window-mode="settings"] {
+  color-scheme: dark;
+}
+
 body[data-window-mode="settings"],
 body[data-window-mode="settings"] #root {
   background: var(--orbit-bg);
@@ -464,7 +482,7 @@ body[data-window-mode="settings"] #root {
   font-size: 11px;
   font-weight: 400;
   line-height: 14px;
-  color: var(--orbit-secondary);
+  color: var(--orbit-on-surface);
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;

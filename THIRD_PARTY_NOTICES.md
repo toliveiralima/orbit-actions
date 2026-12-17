@@ -11,7 +11,7 @@ This document summarizes direct dependencies, notable transitive crates, and ass
 | `@tauri-apps/api` | `2.13.0` | `Apache-2.0 OR MIT` |
 | `@tauri-apps/cli` | `2.13.0` | `Apache-2.0 OR MIT` |
 | `vite` | `6.4.6` | `MIT` |
-| `typescript` | `5.9.3` | `Apache-2.0` |
+| `typescript` | `7.0.2` | `Apache-2.0` |
 | `@vitejs/plugin-react` | `4.7.0` | `MIT` |
 | `@types/react` | `19.3.3` | `MIT` |
 | `@types/react-dom` | `19.3.0` | `MIT` |
@@ -25,7 +25,7 @@ This document summarizes direct dependencies, notable transitive crates, and ass
 | `tauri-plugin-global-shortcut` | `2.4.1` | `Apache-2.0 OR MIT` |
 | `serde` | `1.0.229` | `MIT OR Apache-2.0` |
 | `serde_json` | `1.0.154` | `MIT OR Apache-2.0` |
-| `windows-sys` | `0.61.2` | `MIT OR Apache-2.0` |
+| `windows-sys` | `0.101.0` | `MIT OR Apache-2.0` |
 | `winreg` | `0.56.0` | `MIT` |
 
 ## Transitive Rust Dependencies Under Weak Copyleft (`MPL-2.0`)
@@ -42,8 +42,9 @@ All transitive Cargo crates resolved in `Cargo.lock` are permissive (`MIT`, `Apa
 
 ## Icons & Fonts
 
-- **Orbit Sigil & Action SVG Icons:** original inline vector SVGs created specifically for Orbit Actions.
-- **Fonts:** CSS references `"Inter", "Segoe UI", system-ui` (no bundled third-party font binaries are currently distributed in the repository).
+- **Orbit Actions and developer logos:** approved original artwork copied unchanged from the developer portfolio (`PNG` logo and `SVG` wordmark). The compact application mark is cropped from the approved Orbit Actions logo; see [docs/BRANDING.md](docs/BRANDING.md). Action SVG icons are original inline vectors created specifically for Orbit Actions.
+- **Geist** © 2024 The Geist Project Authors. Latin variable WOFF2 from `@fontsource-variable/geist` 5.3.1. [SIL Open Font License 1.1](public/fonts/geist-LICENSE.txt).
+- **JetBrains Mono** © 2020 The JetBrains Mono Project Authors. Latin variable WOFF2 from `@fontsource-variable/jetbrains-mono` 5.3.1. [SIL Open Font License 1.1](public/fonts/jetbrains-mono-LICENSE.txt).
 
 ## Design Reference Archives (Local-Only — Purged from `main` History)
 

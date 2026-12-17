@@ -1,8 +1,18 @@
 # Status do Projeto — Orbit Actions
 
-**Última atualização:** 2026-12-08  
-**Branch principal:** `main` (sincronizada com `origin/main` após integração da evolução `v0.2.0-alpha.1`)  
-**Fase atual:** `v0.2.0-alpha.1` integrada na `main`, verificações automatizadas (`22/22` frontend, `23/23` Rust, `Windows CI` `47933711534`) e ciclo ao vivo do instalador NSIS (instalação, WebView2, janela `420×420`, instância única e desinstalação) em **`PASS`**, proteções GitHub configuradas e **Prerelease `v0.2.0-alpha.1`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.1`.
+**Última atualização:** 2026-12-17
+**Branch principal:** `main` (sincronizada com `origin/main`)
+**Fase atual:** Identidade visual oficial transparente, alinhamento ao portfólio (`Lunar` preto + violeta, `Geist` + `JetBrains Mono` offline), página **Desenvolvedor / Developer** e correções de recursos Windows integrados na `main` com todos os checks automatizados (`26/26` frontend, `28/28` Rust, Clippy, rustfmt, build NSIS e `check-windows-icons.mjs` `6/6` frames) em **`PASS`**. Versão mantida em `0.2.0-alpha.1` (sem nova publicação de release).
+
+## 0. Atualização da identidade visual e página Desenvolvedor
+
+- Integrado na `main` após revisão completa de código, documentação, ícones nativos e pacote NSIS; versão (`0.2.0-alpha.1`) preservada sem nova publicação pública.
+- Originais oficiais importados do portfólio em modo somente leitura (`SHA-256` idênticos): logotipo Orbit Actions PNG e wordmark pessoal SVG. O Orbit Actions não possui vetor original no projeto do portfólio; os formatos de ícone (`16` a `1024 px` PNG, `.ico` multirresolução e `.icns`) são derivados via CLI oficial do Tauri de um recorte fiel transparente da marca.
+- Marcas transparentes em Lunar e Alchemy, nos READMEs, favicon, bandeja, executável e instalador/desinstalador NSIS (`installerIcon` / `uninstallerIcon`). `src-tauri/build.rs` monitora `icons/` (`cargo:rerun-if-changed=icons`) e `scripts/check-windows-icons.mjs` valida os 6 frames ICO embutidos no `.exe` e no instalador NSIS (também integrado ao `release-draft.yml`).
+- Identidade alinhada ao portfólio: `Lunar` usa preto (`#000000`), superfícies neutras (`#121212`/`#1A1A1A`) e violeta (`#A78BFA`/`#C4B5FD`); `Alchemy` preserva o dourado. Fontes locais `Geist` e `JetBrains Mono` empacotadas em `public/fonts/` com licenças SIL OFL 1.1 em `THIRD_PARTY_NOTICES.md`. Navegação reinicia a rolagem ao trocar de seção e `Preferências` evita corte da prévia radial (`preferences-layout`).
+- Nova seção **Desenvolvedor / Developer** em PT-BR e EN, com links externos permitidos por allowlist no backend (`open_developer_link`) e versão consultada dinamicamente pela API Tauri (`useAppVersion`).
+- Validação final em 17/12 (após últimas edições): `PASS` para `tsc --noEmit`, `26/26` testes frontend (`tests/branding.test.ts` incluso), build Vite (`67` módulos), `cargo fmt --check`, `cargo check --locked`, `28/28` testes Rust, `cargo clippy --locked --all-targets -- -D warnings`, build Tauri NSIS (`2.43 MiB`, SHA-256 `899C1484D04CA066AB3517A3FE2012DA6A2E9454D01CF847E46F69BBD10F343E`) e `node scripts/check-windows-icons.mjs` (`6/6` frames ICO no `orbit-actions.exe` e no setup NSIS).
+- Limitações conhecidas mantidas: MSI `BLOCKED` pelo sufixo alfanumérico `alpha.1` incompatível com o WiX (versão mantida); LinkedIn retornou HTTP 999 à consulta automatizada (URL conferida no portfólio); ciclo completo de instalação/desinstalação NSIS desta nova build permanece `NOT RUN` até a próxima janela de release.
 
 ## 1. Resumo da Sincronização e Ambiente
 
