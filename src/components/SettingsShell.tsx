@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import type { PlatformCapabilities, SettingsSection } from "../core/types";
-import { OrbitSigil } from "./OrbitSigil";
+import type { DeveloperLanguage, PlatformCapabilities, SettingsSection } from "../core/types";
+import { OrbitBrandLogo } from "./OrbitBrandLogo";
 
 interface SettingsShellProps {
   activeSection: SettingsSection;
   onSelectSection: (section: SettingsSection) => void;
-  silent: boolean;
+  developerLanguage: DeveloperLanguage;
   capabilities: PlatformCapabilities;
   saveNotice: string | null;
   onOpenOverlayTest: () => void;
@@ -36,6 +36,11 @@ const SECTION_META: Record<
     navLabel: "Sobre",
     title: "Sobre o Orbit Actions",
     subtitle: "Informações verificadas da versão, licença, identidade visual e arquitetura.",
+  },
+  developer: {
+    navLabel: "Desenvolvedor",
+    title: "Desenvolvedor",
+    subtitle: "Autoria, canais oficiais e informações do projeto Orbit Actions.",
   },
 };
 
@@ -85,29 +90,49 @@ function NavIcon({ section }: { section: SettingsSection }) {
           <path d="M12 8h.01" />
         </svg>
       );
+    case "developer":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20z" />
+        </svg>
+      );
   }
 }
 
 export function SettingsShell({
   activeSection,
   onSelectSection,
-  silent,
+  developerLanguage,
   capabilities,
   saveNotice,
   onOpenOverlayTest,
   onOpenOnboarding,
   children,
 }: SettingsShellProps) {
-  const meta = SECTION_META[activeSection];
-  const primarySections: SettingsSection[] = ["ring", "activation", "preferences", "about"];
+  const developerMeta =
+    developerLanguage === "en-US"
+      ? {
+          navLabel: "Developer",
+          title: "Developer",
+          subtitle: "Authorship, official channels, and Orbit Actions project information.",
+        }
+      : SECTION_META.developer;
+  const meta = activeSection === "developer" ? developerMeta : SECTION_META[activeSection];
+  const primarySections: SettingsSection[] = [
+    "ring",
+    "activation",
+    "preferences",
+    "about",
+    "developer",
+  ];
 
   return (
     <div className="orbit-shell">
       <aside className="orbit-sidebar" aria-label="Navegação de configurações">
         <div className="orbit-sidebar-top">
           <div className="orbit-brand">
-            <OrbitSigil size={36} simplified={silent} />
-            <span className="orbit-brand-name">Orbit Actions</span>
+            <OrbitBrandLogo height={44} className="orbit-brand-logo" />
           </div>
 
           <nav className="orbit-nav" aria-label="Seções principais">
@@ -120,7 +145,11 @@ export function SettingsShell({
                 onClick={() => onSelectSection(section)}
               >
                 <NavIcon section={section} />
-                <span>{SECTION_META[section].navLabel}</span>
+                <span>
+                  {section === "developer"
+                    ? developerMeta.navLabel
+                    : SECTION_META[section].navLabel}
+                </span>
               </button>
             ))}
           </nav>
@@ -180,8 +209,8 @@ export function SettingsShell({
           </div>
         </header>
 
-        <main className="orbit-scroll-area" id="orbit-main-content">
-          <div className="surface-enter" key={activeSection}>
+        <main className="orbit-scroll-area" id="orbit-main-content" key={activeSection}>
+          <div className="surface-enter">
             {children}
           </div>
         </main>

@@ -2,11 +2,18 @@
 
 > **Your actions. Within reach.**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/assets/brand/orbit-actions-transparent.png" width="360">
+  <img alt="Official Orbit Actions logo" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
+</picture>
+
+[Brand assets and icon generation](docs/BRANDING.md)
+
 [Português (Brasil)](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-![Stage](https://img.shields.io/badge/stage-v0.2.0--alpha.1-AEBBC9?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-20252C?style=flat-square)
-![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-2A3039?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.2.0--alpha.1-A78BFA?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
+![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
 [![Windows CI](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml)
 
@@ -27,11 +34,12 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 ## Features (`v0.2.0-alpha.1`)
 
 - **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly), configurable `4` (`90°`), `6` (`60°`), or `8` (`45°`) orbital positions, non-destructive `slotArchive`, and full keyboard navigation (`Arrow` keys, `Home`, `End`, `1–8`, `Esc`).
-- **Desktop Settings Window (`Configurações...`):** on-demand Tauri window (`1120 × 760 px`) accessed from the system tray with four sections:
+- **Desktop Settings Window (`Configurações...`):** on-demand Tauri window (`1120 × 760 px`) accessed from the system tray with five sections:
   - **Meu anel:** interactive `360 × 360 px` preview, slot reordering, `4/6/8` layout selector, `Testar 380 px` modal, action inspector (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), built-in local SVG icon picker, and sanitized custom icon upload.
   - **Ativação:** configurable trigger method (`Teclado`, `Mouse`, `Ambos`), dynamic global keyboard shortcut (`Ctrl + Alt + Space` default), mouse trigger selection (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), adjustable hold threshold (`120–600 ms`) & drag tolerance (`4–32 px`), cancellation rules, and interactive hold test pad.
   - **Preferências:** live **Lunar** / **Alchemy** themes, independent **Silent** mode, **Reduzir movimento**, slot labels, radial opacity (`0.1–1.0`), adaptive monitor/DPI preview (`100%`, `125%`, `150%`), synchronized Windows autostart, and optional 4-step offline **Onboarding**.
-  - **Sobre:** verified metadata and static **Orbit Sigil** showcase.
+  - **Sobre:** verified metadata and the official Orbit Actions logo.
+  - **Desenvolvedor / Developer:** portfolio, verified author profile, project links, and a PT-BR/English page language switch.
 - **Native Windows Input & Focus Preservation:** mouse-only Win32 `WH_MOUSE_LL` hook with `SendInput` replay so quick right-clicks (`< 240 ms`) and right-drags (`> 10 px`) behave natively, plus foreground `HWND` capture & focus restoration before sending keyboard chords.
 - **System Integration:** single-instance guard (`CreateMutexW`), windowless GUI release binary, atomic local JSON persistence, and optional per-user Windows startup (`HKCU\...\Run` with silent `--autostart`).
 
@@ -69,7 +77,7 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for Windows NSIS setup, SHA-256
 ## Current Limitations (`v0.2.0-alpha.1`)
 
 - Windows-only (`x86_64`) in this alpha stage.
-- UI strings are currently in Brazilian Portuguese (`pt-BR`); full English (`en-US`) localization is planned on the [ROADMAP.md](ROADMAP.md).
+- Most UI strings are currently in Brazilian Portuguese (`pt-BR`); the Developer page also supports English (`en-US`). Broader English localization remains planned on the [ROADMAP.md](ROADMAP.md).
 - Alpha binaries are currently **unsigned** (Windows SmartScreen may display an unrecognized publisher warning), and `.msi` packages are omitted while product versions carry `-alpha.1` pre-release suffixes.
 - Interactive live-desktop validation across multi-monitor/DPI setups and the NSIS installer wizard is tracked in [docs/TESTING.md](docs/TESTING.md).
 
@@ -83,5 +91,20 @@ Orbit Actions is licensed under the **Apache License, Version 2.0** ([LICENSE](L
 
 ## Credits
 
-Created and maintained by **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)).  
-Visual identity defined in [DESIGN.md](DESIGN.md) (**Saturn Design System**).
+Created and maintained by **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)).
+
+Developer identity: [toliveiralima.dev](https://toliveiralima.pages.dev/).
+
+Professional email: [toliveiralima.dev@outlook.com](mailto:toliveiralima.dev@outlook.com) · [LinkedIn](https://www.linkedin.com/in/thiagooliveiralima94/).
+
+Visual identity defined in [DESIGN.md](DESIGN.md) (**Saturn Design System**) and [docs/BRANDING.md](docs/BRANDING.md).
+
+## Developer
+
+Orbit Actions is developed by **Thiago Oliveira Lima**, an independent developer working across software engineering, industrial experience, automation, and open source.
+
+- Portfolio: [toliveiralima.pages.dev](https://toliveiralima.pages.dev/)
+- GitHub: [github.com/toliveiralima](https://github.com/toliveiralima)
+- Orbit Actions source: [github.com/toliveiralima/orbit-actions](https://github.com/toliveiralima/orbit-actions)
+- Report an issue: [github.com/toliveiralima/orbit-actions/issues](https://github.com/toliveiralima/orbit-actions/issues)
+- License: [Apache License 2.0](LICENSE)

@@ -1,31 +1,24 @@
-import { OrbitSigil } from "./OrbitSigil";
-
-interface AboutPanelProps {
-  silent: boolean;
-}
+import { useAppVersion } from "../core/useAppVersion";
+import { OrbitBrandLogo } from "./OrbitBrandLogo";
 
 /**
  * AboutPanel — Displays exclusively verified repository metadata from package.json,
  * LICENSE, DESIGN.md, and docs/STATUS.md.
  */
-export function AboutPanel({ silent }: AboutPanelProps) {
+export function AboutPanel() {
+  const { version, error } = useAppVersion();
+
   return (
     <div className="settings-two-col">
       <section className="panel" aria-label="Informações do aplicativo">
-        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16 }}>
-          <OrbitSigil size={68} simplified={silent} />
-          <div>
-            <h2 className="panel-title" style={{ fontSize: 18 }}>
-              Orbit Actions
-            </h2>
-            <p className="panel-desc">Your actions. Within reach.</p>
-          </div>
+        <div className="about-brand">
+          <OrbitBrandLogo height={68} />
         </div>
 
         <div className="form-stack" style={{ gap: 10 }}>
           <div className="meta-inline">
             <strong>Versão:</strong>
-            <span className="mono-tabular">v0.2.0-alpha.1</span>
+            <span className="mono-tabular">v{version}</span>
           </div>
           <div className="meta-inline">
             <strong>Autor:</strong>
@@ -47,6 +40,11 @@ export function AboutPanel({ silent }: AboutPanelProps) {
             <strong>Design System:</strong>
             <span>Saturn Design System (Lunar, Alchemy e modo Silent)</span>
           </div>
+          {error && (
+            <span className="developer-version-error" role="status">
+              Não foi possível consultar a versão do aplicativo: {error}
+            </span>
+          )}
         </div>
 
         <hr className="hairline-divider" />
@@ -60,34 +58,13 @@ export function AboutPanel({ silent }: AboutPanelProps) {
         </div>
       </section>
 
-      <section className="panel" aria-label="Identidade visual Orbit Sigil">
-        <h2 className="panel-title">Identidade visual — Orbit Sigil</h2>
-        <p className="panel-desc" style={{ marginBottom: 16 }}>
-          Variantes vetoriais locais em 16 px, 28 px e 40 px para bandeja do sistema, barra de
-          título e ícone do aplicativo (sem animações contínuas).
+      <section className="panel" aria-label="Identidade do aplicativo">
+        <h2 className="panel-title">Identidade visual</h2>
+        <p className="panel-desc">
+          Logotipo oficial do Orbit Actions e recorte fiel do Saturno renderizados com transparência
+          real na interface, no favicon, na bandeja, no executável e no instalador, preservando os
+          arquivos originais do portfólio no repositório.
         </p>
-
-        <div className="sigil-showcase">
-          <div className="sigil-sample">
-            <OrbitSigil size={16} simplified />
-            <span className="field-hint mono-tabular">16 px · Bandeja</span>
-          </div>
-          <div className="sigil-sample">
-            <OrbitSigil size={28} simplified={silent} />
-            <span className="field-hint mono-tabular">28 px · Interface</span>
-          </div>
-          <div className="sigil-sample">
-            <OrbitSigil size={40} simplified={silent} />
-            <span className="field-hint mono-tabular">40 px · Ícone</span>
-          </div>
-          <div className="sigil-sample">
-            <OrbitSigil size={40} simplified monochrome />
-            <span className="field-hint mono-tabular">40 px · Mono</span>
-          </div>
-        </div>
-
-        <hr className="hairline-divider" />
-
         <div className="form-stack" style={{ gap: 6 }}>
           <span className="field-label">Ordem ergonômica preservada (8 posições)</span>
           <span className="field-hint">

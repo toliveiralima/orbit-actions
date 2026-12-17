@@ -2,6 +2,13 @@
 
 > **Your actions. Within reach.**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="src/assets/brand/orbit-actions-transparent.png" width="360">
+  <img alt="Logotipo oficial do Orbit Actions" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
+</picture>
+
+[Identidade visual e geração dos ícones](docs/BRANDING.md)
+
 [English](README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
 
 Um lançador radial de ações gratuito e open source para Windows, criado para agilizar fluxos de trabalho, reduzir cliques desnecessários e aumentar a produtividade diária.
@@ -21,11 +28,12 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 ## Funcionalidades Reais (`v0.2.0-alpha.1`)
 
 - **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
-- **Janela de Configurações Desktop (`Configurações...`):** aberta sob demanda pela bandeja do sistema (`1120 × 760 px`) com quatro seções:
+- **Janela de Configurações Desktop (`Configurações...`):** aberta sob demanda pela bandeja do sistema (`1120 × 760 px`) com cinco seções:
   - **Meu anel:** prévia interativa de `360 × 360 px`, reordenação horária/anti-horária, alternância `4/6/8` posições, modal `Testar 380 px`, inspetor de ações (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), biblioteca local de ícones SVG e upload sanitizado de ícone personalizado.
   - **Ativação:** escolha entre `Teclado`, `Mouse` ou `Ambos`, atalho global dinâmico (padrão `Ctrl + Alt + Espaço`), botão de mouse configurável (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), limiar (`120–600 ms`), tolerância de arraste (`4–32 px`), regras de cancelamento e área de teste segura.
   - **Preferências:** temas **Lunar** (padrão) e **Alchemy**, modo independente **Silent**, **Reduzir movimento**, rótulos nos slots, opacidade (`0.1–1.0`), simulador de posicionamento adaptativo (`100%`, `125%`, `150%`), inicialização automática sincronizada com o Windows e **Onboarding** opcional em 4 etapas.
-  - **Sobre:** metadados verificados e vitrine estática do **Orbit Sigil**.
+  - **Sobre:** metadados verificados e logotipo oficial do Orbit Actions.
+  - **Desenvolvedor / Developer:** autoria, canais oficiais, links do projeto e alternância de idioma PT-BR/EN.
 - **Ativação e Restauração de Foco no Windows:** hook `WH_MOUSE_LL` exclusivo de mouse com replay `SendInput` (preservando cliques rápidos e arrastes nativos do botão direito), captura e restauração da janela ativa (`HWND`) antes de enviar atalhos de teclado.
 - **Integração Windows:** trava de instância única (`CreateMutexW`), binário GUI sem console, persistência atômica local em JSON e inicialização opcional por usuário (`HKCU\...\Run` com `--autostart` silencioso).
 
@@ -48,9 +56,11 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 - **Sistema suportado:** Windows 10 (1803+) ou Windows 11 (64 bits) com WebView2 Runtime. *(Outros sistemas operacionais ainda não são suportados nem testados.)*
 - **Guias técnicos:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md) e [docs/RELEASE.md](docs/RELEASE.md).
-- **Limitações atuais (`v0.2.0-alpha.1`):** suporte exclusivo ao Windows (`x86_64`); interface em `pt-BR` (tradução `en-US` prevista no [ROADMAP.md](ROADMAP.md)); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.1`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
+- **Limitações atuais (`v0.2.0-alpha.1`):** suporte exclusivo ao Windows (`x86_64`); a maior parte da interface permanece em `pt-BR` (a página Desenvolvedor também oferece `en-US`); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.1`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
 
 ## Licença e Créditos
 
 - **Licença:** **Apache License 2.0** ([LICENSE](LICENSE) | [NOTICE](NOTICE) | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **Autor e mantenedor:** **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)).
+- **Portfólio:** [toliveiralima.pages.dev](https://toliveiralima.pages.dev/) · **E-mail:** [toliveiralima.dev@outlook.com](mailto:toliveiralima.dev@outlook.com) · [LinkedIn](https://www.linkedin.com/in/thiagooliveiralima94/).
+- **Projeto:** [Código-fonte](https://github.com/toliveiralima/orbit-actions) · [Reportar problemas](https://github.com/toliveiralima/orbit-actions/issues) · [Identidade visual](docs/BRANDING.md).

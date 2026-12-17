@@ -1,6 +1,22 @@
 # Testing & Verification
 
-Every check is reported strictly as `PASS`, `FAIL`, `NOT RUN`, or `BLOCKED` based on observed execution after the latest code edit (`v0.2.0-alpha.1`).
+## Branding & portfolio identity review · 2026-12-17
+
+The checks below apply to the branding, portfolio alignment, and Developer page update integrated on `main`. The numbered sections underneath describe the earlier `v0.2.0-alpha.1` release baseline.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Frontend | PASS | `tsc --noEmit` (0 errors), `26/26` unit tests (`tests/branding.test.ts` included), Vite production build (`67` modules) |
+| Rust | PASS | `cargo fmt --check`, `cargo check --locked`, `28/28` tests, `cargo clippy --locked --all-targets -- -D warnings` |
+| Native Windows bundle & embedded icons | PASS | `tauri build --bundles nsis` generated `orbit-actions.exe` and `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` (`2.43 MiB`); `node scripts/check-windows-icons.mjs` verified all `6/6` transparent ICO frames in both binaries |
+| Brand asset integrity | PASS | Official portfolio PNG (`D96B76E7...`) and SVG (`E0136BA9...`) SHA-256 hashes match the portfolio unchanged |
+| Browser | PASS | Lunar and Alchemy, PT-BR and English, seven keyboard-focusable links, no horizontal overflow across Settings sections at 705, 820, 980, 1101, 1120 and 1366 px with simulated 100%, 125%, 150% and 200% scales |
+| External destinations | PASS | Portfolio, GitHub profile, repository, issues and license returned HTTP 200 |
+| LinkedIn availability | BLOCKED | HTTP 999 for automated request. Profile URL matches the portfolio. |
+| MSI | BLOCKED | WiX requires a numeric prerelease identifier. The version remains unchanged. |
+| Full install/uninstall cycle, mail client, physical mouse gestures, screen reader and multi-monitor testing | NOT RUN | Not repeated for this branding update |
+
+## Historical release baseline · v0.2.0-alpha.1
 
 ---
 
@@ -56,7 +72,7 @@ Because `WH_MOUSE_LL` ignores injected synthetic events (`LLMHF_INJECTED`) by se
 
 | Interactive Check | State | Scope |
 | :--- | :---: | :--- |
-| System Tray (`Orbit Sigil`) & Settings Window | **NOT RUN** | Tray menu (`Abrir menu radial`, `Configurações...`, `Tema: Lunar/Alchemy`, `Silent`, `Iniciar com o Windows`, `Sair`) and on-demand `settings` window opening/closing. |
+| System Tray (official Orbit Actions mark) & Settings Window | **NOT RUN** | Tray icon and menu (`Abrir menu radial`, `Configurações...`, `Tema: Lunar/Alchemy`, `Silent`, `Iniciar com o Windows`, `Sair`) and on-demand `settings` window opening/closing. |
 | Quick Right-Click (`< 240 ms`) & Right-Drag (`> 10 px`) | **NOT RUN** | Native Windows context menu and drag-selection preserved via `SendInput` replay. |
 | Mouse Activation Modes (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`) | **NOT RUN** | Opening under cursor, sliding across 4/6/8 sectors, releasing to execute, Safe Center cancel. |
 | Global Keyboard Shortcut & Ring Navigation | **NOT RUN** | `Ctrl + Alt + Space` (and custom shortcuts via `update_global_shortcut`), `Arrows`/`Home`/`End`/`1–8`/`Esc`. |

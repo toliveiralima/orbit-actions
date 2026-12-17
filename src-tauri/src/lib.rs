@@ -517,6 +517,15 @@ fn open_settings(app: AppHandle) -> Result<(), String> {
     open_settings_window(&app)
 }
 
+#[tauri::command]
+fn open_developer_link(destination: String, url: String) -> Result<(), String> {
+    let allowed_url = actions::developer_link_target(&destination)?;
+    if url != allowed_url {
+        return Err("O endereço não corresponde ao destino oficial.".to_string());
+    }
+    actions::open_developer_link(&destination)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if !autostart::acquire_single_instance() {
@@ -722,7 +731,8 @@ pub fn run() {
             get_autostart_enabled,
             set_autostart_enabled,
             update_global_shortcut,
-            open_settings
+            open_settings,
+            open_developer_link
         ])
         .run(tauri::generate_context!())
         .expect("error while running Orbit Actions");

@@ -19,6 +19,19 @@ pub struct CustomActionRequest {
     pub enabled: bool,
 }
 
+pub fn developer_link_target(destination: &str) -> Result<&'static str, String> {
+    match destination {
+        "portfolio" => Ok("https://toliveiralima.pages.dev/"),
+        "github" => Ok("https://github.com/toliveiralima"),
+        "email" => Ok("mailto:toliveiralima.dev@outlook.com"),
+        "linkedin" => Ok("https://www.linkedin.com/in/thiagooliveiralima94/"),
+        "source" => Ok("https://github.com/toliveiralima/orbit-actions"),
+        "issues" => Ok("https://github.com/toliveiralima/orbit-actions/issues"),
+        "license" => Ok("https://github.com/toliveiralima/orbit-actions/blob/main/LICENSE"),
+        _ => Err("Destino de link externo não permitido.".to_string()),
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -526,7 +539,7 @@ mod platform {
         }
     }
 
-    fn shell_open(target: &str) -> Result<(), String> {
+    pub(super) fn shell_open(target: &str) -> Result<(), String> {
         let open_w = to_wide("open");
         let target_w = to_wide(target);
         let res = unsafe {
@@ -683,6 +696,10 @@ mod platform {
             other => Err(format!("Tipo de ação não suportado: {other}")),
         }
     }
+
+    pub fn open_developer_link(destination: &str) -> Result<(), String> {
+        shell_open(super::developer_link_target(destination)?)
+    }
 }
 
 #[cfg(not(windows))]
@@ -694,17 +711,39 @@ mod platform {
     pub fn perform_ring_action(_req: &CustomActionRequest) -> Result<(), String> {
         Ok(())
     }
+
+    pub fn open_developer_link(_destination: &str) -> Result<(), String> {
+        Err("A abertura externa de links só está disponível no Windows.".to_string())
+    }
 }
 
-pub use platform::{capture_foreground_target, perform_ring_action};
+pub use platform::{capture_foreground_target, open_developer_link, perform_ring_action};
 
 #[cfg(test)]
 mod tests {
     use super::{
-        expand_safe_windows_env, parse_shortcut_chord, resolve_safe_url_from_clipboard,
-        resolve_safe_url_with_fallback, validate_and_split_custom_command,
-        validate_explicit_http_url,
+        developer_link_target, expand_safe_windows_env, parse_shortcut_chord,
+        resolve_safe_url_from_clipboard, resolve_safe_url_with_fallback,
+        validate_and_split_custom_command, validate_explicit_http_url,
     };
+
+    #[test]
+    fn developer_links_are_limited_to_official_destinations() {
+        assert_eq!(
+            developer_link_target("portfolio").unwrap(),
+            "https://toliveiralima.pages.dev/"
+        );
+        assert_eq!(
+            developer_link_target("linkedin").unwrap(),
+            "https://www.linkedin.com/in/thiagooliveiralima94/"
+        );
+        assert_eq!(
+            developer_link_target("email").unwrap(),
+            "mailto:toliveiralima.dev@outlook.com"
+        );
+        assert!(developer_link_target("https://example.com").is_err());
+        assert!(developer_link_target("portfolio?next=https://example.com").is_err());
+    }
 
     #[test]
     fn accepts_valid_http_and_https_urls() {
