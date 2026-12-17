@@ -7,11 +7,12 @@
 
 ## Option 1: Install via Windows NSIS Setup (Pre-release)
 
-1. Download `Orbit Actions_0.2.0-alpha.2_x64-setup.exe` and `SHA256SUMS.txt` from the GitHub Release page (once published).
+1. Download `Orbit.Actions_0.2.0-alpha.2_x64-setup.exe` and `SHA256SUMS.txt` from [the v0.2.0-alpha.2 release](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.2).
 2. Verify the SHA-256 checksum in PowerShell before running:
    ```powershell
-   Get-FileHash ".\Orbit Actions_0.2.0-alpha.2_x64-setup.exe" -Algorithm SHA256
+   Get-FileHash ".\Orbit.Actions_0.2.0-alpha.2_x64-setup.exe" -Algorithm SHA256
    ```
+   Compare the hash with the installer entry in `SHA256SUMS.txt`. GitHub may replace spaces in the original file name with dots. If the hashes differ, stop and do not run the installer.
 3. **Unsigned Alpha Notice (Windows SmartScreen):** alpha builds do not currently carry a commercial or foundation code-signing certificate. Windows SmartScreen may display an unrecognized publisher warning on first run. Do **not** disable Windows security protections globally.
 4. Follow the installer wizard. Orbit Actions installs without requiring administrator privileges for per-user operation.
 

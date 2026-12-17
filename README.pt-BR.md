@@ -11,7 +11,9 @@
 
 [English](README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
 
-Um lançador radial de ações gratuito e open source para Windows, criado para agilizar fluxos de trabalho, reduzir cliques desnecessários e aumentar a produtividade diária.
+O Orbit Actions é um menu radial de código aberto para Windows 10 e 11 (x64). Pressione `Ctrl + Alt + Espaço` para abrir o menu. Na configuração padrão, Copiar fica no topo e Colar fica na parte inferior. Use `Esc` para cancelar.
+
+[Instalação e compilação](docs/INSTALLATION.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Como contribuir](CONTRIBUTING.md)
 
 ---
 

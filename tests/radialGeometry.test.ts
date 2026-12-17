@@ -78,3 +78,14 @@ test("clampOverlayPosition clamps edges, corners, and high-DPI scales cleanly", 
   assert.equal(bottomRightScaled.originX, 1920 - 570 - 12);
   assert.equal(bottomRightScaled.originY, 1080 - 570 - 12);
 });
+
+test("slot centers still select the same action on a monitor left of the primary display", () => {
+  for (const count of [4, 6, 8] as const) {
+    for (const [index, angle] of getSlotAngles(count).entries()) {
+      const radians = angle * Math.PI / 180;
+      const x = -960 + 136 * Math.cos(radians);
+      const y = 540 + 136 * Math.sin(radians);
+      assert.equal(resolveSlotIndexAtPoint(x, y, -960, 540, 74, 195, count), index);
+    }
+  }
+});
