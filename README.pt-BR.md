@@ -25,7 +25,7 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 ---
 
-## Funcionalidades Reais (`v0.2.0-alpha.1`)
+## Funcionalidades Reais (`v0.2.0-alpha.2`)
 
 - **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
 - **Janela de Configurações Desktop (`Configurações...`):** aberta sob demanda pela bandeja do sistema (`1120 × 760 px`) com cinco seções:
@@ -56,7 +56,7 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 - **Sistema suportado:** Windows 10 (1803+) ou Windows 11 (64 bits) com WebView2 Runtime. *(Outros sistemas operacionais ainda não são suportados nem testados.)*
 - **Guias técnicos:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md) e [docs/RELEASE.md](docs/RELEASE.md).
-- **Limitações atuais (`v0.2.0-alpha.1`):** suporte exclusivo ao Windows (`x86_64`); a maior parte da interface permanece em `pt-BR` (a página Desenvolvedor também oferece `en-US`); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.1`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
+- **Limitações atuais (`v0.2.0-alpha.2`):** suporte exclusivo ao Windows (`x86_64`); a maior parte da interface permanece em `pt-BR` (a página Desenvolvedor também oferece `en-US`); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.x`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
 
 ## Licença e Créditos
 

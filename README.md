@@ -11,7 +11,7 @@
 
 [Português (Brasil)](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-![Stage](https://img.shields.io/badge/stage-v0.2.0--alpha.1-A78BFA?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.2.0--alpha.2-A78BFA?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -31,7 +31,7 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 
 ---
 
-## Features (`v0.2.0-alpha.1`)
+## Features (`v0.2.0-alpha.2`)
 
 - **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly), configurable `4` (`90°`), `6` (`60°`), or `8` (`45°`) orbital positions, non-destructive `slotArchive`, and full keyboard navigation (`Arrow` keys, `Home`, `End`, `1–8`, `Esc`).
 - **Desktop Settings Window (`Configurações...`):** on-demand Tauri window (`1120 × 760 px`) accessed from the system tray with five sections:
@@ -74,11 +74,11 @@ See [docs/INSTALLATION.md](docs/INSTALLATION.md) for Windows NSIS setup, SHA-256
 - **Scoped Capabilities & CSP:** Tauri capabilities are limited to `["radial", "settings"]` and CSP restricts scripts, styles, fonts, and IPC connections.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
-## Current Limitations (`v0.2.0-alpha.1`)
+## Current Limitations (`v0.2.0-alpha.2`)
 
 - Windows-only (`x86_64`) in this alpha stage.
 - Most UI strings are currently in Brazilian Portuguese (`pt-BR`); the Developer page also supports English (`en-US`). Broader English localization remains planned on the [ROADMAP.md](ROADMAP.md).
-- Alpha binaries are currently **unsigned** (Windows SmartScreen may display an unrecognized publisher warning), and `.msi` packages are omitted while product versions carry `-alpha.1` pre-release suffixes.
+- Alpha binaries are currently **unsigned** (Windows SmartScreen may display an unrecognized publisher warning), and `.msi` packages are omitted while product versions carry `-alpha.x` pre-release suffixes.
 - Interactive live-desktop validation across multi-monitor/DPI setups and the NSIS installer wizard is tracked in [docs/TESTING.md](docs/TESTING.md).
 
 ## Contributing & Community

@@ -39,4 +39,4 @@ Registro objetivo das decisões aprovadas e das definições em aberto.
 ## Decisões Pendentes
 
 - **IDE JetBrains (pós-PoC):** avaliar instalação única de **RustRover** (licença gratuita **Non-Commercial** ou Educational Pack caso válido).
-- **Próxima prerelease (pós-`v0.2.0-alpha.1`):** após validação visual final e decisão de versão (`v0.2.0-alpha.2` ou `v0.3.0-alpha.1`), criar nova tag e draft prerelease com a identidade visual atualizada.
+- **Publicação final da Draft Prerelease (`v0.2.0-alpha.2`):** após validação visual e teste ao vivo do instalador NSIS gerado pelo GitHub Actions, aprovar a remoção do status `draft` na página de Releases do GitHub.
