@@ -7,10 +7,10 @@
 
 ## Option 1: Install via Windows NSIS Setup (Pre-release)
 
-1. Download `Orbit Actions_0.2.0-alpha.1_x64-setup.exe` and `SHA256SUMS.txt` from the GitHub Release page (once published).
+1. Download `Orbit Actions_0.2.0-alpha.2_x64-setup.exe` and `SHA256SUMS.txt` from the GitHub Release page (once published).
 2. Verify the SHA-256 checksum in PowerShell before running:
    ```powershell
-   Get-FileHash ".\Orbit Actions_0.2.0-alpha.1_x64-setup.exe" -Algorithm SHA256
+   Get-FileHash ".\Orbit Actions_0.2.0-alpha.2_x64-setup.exe" -Algorithm SHA256
    ```
 3. **Unsigned Alpha Notice (Windows SmartScreen):** alpha builds do not currently carry a commercial or foundation code-signing certificate. Windows SmartScreen may display an unrecognized publisher warning on first run. Do **not** disable Windows security protections globally.
 4. Follow the installer wizard. Orbit Actions installs without requiring administrator privileges for per-user operation.
@@ -27,9 +27,9 @@ npm.cmd run tauri build -- --bundles nsis
 
 Outputs:
 - Standalone windowless GUI executable: `src-tauri\target\release\orbit-actions.exe`
-- Windows NSIS installer: `src-tauri\target\release\bundle\nsis\Orbit Actions_0.2.0-alpha.1_x64-setup.exe`
+- Windows NSIS installer: `src-tauri\target\release\bundle\nsis\Orbit Actions_0.2.0-alpha.2_x64-setup.exe`
 
-*(Note: `.msi` bundling via WiX is omitted on `-alpha.1` pre-releases because Windows Installer requires numeric `major.minor.patch` product versions without pre-release suffixes.)*
+*(Note: `.msi` bundling via WiX is omitted on `-alpha.x` pre-releases because Windows Installer requires numeric `major.minor.patch` product versions without pre-release suffixes.)*
 
 ## Usage, Settings & Autostart
 
