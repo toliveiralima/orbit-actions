@@ -57,5 +57,32 @@ jobs:
         working-directory: src-tauri
         run: cargo test
 
-      - name: Build windowless Tauri binary
-        run: npx tauri build --no-bundle
+      - name: Build Windows NSIS installer
+        run: npx tauri build --bundles nsis
+
+      - name: Verify NSIS install and uninstall
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Test-OrbitInstaller([string]$Setup) {
+            $dir = Join-Path $env:LOCALAPPDATA 'Orbit Actions'
+            if (Test-Path -LiteralPath $dir) { throw "Expected a clean runner" }
+            $process = Start-Process -FilePath $Setup -ArgumentList '/S' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Install failed $($process.ExitCode)" }
+            $exe = Join-Path $dir 'orbit-actions.exe'
+            $remove = Join-Path $dir 'uninstall.exe'
+            foreach ($file in @($exe, $remove)) {
+              if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file" }
+            }
+            $process = Start-Process -FilePath $remove -ArgumentList '/S' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Uninstall failed $($process.ExitCode)" }
+            for ($i = 0; $i -lt 30 -and (Test-Path -LiteralPath $dir); $i++) {
+              Start-Sleep -Seconds 1
+            }
+            if (Test-Path -LiteralPath $dir) { throw "Installation directory still present" }
+            Write-Host "Installed and removed $Setup"
+          }
+          $setups = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis' -File -Filter '*-setup.exe')
+          if ($setups.Count -ne 1) { throw "Expected exactly one NSIS installer" }
+          Test-OrbitInstaller $setups[0].FullName
