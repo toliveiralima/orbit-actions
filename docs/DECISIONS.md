@@ -35,8 +35,9 @@ Registro objetivo das decisões aprovadas e das definições em aberto.
 | 2026-12-17 | Identidade Oficial e Página do Desenvolvedor | Usar os arquivos originais do portfólio (`Orbit Actions` PNG em fundo `#000000` e wordmark pessoal SVG), gerar ícones Tauri de um recorte fiel do Saturno e incluir uma seção `Desenvolvedor / Developer`; abrir destinos externos por comando nativo com allowlist. | Preserva os originais aprovados, evita dependências externas, não cria URLs ou ativos vetoriais inexistentes e restringe a navegação externa sem permissões de plugin globais. |
 | 2026-12-17 | Transparência das marcas | Usar variantes transparentes na interface, documentação, favicon e ícones nativos. Preservar os originais do portfólio. | A revisão do proprietário substitui a orientação anterior de fundo preto. A página Desenvolvedor agrupa links por finalidade e separa autoria e projeto com divisores. |
 | 2026-12-17 | Identidade compartilhada com o portfólio | Lunar adota a paleta neutra e violeta do site. Geist e JetBrains Mono locais nos dois temas. Alchemy preserva o dourado. | Manter a identidade do autor, a leitura offline e a geometria do menu radial. |
+| 2026-12-17 | Publicação da Prerelease `v0.2.0-alpha.2` | Publicar `v0.2.0-alpha.2` no GitHub (`isDraft: false`, `isPrerelease: true`) com build reproduzível do GitHub Actions (run `50012108411`) e `SHA256SUMS.txt` após autorização explícita do proprietário. | Disponibiliza a nova identidade visual transparente, alinhamento ao portfólio, fontes offline e página Desenvolvedor. |
 
 ## Decisões Pendentes
 
 - **IDE JetBrains (pós-PoC):** avaliar instalação única de **RustRover** (licença gratuita **Non-Commercial** ou Educational Pack caso válido).
-- **Publicação final da Draft Prerelease (`v0.2.0-alpha.2`):** após validação visual e teste ao vivo do instalador NSIS gerado pelo GitHub Actions, aprovar a remoção do status `draft` na página de Releases do GitHub.
+- **Próximo marco (`v0.2.x` / Beta):** validação interativa multi-monitor/DPI real, internacionalização completa (`en-US` + `pt-BR`) e avaliação de assinatura de código gratuita open source (ex.: SignPath Foundation).

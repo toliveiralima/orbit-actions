@@ -47,7 +47,7 @@ Before publishing a GitHub release (removing draft status), validate interactive
 
 ## 4. Prerelease Status & Release Automation
 
-`v0.2.0-alpha.1` remains published as the previous **Prerelease** at `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.1`. `v0.2.0-alpha.2` is staged via `.github/workflows/release-draft.yml` (push tag `v0.2.0-alpha.2`), which builds the NSIS installer, runs `node scripts/check-windows-icons.mjs`, generates `SHA256SUMS.txt`, and creates a **Draft Prerelease** awaiting live desktop validation and explicit publication approval.
+`v0.2.0-alpha.2` is published on GitHub as a **Prerelease** (`alpha`, `isDraft: false`, `isPrerelease: true`) at `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.2` (built reproducibly via `.github/workflows/release-draft.yml`, run `50012108411`, `Orbit.Actions_0.2.0-alpha.2_x64-setup.exe` `2,554,306` bytes, SHA-256 `4d28db96e2a3de060e444f58cd4c0fcc50f9da764c90bfb17a9d659b7aa2712e`, with `SHA256SUMS.txt` attached). `v0.2.0-alpha.1` remains available as the prior prerelease.
 
 Commands used to stage and publish the prerelease:
 
