@@ -1,3 +1,4 @@
+import { ActionLibrary } from "./ActionLibrary";
 import { getActionTypeLabel, validateActionConfig } from "../core/actionValidation";
 import { createDefaultSlots } from "../core/configStore";
 import { isNativeSupportedActionId } from "../core/platformAdapter";
@@ -146,6 +147,7 @@ export function ActionInspector({
 
       <div className="form-stack">
         <div className="field">
+          <ActionLibrary slot={slot} position={slotIndex + 1} apply={onChange} />
           <label className="field-label" htmlFor="action-type-select">
             Tipo de ação
           </label>

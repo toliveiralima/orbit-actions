@@ -82,6 +82,8 @@ export function App() {
   const [pointerPos, setPointerPos] = useState<CursorPayload | null>(null);
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
+  const revision = useRef(0);
+  const writes = useRef(Promise.resolve());
   const saveTimerRef = useRef<number | null>(null);
 
   // Sync window mode, theme, and reduced-motion attributes on document root
@@ -137,27 +139,41 @@ export function App() {
   const handleUpdateConfig = useCallback(
     (next: OrbitConfigV1, notice?: string) => {
       setConfig(next);
+      const version = ++revision.current;
+      setSaveNotice(null);
+      const report = (ok: boolean) => {
+        if (version !== revision.current) return;
+        if (ok) flashNotice(notice);
+        else {
+          if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+          setSaveNotice("Falha ao salvar. Revise os campos e tente editar novamente.");
+        }
+      };
       if (isTauriRuntime()) {
         if (saveTimerRef.current !== null) {
           window.clearTimeout(saveTimerRef.current);
         }
         saveTimerRef.current = window.setTimeout(() => {
-          void saveNativeConfig(next);
+          saveTimerRef.current = null;
+          writes.current = writes.current.then(async () => {
+            if (version === revision.current) report(await saveNativeConfig(next));
+          });
         }, 120);
       } else {
-        persistDemoConfig(next);
+        report(persistDemoConfig(next));
       }
-      flashNotice(notice);
     },
     [flashNotice],
   );
 
   const handleResetDefaults = useCallback(async () => {
+    ++revision.current;
     if (isTauriRuntime()) {
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
         saveTimerRef.current = null;
       }
+      await writes.current;
       const fresh = await resetNativeConfig();
       setConfig(fresh);
       flashNotice("Configurações restauradas para os padrões.");
@@ -279,15 +295,12 @@ export function App() {
         enabled: true,
       };
       const outcome = await dispatchOrbitAction(targetSlot);
-      if (showOverlayModal) {
-        setOverlayModalFeedback(outcome.message);
-      }
       if (outcome.status === "unsupported") {
         return outcome.message;
       }
       return undefined;
     },
-    [showOverlayModal],
+    [],
   );
 
   // Pure frameless transparent overlay mode (native Tauri "radial" window or ?view=radial)
@@ -408,7 +421,7 @@ export function App() {
                 Teste do menu radial (380 × 380 px)
               </h2>
               <p className="panel-desc">
-                Passe o cursor, use as setas ou teclas 1–{config.slotCount}. Clique no centro
+                Simulação sem executar comandos. Use as setas ou teclas 1–{config.slotCount}. Clique no centro
                 seguro ou pressione Esc para cancelar.
               </p>
             </div>
@@ -423,7 +436,9 @@ export function App() {
               openToken={openToken}
               slots={config.slots}
               slotCount={config.slotCount}
-              onExecute={handleOverlayExecute}
+              onExecute={(id, slot) => {
+                setOverlayModalFeedback("Simulação · " + (slot?.label ?? id) + ". Nenhum comando enviado.");
+              }}
               onEditAction={() => {
                 setShowOverlayModal(false);
                 setActiveSection("ring");

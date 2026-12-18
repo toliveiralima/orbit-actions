@@ -41,3 +41,9 @@ Registro objetivo das decisões aprovadas e das definições em aberto.
 
 - **IDE JetBrains (pós-PoC):** avaliar instalação única de **RustRover** (licença gratuita **Non-Commercial** ou Educational Pack caso válido).
 - **Próximo marco (`v0.2.x` / Beta):** validação interativa multi-monitor/DPI real, internacionalização completa (`en-US` + `pt-BR`) e avaliação de assinatura de código gratuita open source (ex.: SignPath Foundation).
+
+## 2026-12-17 — Ações prontas e teste seguro
+
+Em Meu anel, selecione uma posição, escolha uma ação pronta e confirme a substituição. A biblioteca local usa os tipos de ação existentes, sem novos serviços ou migração. O teste de 380 px apenas simula a escolha. A janela real continua executando ações. O aviso de gravação aguarda o resultado da persistência.
+
+Validação manual pendente em Windows: testar busca por “print” e “aba fechada”, cancelar sem modificar a posição, substituir e reabrir as configurações. Simular uma captura sem abrir o recorte, depois testar pelo anel real. Verificar falha de gravação e navegação com teclado em 125% e 150%.
