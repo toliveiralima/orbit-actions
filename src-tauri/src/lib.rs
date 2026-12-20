@@ -67,7 +67,12 @@ struct AppearancePayload {
 fn current_appearance_for(app: &AppHandle) -> AppearancePayload {
     let theme = app
         .try_state::<AppRuntimeState>()
-        .and_then(|st| st.config.lock().ok().map(|cfg| cfg.appearance.theme.clone()))
+        .and_then(|st| {
+            st.config
+                .lock()
+                .ok()
+                .map(|cfg| cfg.appearance.theme.clone())
+        })
         .unwrap_or_else(|| {
             if THEME_IS_ALCHEMY.load(Ordering::SeqCst) {
                 "alchemy".to_string()

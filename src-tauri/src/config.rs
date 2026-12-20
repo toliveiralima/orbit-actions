@@ -621,8 +621,7 @@ pub fn save_workspace_json_to_path(path: &Path, payload: &str) -> Result<(), Str
     let Some(parent) = path.parent() else {
         return Err("Invalid workspace directory path".to_string());
     };
-    fs::create_dir_all(parent)
-        .map_err(|e| format!("Failed to create workspace directory: {e}"))?;
+    fs::create_dir_all(parent).map_err(|e| format!("Failed to create workspace directory: {e}"))?;
 
     let tmp_path = path.with_extension("json.tmp");
     fs::write(&tmp_path, payload.as_bytes())
