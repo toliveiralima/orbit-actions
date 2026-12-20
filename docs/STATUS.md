@@ -2,7 +2,7 @@
 
 **Última atualização:** 2026-12-20
 **Branch principal:** `main` (sincronizada com `origin/main`)
-**Fase atual:** **Release estável `v0.2.0`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0` (NSIS `.exe` + WiX `.msi` + `SHA256SUMS.txt`), com `Windows CI`, `SonarCloud` (`Security: 0 / A`, `Quality Gate: OK`), `CodeRabbit Open Source`, `.github/FUNDING.yml`, validação física Windows (`1–8 PASS`) e candidatura à **SignPath Foundation** enviada.
+**Fase atual:** **Release estável `v0.3.0`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0` (NSIS `.exe` + WiX `.msi` + `SHA256SUMS.txt`), com `Orbit Dial` nativo (`WM_MOUSEWHEEL`), catálogos i18n JSON (`84/84` testes), `30/30` switches acessíveis, `lto = "thin"` / `strip = "symbols"`, `SonarCloud 0 / 0 / 0` (`Quality Gate: OK`), `CodeRabbit`, `.github/FUNDING.yml`, validação física Windows (`1–8 PASS`) e candidatura à **SignPath Foundation** submetida.
 
 ## 0.1. Auditoria pt-BR (`1280×720` e `1366×768`), Acessibilidade e Orçamento (`2026-12-20`)
 
@@ -22,7 +22,7 @@
 - **Release `v0.2.0` & suporte `.msi` (WiX):** versão atualizada de `0.2.0-alpha.2` para `0.2.0` (`package.json`, `package-lock.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`), `release-draft.yml` atualizado para `--bundles nsis,msi` e **publicada oficialmente** em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0` (`isDraft: false`, `isPrerelease: false`, run `50647088598`).
 - **Portfólio, Capturas & SonarCloud `0 / 0 / 0` (`2026-12-20`):** adicionadas 5 capturas reais (`1280×720`) em `docs/screenshots/`, `README.md` / `README.pt-BR.md` atualizados para `v0.2.0` com badges, metadados/tópicos GitHub e perfil `toliveiralima/toliveiralima` atualizados; todas as issues do SonarCloud zeradas (PRs #27 e #28, `main` @ `4535921`: **`Quality Gate: OK`, Security `0/A`, Reliability `0/A`, Maintainability `0/A`**).
 - **Ciclo `v0.2.1` concluído (`2026-12-20`):** `ROADMAP.md` e `docs/PERFORMANCE.md` atualizados (`orbit-actions.exe`: `9,936,384` bytes / `9.48 MB`, `−242 KB`; NSIS: `2,641,348` bytes / `2.52 MB`, `−5.4 KB`), **`30/30` switches `role="switch"`** vinculados via `aria-labelledby` em 11 arquivos (Narrator/NVDA), e GIF animado real `docs/screenshots/orbit-radial-demo.gif` (`12` frames, `520×598`, `431.7 KB`) incorporado em `README.md` e `README.pt-BR.md`.
-- **Ciclo `v0.3.0` (`2026-12-20`):** `Orbit Dial` nativo (`WM_MOUSEWHEEL`) conectado em `src-tauri/src/mouse_hold.rs` e `lib.rs` (PR #32, `826c9dd`); catálogos i18n externos extraídos para `src/locales/pt-BR.json` e `src/locales/en-US.json` com teste automatizado de paridade de chaves (PR #33, `83cfc6c`, `84/84 PASS`); bump de versão preparado para `0.3.0` (draft release NSIS + MSI otimizados). Pendente apenas retorno da **SignPath Foundation** para integrar assinatura digital no `release-draft.yml`.
+- **Ciclo `v0.3.0` publicado (`2026-12-20`):** `Orbit Dial` nativo (`WM_MOUSEWHEEL`, PR #32, `826c9dd`), catálogos i18n JSON externos com teste de paridade (PR #33, `83cfc6c`, `84/84 PASS`), bump `0.3.0` (PR #34, `8f497e5`) e **release estável oficial** em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0` (`NSIS 2,642,069 bytes` + `MSI 3,682,304 bytes` + `SHA256SUMS.txt`, run `50682231039`). Pendente apenas retorno externo da **SignPath Foundation** para assinatura digital automática.
 
 ## 0. Release `v0.2.0-alpha.2` — Identidade Visual e Página Desenvolvedor
 
