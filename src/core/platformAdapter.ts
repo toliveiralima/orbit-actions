@@ -13,6 +13,10 @@ export interface CursorPayload {
   y: number;
 }
 
+export interface DialWheelPayload {
+  delta: number;
+}
+
 export interface AppearancePayload {
   theme: OrbitTheme;
   silent: boolean;
@@ -402,6 +406,7 @@ export interface NativeOverlayHandlers {
   onConfigUpdated?: (config: OrbitConfigV1) => void;
   onActiveAppChanged?: (processName: string) => void;
   onOpenSearch?: () => void;
+  onDialWheel?: (payload: DialWheelPayload) => void;
 }
 
 /**
@@ -455,6 +460,11 @@ export async function syncNativeExcludedApps(apps: string[]): Promise<void> {
   await invoke("set_excluded_apps", { apps }).catch(() => undefined);
 }
 
+export async function setNativeDialWheelEnabled(enabled: boolean): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("set_dial_wheel_enabled", { enabled }).catch(() => undefined);
+}
+
 /**
  * Queries the currently focused Windows foreground process name (e.g. "Code.exe") when running natively.
  */
@@ -503,6 +513,11 @@ export function subscribeNativeOverlayEvents(handlers: NativeOverlayHandlers): (
     listen("orbit://open-search", () => {
       if (active && handlers.onOpenSearch) {
         handlers.onOpenSearch();
+      }
+    }),
+    listen<DialWheelPayload>("orbit://dial-wheel", (event) => {
+      if (active && handlers.onDialWheel && typeof event.payload?.delta === "number") {
+        handlers.onDialWheel(event.payload);
       }
     }),
   ];

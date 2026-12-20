@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DIAL_MODE_SPECS, stepDialValue } from "../../core/dialModes";
 import type { OrbitWorkspaceState } from "../../core/workspaceStore";
+import { setNativeDialWheelEnabled } from "../../core/platformAdapter";
 import { useLanguage } from "../../locales/LanguageContext";
 
 interface OrbitDialTabProps {
@@ -187,15 +188,17 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
             aria-labelledby="orbit-dial-tab-toggle-1"
             className="switch"
             aria-checked={workspace.dial.onlyWhenOrbitActive}
-            onClick={() =>
+            onClick={() => {
+              const nextEnabled = !workspace.dial.onlyWhenOrbitActive;
+              void setNativeDialWheelEnabled(nextEnabled);
               onUpdateWorkspace({
                 ...workspace,
                 dial: {
                   ...workspace.dial,
-                  onlyWhenOrbitActive: !workspace.dial.onlyWhenOrbitActive,
+                  onlyWhenOrbitActive: nextEnabled,
                 },
-              })
-            }
+              });
+            }}
           >
             <span className="switch-thumb" />
           </button>

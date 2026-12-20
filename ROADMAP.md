@@ -15,9 +15,9 @@
 - Screen-reader ARIA audit completed: all `30/30` `role="switch"` toggles linked via `aria-labelledby` to their bilingual `.toggle-title` labels (`0` unlabeled switches remaining for Windows Narrator / NVDA).
 - Animated radial-menu demo GIF (`docs/screenshots/orbit-radial-demo.gif`, 12 frames, `431.7 KB`) added to `README.md` and `README.pt-BR.md`.
 
-## Next Cycle (`v0.3.0` — Native Integration & Community i18n)
+## Current Cycle (`v0.3.0` — Native Integration & Community i18n)
 
-- Wire **Orbit Dial** mouse-wheel interception (active only while the radial menu is open) and optional contextual profile switching via `QueryFullProcessImageNameW` to the native Rust backend.
+- **Orbit Dial native wheel hook (`WM_MOUSEWHEEL`):** implemented in `src-tauri/src/mouse_hold.rs` + `lib.rs` (`set_dial_wheel_enabled`, `orbit://dial-wheel`), strictly gated by `should_intercept_wheel(overlay_active, wheel_enabled, suspended)` so normal Windows scrolling is never blocked outside the radial menu. *(Contextual active-app detection via `QueryFullProcessImageNameW` / `orbit://active-app` already live.)*
 - Extract inline `l(pt, en)` UI strings into external JSON catalogs (`pt-BR.json` / `en-US.json`) to simplify community translations.
 - Integrate automated **SignPath Foundation** code signing in `release-draft.yml` once approved, eliminating SmartScreen unknown-publisher warnings.
 
