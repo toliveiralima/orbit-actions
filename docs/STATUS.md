@@ -2,7 +2,7 @@
 
 **Última atualização:** 2026-12-20
 **Branch principal:** `main` (sincronizada com `origin/main`)
-**Fase atual:** **Prerelease `v0.2.0-alpha.2`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0-alpha.2` (identidade visual oficial transparente, alinhamento ao portfólio `Lunar` preto + violeta, `Geist` + `JetBrains Mono` offline, página **Desenvolvedor / Developer** e verificação de ícones Windows), com `Windows CI` (PRs #10 e #11) e `Windows Draft Release` (run `50012108411`) em **`PASS`**.
+**Fase atual:** **Release estável `v0.2.0`** publicada em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0` (NSIS `.exe` + WiX `.msi` + `SHA256SUMS.txt`), com `Windows CI`, `SonarCloud` (`Security: 0 / A`, `Quality Gate: OK`), `CodeRabbit Open Source`, `.github/FUNDING.yml`, validação física Windows (`1–8 PASS`) e candidatura à **SignPath Foundation** enviada.
 
 ## 0.1. Auditoria pt-BR (`1280×720` e `1366×768`), Acessibilidade e Orçamento (`2026-12-20`)
 
@@ -19,7 +19,7 @@
 - **Pendências `INFO`/`LOW` zeradas (`2026-12-20`):** adicionados `id` únicos nos 44 campos `<input>/<select>/<textarea>` restantes em 19 componentes (`GesturesTab.tsx` dinâmico via `dir`), grade `Integrações` balanceada (`.ai-dest-card:last-child:nth-child(odd) { grid-column: 1 / -1; }`), URLs em `.ai-dest-card .item-row-sub` (`11 px`, sem barra final) e subtítulos em `.lib-diff-target` sem truncamento. Revalidação final em `1280×720` (`pt-BR`): **`0` erros, `0` warnings, `0` issues no DevTools**.
 - **Validação física Windows (`2026-12-20`):** checklist 1–8 de `docs/TESTING.md` confirmado **`PASS`** pelo mantenedor no instalador `v0.2.0-alpha.2-ptbr-audit` (`main` `d99b6e4`, SHA-256 `7909a450018f0c9590692324afb619acc6e60a4a84e287104a23b18f4954309f`).
 - **Integrações OSS gratuitas & Hardening SonarCloud (`2026-12-20`):** `CodeRabbit Open Source` conectado (`Auto review` + `Incremental review`), `SonarCloud` conectado (`toliveiralima_orbit-actions`, Automatic Analysis ON — **`0` Security / Rating `A`, Quality Gate `OK`** após `b075f22`), `.github/FUNDING.yml` criado para `GitHub Sponsors` (`toliveiralima`), e candidatura à **SignPath Foundation** enviada e confirmada (`"Form submitted — Thank you, we'll be in touch soon."`).
-- **Release `0.2.0` & suporte `.msi` (WiX):** versão atualizada de `0.2.0-alpha.2` para `0.2.0` (`package.json`, `package-lock.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`) e `release-draft.yml` atualizado para `--bundles nsis,msi` (draft release aguardando aprovação final do mantenedor para remoção de status `draft`).
+- **Release `v0.2.0` & suporte `.msi` (WiX):** versão atualizada de `0.2.0-alpha.2` para `0.2.0` (`package.json`, `package-lock.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`), `release-draft.yml` atualizado para `--bundles nsis,msi` e **publicada oficialmente** em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0` (`isDraft: false`, `isPrerelease: false`, run `50647088598`).
 
 ## 0. Release `v0.2.0-alpha.2` — Identidade Visual e Página Desenvolvedor
 
