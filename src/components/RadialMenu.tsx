@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { validateActionConfig } from "../core/actionValidation";
 import { clampRadialOpacity, createDefaultSlots } from "../core/configStore";
 import {
@@ -8,7 +8,11 @@ import {
 } from "../core/haptics";
 import {
   RADIAL_METRICS,
+  canDwellActivateSlot,
+  clampDwellDelayMs,
   classifyRadialPoint,
+  computeContinuousRotationAngle,
+  getRadialSlotMetrics,
   getSlotAngles,
   getSlotClockLabel,
   polarToCartesian,
@@ -21,6 +25,7 @@ import type {
   SlotVisualState,
 } from "../core/types";
 import type { OrbitActionId } from "../data/defaultActions";
+import { useLanguage } from "../locales/LanguageContext";
 import { ActionSlot } from "./ActionSlot";
 import { OrbitArcFeedback } from "./OrbitArcFeedback";
 import { SaturnCore } from "./SaturnCore";
@@ -61,6 +66,20 @@ interface RadialMenuProps {
   onSelectSlot?: (index: number) => void;
   onEditAction?: (index: number) => void;
   onCancel: () => void;
+  /** Optional Orbit Quick callback triggered only when overlay is open and user types a letter inside Orbit UI. */
+  onQuickSearchType?: (initialChar: string) => void;
+  /** Optional subtle Orbit Learn hint shown under the ring when learningHintsEnabled is active. */
+  learningHint?: string | null;
+  /** Accessibility dwell activation: triggers the hovered/focused slot after dwellDelayMs. */
+  dwellActivation?: boolean;
+  /** Dwell activation duration in milliseconds (clamped to 250–2000 ms). */
+  dwellDelayMs?: number;
+  /** Editor-mode drag-and-drop callback to swap two ring slot indices directly on the ring preview. */
+  onSwapSlots?: (fromIndex: number, toIndex: number) => void;
+  /** Optional externally driven hovered slot index (e.g., hovering a card in the editor slot strip). */
+  externalHoveredIndex?: number | null;
+  /** Optional callback notifying parent when hover changes directly inside the radial ring. */
+  onHoverSlotChange?: (index: number | null) => void;
 }
 
 export function RadialMenu({
@@ -82,13 +101,22 @@ export function RadialMenu({
   onSelectSlot,
   onEditAction,
   onCancel,
+  onQuickSearchType,
+  learningHint = null,
+  dwellActivation = false,
+  dwellDelayMs = 650,
+  onSwapSlots,
+  externalHoveredIndex = null,
+  onHoverSlotChange,
 }: RadialMenuProps) {
+  const { language, l } = useLanguage();
   const defaultSlots = useMemo(() => createDefaultSlots(), []);
   const activeSlots = useMemo(
     () => (slots && slots.length === slotCount ? slots : defaultSlots.slice(0, slotCount)),
     [slots, slotCount, defaultSlots],
   );
   const angles = useMemo(() => getSlotAngles(slotCount), [slotCount]);
+  const resolvedDwellDelayMs = clampDwellDelayMs(dwellDelayMs);
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [confirmedIndex, setConfirmedIndex] = useState<number | null>(null);
@@ -96,34 +124,57 @@ export function RadialMenu({
   const [errorIndex, setErrorIndex] = useState<number | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [cancelledFlash, setCancelledFlash] = useState(false);
+  const [isCenterHovered, setIsCenterHovered] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
+  const [dwellTargetIndex, setDwellTargetIndex] = useState<number | null>(null);
+  const [dwellSeq, setDwellSeq] = useState(0);
+  const [editorDraggedIndex, setEditorDraggedIndex] = useState<number | null>(null);
+  const [editorDragOverIndex, setEditorDragOverIndex] = useState<number | null>(null);
 
   const ringRef = useRef<HTMLDivElement | null>(null);
   const hoveredIndexRef = useRef<number | null>(null);
   const confirmedIndexRef = useRef<number | null>(null);
+  const prevContinuousAngleRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
+  const dwellTimerRef = useRef<number | null>(null);
 
   hoveredIndexRef.current = hoveredIndex;
   confirmedIndexRef.current = confirmedIndex;
+
+  useEffect(() => {
+    onHoverSlotChange?.(hoveredIndex);
+  }, [hoveredIndex, onHoverSlotChange]);
 
   const tooltipBaseId = useId();
   const resolvedOpacity = clampRadialOpacity(opacity, 1);
   const isEditor = variant === "editor";
   const ringSize = isEditor ? RADIAL_METRICS.editorRingSize : RADIAL_METRICS.overlayRingSize;
-  const slotSize = isEditor ? RADIAL_METRICS.editorSlotSize : RADIAL_METRICS.overlaySlotSize;
+  const slotMetrics = useMemo(
+    () => getRadialSlotMetrics(slotCount, variant),
+    [slotCount, variant],
+  );
   const center = ringSize / 2;
   const windowCenter = isEditor ? center : RADIAL_METRICS.overlayWindowSize / 2;
   const safeCenterRadius =
     (isEditor ? RADIAL_METRICS.editorSafeCenter : RADIAL_METRICS.overlaySafeCenter) / 2;
-  const orbitRadius = isEditor ? RADIAL_METRICS.editorOrbitRadius : RADIAL_METRICS.overlayOrbitRadius;
+  const orbitRadius = slotMetrics.orbitRadius;
   const arcRadius = isEditor ? RADIAL_METRICS.editorArcRadius : RADIAL_METRICS.overlayArcRadius;
   const maxRingRadius = center + 15;
+
+  const clearDwellTimer = useCallback(() => {
+    if (dwellTimerRef.current !== null) {
+      window.clearTimeout(dwellTimerRef.current);
+      dwellTimerRef.current = null;
+    }
+    setDwellTargetIndex(null);
+  }, []);
 
   const resetSelection = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    clearDwellTimer();
     confirmedIndexRef.current = null;
     hoveredIndexRef.current = null;
     setConfirmedIndex(null);
@@ -132,12 +183,15 @@ export function RadialMenu({
     setErrorDetail(null);
     setHoveredIndex(null);
     setCancelledFlash(false);
-  }, []);
+  }, [clearDwellTimer]);
 
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
+      }
+      if (dwellTimerRef.current !== null) {
+        window.clearTimeout(dwellTimerRef.current);
       }
     };
   }, []);
@@ -158,7 +212,9 @@ export function RadialMenu({
       if (slot.type === "empty") {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail("Posição livre — configure em Meu anel");
+        setErrorDetail(
+          l("Posição livre — configure em Meus anéis", "Empty slot — configure in My Rings"),
+        );
         setHoveredIndex(index);
         return;
       }
@@ -166,7 +222,7 @@ export function RadialMenu({
       if (!slot.enabled) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail("Ação desabilitada");
+        setErrorDetail(l("Ação desabilitada", "Action disabled"));
         setHoveredIndex(index);
         return;
       }
@@ -174,16 +230,16 @@ export function RadialMenu({
       if (slot.locked) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail("Ação bloqueada");
+        setErrorDetail(l("Ação bloqueada", "Action locked"));
         setHoveredIndex(index);
         return;
       }
 
-      const validation = validateActionConfig(slot);
+      const validation = validateActionConfig(slot, language);
       if (!validation.valid) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail(validation.issues[0]?.message ?? "Configuração inválida");
+        setErrorDetail(validation.issues[0]?.message ?? l("Configuração inválida", "Invalid configuration"));
         setHoveredIndex(index);
         return;
       }
@@ -226,7 +282,7 @@ export function RadialMenu({
         resetSelection();
       }, 220);
     },
-    [activeSlots, isEditor, onExecute, onSelectSlot, pendingConfirmIndex, resetSelection],
+    [activeSlots, isEditor, l, language, onExecute, onSelectSlot, pendingConfirmIndex, resetSelection],
   );
 
   const handleCancel = useCallback(() => {
@@ -239,6 +295,64 @@ export function RadialMenu({
     if (openToken === 0) return;
     resetSelection();
   }, [openToken, resetSelection]);
+
+  // Accessibility dwell activation timer (cancels automatically on leave, blur, error, or confirm)
+  useEffect(() => {
+    if (hoveredIndex === null) {
+      clearDwellTimer();
+      return;
+    }
+    const candidate = activeSlots[hoveredIndex];
+    const hasErr =
+      !candidate ||
+      errorIndex === hoveredIndex ||
+      (candidate.type !== "empty" && !validateActionConfig(candidate).valid);
+
+    const eligible = canDwellActivateSlot({
+      enabled: dwellActivation,
+      isEditor,
+      slotType: candidate?.type ?? "empty",
+      slotEnabled: Boolean(candidate?.enabled),
+      slotLocked: Boolean(candidate?.locked),
+      hasValidationError: hasErr,
+      alreadyConfirmed: confirmedIndex !== null,
+      awaitingManualConfirm: pendingConfirmIndex === hoveredIndex,
+    });
+
+    if (!eligible) {
+      clearDwellTimer();
+      return;
+    }
+
+    setDwellTargetIndex(hoveredIndex);
+    setDwellSeq((s) => s + 1);
+    const target = hoveredIndex;
+    dwellTimerRef.current = window.setTimeout(() => {
+      dwellTimerRef.current = null;
+      setDwellTargetIndex(null);
+      if (hoveredIndexRef.current === target && confirmedIndexRef.current === null) {
+        triggerSlot(target, "dwell");
+      }
+    }, resolvedDwellDelayMs);
+
+    return () => {
+      if (dwellTimerRef.current !== null) {
+        window.clearTimeout(dwellTimerRef.current);
+        dwellTimerRef.current = null;
+      }
+    };
+  }, [
+    activeSlots,
+    clearDwellTimer,
+    confirmedIndex,
+    dwellActivation,
+    errorIndex,
+    hoveredIndex,
+    isEditor,
+    pendingConfirmIndex,
+    resolvedDwellDelayMs,
+    triggerSlot,
+  ]);
 
   // Native Tauri cursor tracking during right-button hold
   useEffect(() => {
@@ -288,13 +402,25 @@ export function RadialMenu({
     handleCancel,
   ]);
 
-  // Numeric quick-keys 1..8 when overlay is focused
+  // Numeric quick-keys 1..8 and Orbit Quick type-to-search (letter) when overlay is focused
   const handleRingKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (isEditor) return;
     const num = Number(e.key);
     if (Number.isInteger(num) && num >= 1 && num <= slotCount) {
       e.preventDefault();
       triggerSlot(num - 1);
+      return;
+    }
+    if (
+      onQuickSearchType &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey &&
+      e.key.length === 1 &&
+      /[a-zA-ZÀ-ÿ]/.test(e.key)
+    ) {
+      e.preventDefault();
+      onQuickSearchType(e.key);
     }
   };
 
@@ -307,14 +433,24 @@ export function RadialMenu({
     setHoveredIndex(normalized);
   };
 
+  const effectiveHoveredIndex = hoveredIndex ?? externalHoveredIndex;
+
   const activeIdx =
     confirmedIndex ??
     errorIndex ??
-    hoveredIndex ??
+    effectiveHoveredIndex ??
     (isEditor ? selectedSlotIndex : null);
 
   const activeSlot = activeIdx !== null ? activeSlots[activeIdx] ?? null : null;
   const activeAngleDeg = activeIdx !== null ? angles[activeIdx] ?? null : null;
+  const continuousAngleDeg = computeContinuousRotationAngle(
+    prevContinuousAngleRef.current,
+    activeAngleDeg,
+  );
+
+  useLayoutEffect(() => {
+    prevContinuousAngleRef.current = continuousAngleDeg;
+  }, [continuousAngleDeg]);
 
   const computeVisualState = (slot: RingActionConfig, index: number): SlotVisualState => {
     if (isEditor && forcedPreviewState && selectedSlotIndex === index) {
@@ -326,9 +462,9 @@ export function RadialMenu({
     if (slot.type === "empty") return "empty";
     if (slot.locked) return "locked";
     if (!slot.enabled) return "unavailable";
-    if (!validateActionConfig(slot).valid) return "error";
+    if (!validateActionConfig(slot, language).valid) return "error";
     if (isEditor && selectedSlotIndex === index) return "selected";
-    if (hoveredIndex === index) return "hover";
+    if (effectiveHoveredIndex === index) return "hover";
     return "idle";
   };
 
@@ -337,7 +473,9 @@ export function RadialMenu({
   const isForcedConfirmed =
     isEditor && forcedPreviewState === "confirmed" && selectedSlotIndex !== null;
 
-  const activeSlotValidation = activeSlot ? validateActionConfig(activeSlot) : { valid: true, issues: [] };
+  const activeSlotValidation = activeSlot
+    ? validateActionConfig(activeSlot, language)
+    : { valid: true, issues: [] };
   const activeHasError =
     isForcedError ||
     (activeIdx !== null && errorIndex === activeIdx) ||
@@ -351,33 +489,46 @@ export function RadialMenu({
         : "default";
 
   let centerTitle = "Orbit Actions";
-  let centerHint = isEditor ? "Selecione uma posição" : "Solte na ação ou clique";
+  let centerHint = isEditor
+    ? l("Selecione uma posição", "Select a slot")
+    : l("Solte ou clique", "Release or click");
 
   if (confirmedIndex !== null || isForcedConfirmed) {
-    centerTitle = activeSlot?.label ?? "Executado";
-    centerHint = "Confirmado";
+    centerTitle = activeSlot?.label ?? l("Executado", "Executed");
+    centerHint = l("Confirmado", "Confirmed");
   } else if (pendingConfirmIndex !== null && activeSlot) {
-    centerTitle = `Confirmar ${activeSlot.label}?`;
-    centerHint = "Clique novamente para executar";
+    centerTitle = l(`Confirmar ${activeSlot.label}?`, `Confirm ${activeSlot.label}?`);
+    centerHint = l("Clique novamente para executar", "Click again to run");
   } else if (activeHasError && activeSlot) {
-    centerTitle = activeSlot.label || "Ação com erro";
+    centerTitle = activeSlot.label || l("Ação com erro", "Action error");
     centerHint =
       errorDetail ??
       activeSlotValidation.issues[0]?.message ??
-      "Verifique os parâmetros";
+      l("Verifique os parâmetros", "Check parameters");
+  } else if (isCenterHovered && !isEditor && hoveredIndex === null) {
+    centerTitle = l("Cancelar", "Cancel");
+    centerHint = l("Clique ou pressione Esc", "Click or press Esc");
   } else if (activeSlot) {
     if (activeSlot.type === "empty") {
-      centerTitle = `${getSlotClockLabel(activeIdx ?? 0, slotCount)} · Livre`;
-      centerHint = isEditor ? "Clique para adicionar ação" : "Posição sem ação";
+      centerTitle = `${getSlotClockLabel(activeIdx ?? 0, slotCount)} · ${l("Livre", "Empty")}`;
+      centerHint = isEditor
+        ? l("Clique para adicionar ação", "Click to assign action")
+        : l("Posição sem ação", "Unassigned slot");
     } else if (!activeSlot.enabled) {
       centerTitle = activeSlot.label;
-      centerHint = "Ação indisponível";
+      centerHint = l("Ação indisponível", "Action unavailable");
     } else if (activeSlot.locked) {
       centerTitle = activeSlot.label;
-      centerHint = "Posição bloqueada";
+      centerHint = l("Posição bloqueada", "Slot locked");
     } else {
       centerTitle = activeSlot.label;
-      centerHint = activeSlot.hint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
+      centerHint =
+        dwellTargetIndex === activeIdx && dwellActivation && !isEditor
+          ? l(
+              `Permanência · ${resolvedDwellDelayMs} ms`,
+              `Dwell · ${resolvedDwellDelayMs} ms`,
+            )
+          : activeSlot.hint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
     }
   }
 
@@ -414,15 +565,20 @@ export function RadialMenu({
         key={isEditor ? "editor" : `overlay-${openToken}`}
         ref={ringRef}
         className={`orbit-ring ${isEditor ? "orbit-ring--editor" : "orbit-ring--overlay"}`}
+        data-slot-count={slotCount}
         data-cancelled={cancelledFlash}
+        data-has-hover={effectiveHoveredIndex !== null && confirmedIndex === null ? "true" : undefined}
         data-opacity={resolvedOpacity.toFixed(2)}
         data-reduced-motion={reducedMotion ? "true" : undefined}
         data-testid={isEditor ? "radial-editor-preview" : "radial-overlay-menu"}
         role={isEditor ? "listbox" : "menu"}
         aria-label={
           isEditor
-            ? `Prévia interativa do anel com ${slotCount} posições`
-            : "Menu radial Orbit Actions"
+            ? l(
+                `Prévia interativa do anel com ${slotCount} posições`,
+                `Interactive ring preview with ${slotCount} slots`,
+              )
+            : l("Menu radial Orbit Actions", "Orbit Actions radial menu")
         }
         onKeyDown={handleRingKeyDown}
         onClick={(e) => {
@@ -452,7 +608,8 @@ export function RadialMenu({
           safeCenterRadius={safeCenterRadius}
           angles={angles}
           slotCount={slotCount}
-          activeAngleDeg={activeAngleDeg}
+          activeAngleDeg={continuousAngleDeg}
+          activeSlotIndex={activeIdx}
           confirmed={confirmedIndex !== null || isForcedConfirmed}
           hasError={activeHasError}
           pulseKey={pulseKey}
@@ -473,14 +630,81 @@ export function RadialMenu({
               clockLabel={getSlotClockLabel(index, slotCount)}
               x={pos.x}
               y={pos.y}
+              angleDeg={angleDeg}
               visualState={visualState}
               variant={variant}
+              slotMetrics={slotMetrics}
               showLabel={showLabels}
               editorSelected={isEditor && selectedSlotIndex === index}
               tooltipId={isTooltipTarget ? tooltipBaseId : undefined}
+              dwellActive={!isEditor && dwellActivation && dwellTargetIndex === index && confirmedIndex === null}
+              dwellDelayMs={resolvedDwellDelayMs}
+              dwellKey={dwellSeq}
+              draggable={isEditor && Boolean(onSwapSlots)}
+              dragOver={isEditor && editorDragOverIndex === index}
+              onDragStart={
+                isEditor && onSwapSlots
+                  ? (e) => {
+                      setEditorDraggedIndex(index);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", String(index));
+                    }
+                  : undefined
+              }
+              onDragOver={
+                isEditor && onSwapSlots
+                  ? (e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                      if (editorDragOverIndex !== index) {
+                        setEditorDragOverIndex(index);
+                      }
+                    }
+                  : undefined
+              }
+              onDragLeave={
+                isEditor && onSwapSlots
+                  ? (e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                        setEditorDragOverIndex((prev) => (prev === index ? null : prev));
+                      }
+                    }
+                  : undefined
+              }
+              onDrop={
+                isEditor && onSwapSlots
+                  ? (e) => {
+                      e.preventDefault();
+                      const raw = e.dataTransfer.getData("text/plain");
+                      const parsed = raw !== "" ? Number(raw) : NaN;
+                      const from =
+                        editorDraggedIndex !== null
+                          ? editorDraggedIndex
+                          : Number.isInteger(parsed)
+                            ? parsed
+                            : null;
+                      setEditorDraggedIndex(null);
+                      setEditorDragOverIndex(null);
+                      if (from !== null && from !== index && from >= 0 && from < slotCount) {
+                        onSwapSlots(from, index);
+                      }
+                    }
+                  : undefined
+              }
+              onDragEnd={
+                isEditor && onSwapSlots
+                  ? () => {
+                      setEditorDraggedIndex(null);
+                      setEditorDragOverIndex(null);
+                    }
+                  : undefined
+              }
               onHighlight={() => setHoveredIndex(index)}
               onClearHighlight={() => setHoveredIndex((prev) => (prev === index ? null : prev))}
-              onSelect={(pointerType) => triggerSlot(index, pointerType)}
+              onSelect={(pointerType) => {
+                clearDwellTimer();
+                triggerSlot(index, pointerType);
+              }}
               onKeyNavigate={(dir) => {
                 if (dir === "next") focusSlotButton(index + 1);
                 else if (dir === "prev") focusSlotButton(index - 1);
@@ -496,21 +720,38 @@ export function RadialMenu({
           hint={centerHint}
           variant={variant}
           tone={centerTone}
-          errorActionLabel={activeHasError && onEditAction && activeIdx !== null ? "Editar ação" : undefined}
+          errorActionLabel={
+            activeHasError && onEditAction && activeIdx !== null
+              ? l("Editar ação", "Edit action")
+              : undefined
+          }
           onErrorAction={
             activeHasError && onEditAction && activeIdx !== null
               ? () => onEditAction(activeIdx)
               : undefined
           }
+          onHoverStart={() => setIsCenterHovered(true)}
+          onHoverEnd={() => setIsCenterHovered(false)}
           onCancel={handleCancel}
         />
 
         {hoveredIndex !== null && confirmedIndex === null && activeSlots[hoveredIndex] && (() => {
           const hoveredSlot = activeSlots[hoveredIndex];
+          const tooltipContent = getSlotTooltipContent(hoveredSlot, language);
+          const normCmd = (tooltipContent.command ?? "").toLowerCase().replace(/\s+/g, "");
+          const normHint = centerHint.toLowerCase().replace(/\s+/g, "");
+          const hasComplementaryInfo = Boolean(tooltipContent.command) && normCmd !== normHint;
+          if (showLabels && !hasComplementaryInfo) {
+            return null;
+          }
           const hoveredAngle = angles[hoveredIndex] ?? -90;
           const hoveredPos = polarToCartesian(center, center, orbitRadius, hoveredAngle);
-          const tooltipPos = computeTooltipPosition(hoveredPos.x, hoveredPos.y, ringSize, slotSize);
-          const tooltipContent = getSlotTooltipContent(hoveredSlot);
+          const tooltipPos = computeTooltipPosition(
+            hoveredPos.x,
+            hoveredPos.y,
+            ringSize,
+            slotMetrics.height,
+          );
 
           return (
             <div
@@ -523,7 +764,9 @@ export function RadialMenu({
                 top: `${tooltipPos.top.toFixed(1)}px`,
               }}
             >
-              <span className="orbit-slot-tooltip-title">{tooltipContent.title}</span>
+              {!showLabels && (
+                <span className="orbit-slot-tooltip-title">{tooltipContent.title}</span>
+              )}
               {tooltipContent.command && (
                 <span className="orbit-slot-tooltip-command mono-tabular">
                   {tooltipContent.command}
@@ -532,6 +775,23 @@ export function RadialMenu({
             </div>
           );
         })()}
+        {learningHint && !isEditor && (
+          <div
+            role="note"
+            style={{
+              position: "absolute",
+              bottom: -26,
+              left: "50%",
+              transform: "translateX(-50%)",
+              whiteSpace: "nowrap",
+              fontSize: 11,
+              color: "var(--orbit-secondary)",
+              pointerEvents: "none",
+            }}
+          >
+            {learningHint}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -17,7 +17,9 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
 [![Windows CI](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml)
 
-A free and open-source Windows radial action launcher designed to streamline workflows, reduce unnecessary clicks, and improve everyday productivity.
+Orbit Actions is an open source radial launcher for Windows 10 and 11 (x64). Press `Ctrl + Alt + Space` to open the menu. In the default layout, Copy is at the top and Paste is at the bottom. Press `Esc` to cancel.
+
+[Install or build from source](docs/INSTALLATION.md) · [Explore the architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
 
 ---
 

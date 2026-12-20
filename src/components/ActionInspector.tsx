@@ -1,9 +1,13 @@
+import { useState } from "react";
+import { ActionLibrary } from "./ActionLibrary";
 import { getActionTypeLabel, validateActionConfig } from "../core/actionValidation";
 import { createDefaultSlots } from "../core/configStore";
 import { isNativeSupportedActionId } from "../core/platformAdapter";
 import { getSlotClockLabel } from "../core/radialGeometry";
 import type { ActionType, RingActionConfig, RingSlotCount } from "../core/types";
+import { useLanguage } from "../locales/LanguageContext";
 import { IconPicker } from "./IconPicker";
+import { ShortcutRecorder } from "./ShortcutRecorder";
 
 interface ActionInspectorProps {
   slot: RingActionConfig;
@@ -24,33 +28,6 @@ const ACTION_TYPES: readonly ActionType[] = [
   "empty",
 ];
 
-const SYSTEM_TOOLS: readonly { value: string; label: string; hint: string }[] = [
-  { value: "notepad", label: "Bloco de Notas (notepad.exe)", hint: "Abre uma nova nota rápida" },
-  { value: "snipping-tool", label: "Ferramenta de Captura (ms-screenclip:)", hint: "Recorte de tela nativo" },
-  { value: "file-explorer", label: "Explorador de Arquivos (explorer.exe)", hint: "Abre o gerenciador de arquivos" },
-  { value: "calculator", label: "Calculadora (calc.exe)", hint: "Abre a calculadora do Windows" },
-  { value: "task-manager", label: "Gerenciador de Tarefas (taskmgr.exe)", hint: "Acesso rápido a processos" },
-];
-
-function getDefaultTargetForType(type: ActionType): { target: string; hint: string } {
-  switch (type) {
-    case "open-url":
-      return { target: "https://github.com/toliveiralima/orbit-actions", hint: "Abrir endereço no navegador" };
-    case "keyboard-shortcut":
-      return { target: "Ctrl+C", hint: "Enviar combinação de teclas" };
-    case "system-tool":
-      return { target: "notepad", hint: "Abrir utilitário do Windows" };
-    case "open-directory":
-      return { target: "%USERPROFILE%\\Downloads", hint: "Abrir pasta no Explorador" };
-    case "custom-command":
-      return { target: "", hint: "Executar aplicativo configurado" };
-    case "global-search":
-      return { target: "Janela ativa (Ctrl+F) ou Pesquisa do Windows", hint: "Localizar rapidamente" };
-    case "empty":
-      return { target: "", hint: "Clique para configurar" };
-  }
-}
-
 export function ActionInspector({
   slot,
   slotIndex,
@@ -59,8 +36,10 @@ export function ActionInspector({
   onClearSlot,
   onRestoreSlotDefault,
 }: ActionInspectorProps) {
+  const { language, l } = useLanguage();
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const clockLabel = getSlotClockLabel(slotIndex, slotCount);
-  const validation = validateActionConfig(slot);
+  const validation = validateActionConfig(slot, language);
   const defaults = createDefaultSlots();
   const hasBuiltInDefault = slotIndex < defaults.length;
   const isNativeAction = isNativeSupportedActionId(slot.nativeActionId);
@@ -68,6 +47,40 @@ export function ActionInspector({
   const labelIssue = validation.issues.find((i) => i.field === "label");
   const targetIssue = validation.issues.find((i) => i.field === "target");
   const parametersIssue = validation.issues.find((i) => i.field === "parameters");
+
+  const activeAdvancedTags = [
+    slot.requireConfirmation ? l("Confirmar", "Confirm") : null,
+    !slot.enabled ? l("Desativada", "Disabled") : null,
+    slot.locked ? l("Bloqueada", "Locked") : null,
+    slot.parameters.trim() ? l("Com parâmetros", "Has params") : null,
+  ].filter(Boolean) as string[];
+
+  const systemTools: readonly { value: string; label: string; hint: string }[] = [
+    { value: "notepad", label: l("Bloco de Notas (notepad.exe)", "Notepad (notepad.exe)"), hint: l("Abre uma nova nota rápida", "Opens a quick note") },
+    { value: "snipping-tool", label: l("Ferramenta de Captura (ms-screenclip:)", "Snipping Tool (ms-screenclip:)"), hint: l("Recorte de tela nativo", "Native screen snip") },
+    { value: "file-explorer", label: l("Explorador de Arquivos (explorer.exe)", "File Explorer (explorer.exe)"), hint: l("Abre o gerenciador de arquivos", "Opens file manager") },
+    { value: "calculator", label: l("Calculadora (calc.exe)", "Calculator (calc.exe)"), hint: l("Abre a calculadora do Windows", "Opens Windows Calculator") },
+    { value: "task-manager", label: l("Gerenciador de Tarefas (taskmgr.exe)", "Task Manager (taskmgr.exe)"), hint: l("Acesso rápido a processos", "Quick access to processes") },
+  ];
+
+  const getDefaultTargetForType = (type: ActionType): { target: string; hint: string } => {
+    switch (type) {
+      case "open-url":
+        return { target: "https://example.com", hint: l("Abrir endereço no navegador", "Open address in browser") };
+      case "keyboard-shortcut":
+        return { target: "Ctrl+C", hint: l("Enviar combinação de teclas", "Send key combination") };
+      case "system-tool":
+        return { target: "notepad", hint: l("Abrir utilitário do Windows", "Open Windows utility") };
+      case "open-directory":
+        return { target: "%USERPROFILE%\\Downloads", hint: l("Abrir pasta no Explorador", "Open folder in Explorer") };
+      case "custom-command":
+        return { target: "", hint: l("Executar aplicativo configurado", "Launch configured app") };
+      case "global-search":
+        return { target: l("Janela ativa (Ctrl+F) ou Pesquisa do Windows", "Active window (Ctrl+F) or Windows Search"), hint: l("Localizar rapidamente", "Find quickly") };
+      case "empty":
+        return { target: "", hint: l("Clique para configurar", "Click to configure") };
+    }
+  };
 
   const handleTypeChange = (nextType: ActionType) => {
     if (nextType === "empty") {
@@ -98,38 +111,30 @@ export function ActionInspector({
   };
 
   return (
-    <section className="panel" aria-label={`Editor da posição ${clockLabel}`}>
-      <div className="panel-header">
-        <div>
+    <section className="panel" aria-label={l(`Editor da posição ${clockLabel}`, `Slot ${clockLabel} editor`)}>
+      <div className="panel-header panel-header--inspector">
+        <div className="inspector-header-copy">
           <h2 className="panel-title">
-            Posição {slotIndex + 1} · {clockLabel}
+            {l("Posição", "Slot")} {slotIndex + 1} · {clockLabel}
           </h2>
           <p className="panel-desc">
             {isNativeAction
-              ? "Ação padrão suportada nativamente pelo backend Rust."
+              ? l("Ação padrão suportada nativamente pelo backend Rust.", "Built-in action natively supported by the Rust backend.")
               : slot.type === "empty"
-                ? "Posição livre — escolha um tipo abaixo para atribuir uma ação."
-                : "Configuração personalizada integrada à persistência e execução nativas no Windows."}
+                ? l("Posição livre — escolha um tipo abaixo para atribuir uma ação.", "Empty slot — choose a type below to assign an action.")
+                : l("Configuração personalizada integrada à persistência e execução nativas no Windows.", "Custom action integrated with native Windows persistence and execution.")}
           </p>
         </div>
 
-        <div className="ring-reorder-group">
+        <div className="inspector-header-actions">
           {hasBuiltInDefault && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={onRestoreSlotDefault}
-            >
-              Padrão
+            <button type="button" className="btn btn--ghost btn--sm" onClick={onRestoreSlotDefault}>
+              {l("Padrão", "Default")}
             </button>
           )}
           {slot.type !== "empty" && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={onClearSlot}
-            >
-              Limpar
+            <button type="button" className="btn btn--ghost btn--sm" onClick={onClearSlot}>
+              {l("Limpar", "Clear")}
             </button>
           )}
         </div>
@@ -137,7 +142,7 @@ export function ActionInspector({
 
       {!validation.valid && (
         <div className="notice notice--error" role="alert" style={{ marginBottom: 16 }}>
-          <span className="notice-title">Ajuste necessário nesta ação</span>
+          <span className="notice-title">{l("Ajuste necessário nesta ação", "Adjustment required for this action")}</span>
           <span>
             {validation.issues[0]?.message} {validation.issues[0]?.suggestion}
           </span>
@@ -146,8 +151,9 @@ export function ActionInspector({
 
       <div className="form-stack">
         <div className="field">
+          <ActionLibrary slot={slot} position={slotIndex + 1} apply={onChange} />
           <label className="field-label" htmlFor="action-type-select">
-            Tipo de ação
+            {l("Tipo de ação", "Action type")}
           </label>
           <select
             id="action-type-select"
@@ -165,60 +171,31 @@ export function ActionInspector({
 
         {slot.type !== "empty" && (
           <>
-            <div className="field-row">
-              <div className="field">
-                <label className="field-label" htmlFor="action-label-input">
-                  Nome exibido no anel
-                </label>
-                <input
-                  id="action-label-input"
-                  type="text"
-                  className="input"
-                  value={slot.label}
-                  maxLength={32}
-                  aria-invalid={Boolean(labelIssue)}
-                  placeholder="Ex.: Copiar, Documentos"
-                  onChange={(e) =>
-                    onChange({
-                      ...slot,
-                      label: e.target.value,
-                    })
-                  }
-                />
-                {labelIssue ? (
-                  <span className="field-error">{labelIssue.message}</span>
-                ) : (
-                  <span className="field-hint">Curto e claro (até 22 caracteres).</span>
-                )}
-              </div>
-
-              <div className="field">
-                <label className="field-label" htmlFor="action-hint-input">
-                  Contexto no centro
-                </label>
-                <input
-                  id="action-hint-input"
-                  type="text"
-                  className="input"
-                  value={slot.hint}
-                  maxLength={44}
-                  placeholder="Ex.: Ctrl + C na seleção"
-                  onChange={(e) =>
-                    onChange({
-                      ...slot,
-                      hint: e.target.value,
-                    })
-                  }
-                />
-                <span className="field-hint">Exibido abaixo do título ao destacar.</span>
-              </div>
+            <div className="field">
+              <label className="field-label" htmlFor="action-label-input">
+                {l("Nome exibido no anel", "Ring display name")}
+              </label>
+              <input
+                id="action-label-input"
+                type="text"
+                className="input"
+                value={slot.label}
+                maxLength={32}
+                aria-invalid={Boolean(labelIssue)}
+                placeholder={l("Ex.: Copiar, Documentos", "e.g., Copy, Documents")}
+                onChange={(e) => onChange({ ...slot, label: e.target.value })}
+              />
+              {labelIssue ? (
+                <span className="field-error">{labelIssue.message}</span>
+              ) : (
+                <span className="field-hint">{l("Curto e claro (até 22 caracteres).", "Short and clear (up to 22 characters).")}</span>
+              )}
             </div>
 
-            {/* Type-specific Target & Parameter fields */}
             {slot.type === "open-url" && (
               <div className="field">
                 <label className="field-label" htmlFor="action-target-input">
-                  Endereço URL (ou "clipboard")
+                  {l('Endereço URL (ou "clipboard")', 'URL address (or "clipboard")')}
                 </label>
                 <input
                   id="action-target-input"
@@ -226,7 +203,7 @@ export function ActionInspector({
                   className="input input--mono"
                   value={slot.target}
                   aria-invalid={Boolean(targetIssue)}
-                  placeholder="https://github.com/toliveiralima/orbit-actions"
+                  placeholder="https://example.com"
                   onChange={(e) =>
                     onChange({
                       ...slot,
@@ -241,7 +218,10 @@ export function ActionInspector({
                   </span>
                 ) : (
                   <span className="field-hint">
-                    Somente http://, https://, www. ou "clipboard" (valida esquema no backend).
+                    {l(
+                      'Somente http://, https://, www. ou "clipboard" (valida esquema no backend).',
+                      'Only http://, https://, www., or "clipboard" (scheme validated in backend).',
+                    )}
                   </span>
                 )}
               </div>
@@ -250,27 +230,32 @@ export function ActionInspector({
             {slot.type === "keyboard-shortcut" && (
               <div className="field">
                 <label className="field-label" htmlFor="action-target-input">
-                  Combinação de teclas
+                  {l("Combinação de teclas", "Key combination")}
                 </label>
-                <input
-                  id="action-target-input"
-                  type="text"
-                  className="input input--mono"
-                  value={slot.target}
-                  aria-invalid={Boolean(targetIssue)}
-                  placeholder="Ctrl+C"
-                  onChange={(e) =>
-                    onChange({
-                      ...slot,
-                      target: e.target.value,
-                    })
-                  }
-                />
+                <div className="inline-input-action">
+                  <input
+                    id="action-target-input"
+                    type="text"
+                    className="input input--mono"
+                    value={slot.target}
+                    aria-invalid={Boolean(targetIssue)}
+                    placeholder="Ctrl+C"
+                    onChange={(e) => onChange({ ...slot, target: e.target.value })}
+                  />
+                  <ShortcutRecorder
+                    compact
+                    value={slot.target}
+                    onChange={(chord) => onChange({ ...slot, target: chord })}
+                  />
+                </div>
                 {targetIssue ? (
                   <span className="field-error">{targetIssue.message}</span>
                 ) : (
                   <span className="field-hint">
-                    Enviada via Win32 SendInput após restaurar o foco da janela anterior.
+                    {l(
+                      "Clique em Gravar e pressione as teclas ou edite diretamente.",
+                      "Click Record and press your keys, or edit directly.",
+                    )}
                   </span>
                 )}
               </div>
@@ -279,14 +264,14 @@ export function ActionInspector({
             {slot.type === "system-tool" && (
               <div className="field">
                 <label className="field-label" htmlFor="action-tool-select">
-                  Ferramenta do Windows
+                  {l("Ferramenta do Windows", "Windows utility")}
                 </label>
                 <select
                   id="action-tool-select"
                   className="select"
                   value={slot.target}
                   onChange={(e) => {
-                    const tool = SYSTEM_TOOLS.find((t) => t.value === e.target.value);
+                    const tool = systemTools.find((t) => t.value === e.target.value);
                     onChange({
                       ...slot,
                       target: e.target.value,
@@ -294,7 +279,7 @@ export function ActionInspector({
                     });
                   }}
                 >
-                  {SYSTEM_TOOLS.map((tool) => (
+                  {systemTools.map((tool) => (
                     <option key={tool.value} value={tool.value}>
                       {tool.label}
                     </option>
@@ -306,7 +291,7 @@ export function ActionInspector({
             {slot.type === "open-directory" && (
               <div className="field">
                 <label className="field-label" htmlFor="action-target-input">
-                  Caminho da pasta
+                  {l("Caminho da pasta", "Folder path")}
                 </label>
                 <input
                   id="action-target-input"
@@ -315,12 +300,7 @@ export function ActionInspector({
                   value={slot.target}
                   aria-invalid={Boolean(targetIssue)}
                   placeholder="%USERPROFILE%\\Downloads"
-                  onChange={(e) =>
-                    onChange({
-                      ...slot,
-                      target: e.target.value,
-                    })
-                  }
+                  onChange={(e) => onChange({ ...slot, target: e.target.value })}
                 />
                 {targetIssue ? (
                   <span className="field-error">
@@ -328,7 +308,10 @@ export function ActionInspector({
                   </span>
                 ) : (
                   <span className="field-hint">
-                    Aceita variáveis de ambiente do usuário (ex.: %USERPROFILE%\Documentos).
+                    {l(
+                      "Aceita variáveis de ambiente do usuário (ex.: %USERPROFILE%\\Documentos).",
+                      "Supports user environment variables (e.g., %USERPROFILE%\\Documents).",
+                    )}
                   </span>
                 )}
               </div>
@@ -337,16 +320,17 @@ export function ActionInspector({
             {slot.type === "custom-command" && (
               <>
                 <div className="notice notice--warning">
-                  <span className="notice-title">Execução isolada no backend nativo</span>
+                  <span className="notice-title">{l("Execução isolada no backend nativo", "Isolated native execution")}</span>
                   <span>
-                    Comandos personalizados são iniciados diretamente no Windows sem passar por
-                    shell (cmd, powershell, pwsh, wscript, cscript e mshta são bloqueados); na
-                    prévia web nunca são executados.
+                    {l(
+                      "Comandos personalizados são iniciados diretamente no Windows sem passar por shell (cmd, powershell, pwsh, wscript, cscript e mshta são bloqueados); na prévia web nunca são executados.",
+                      "Custom commands launch directly on Windows without a shell (cmd, powershell, pwsh, wscript, cscript, and mshta are blocked); never executed in web preview.",
+                    )}
                   </span>
                 </div>
                 <div className="field">
                   <label className="field-label" htmlFor="action-target-input">
-                    Executável (sem encadeamento de shell)
+                    {l("Executável (sem encadeamento de shell)", "Executable (no shell chaining)")}
                   </label>
                   <input
                     id="action-target-input"
@@ -354,7 +338,7 @@ export function ActionInspector({
                     className="input input--mono"
                     value={slot.target}
                     aria-invalid={Boolean(targetIssue)}
-                    placeholder="C:\\Program Files\\Exemplo\\app.exe"
+                    placeholder="C:\\Program Files\\Example\\app.exe"
                     onChange={(e) =>
                       onChange({
                         ...slot,
@@ -375,7 +359,7 @@ export function ActionInspector({
             {slot.type === "global-search" && (
               <div className="field">
                 <label className="field-label" htmlFor="action-target-input">
-                  Escopo da pesquisa
+                  {l("Escopo da pesquisa", "Search scope")}
                 </label>
                 <input
                   id="action-target-input"
@@ -383,49 +367,15 @@ export function ActionInspector({
                   className="input"
                   value={slot.target}
                   aria-invalid={Boolean(targetIssue)}
-                  placeholder="Janela ativa (Ctrl+F) ou Pesquisa do Windows"
-                  onChange={(e) =>
-                    onChange({
-                      ...slot,
-                      target: e.target.value,
-                    })
-                  }
+                  placeholder={l("Janela ativa (Ctrl+F) ou Pesquisa do Windows", "Active window (Ctrl+F) or Windows Search")}
+                  onChange={(e) => onChange({ ...slot, target: e.target.value })}
                 />
                 {targetIssue && <span className="field-error">{targetIssue.message}</span>}
               </div>
             )}
 
-            <div className="field">
-              <label className="field-label" htmlFor="action-params-input">
-                Parâmetros adicionais (opcional)
-              </label>
-              <input
-                id="action-params-input"
-                type="text"
-                className="input input--mono"
-                value={slot.parameters}
-                aria-invalid={Boolean(parametersIssue)}
-                placeholder={
-                  slot.type === "open-url"
-                    ? "fallback:https://www.google.com"
-                    : "Argumentos separados ou metadado auxiliar"
-                }
-                onChange={(e) =>
-                  onChange({
-                    ...slot,
-                    parameters: e.target.value,
-                  })
-                }
-              />
-              {parametersIssue && (
-                <span className="field-error">
-                  {parametersIssue.message} {parametersIssue.suggestion}
-                </span>
-              )}
-            </div>
-
-            {/* Searchable Local Icon Library + Custom Image Upload */}
             <IconPicker
+              compact
               selectedIcon={slot.icon}
               customIconDataUrl={slot.customIconDataUrl}
               customIconName={slot.customIconName}
@@ -455,87 +405,188 @@ export function ActionInspector({
 
             <hr className="hairline-divider" />
 
-            {/* Behavior Toggles */}
-            <div>
-              {(slot.type === "keyboard-shortcut" || slot.type === "global-search") && (
-                <div className="toggle-row">
-                  <div className="toggle-copy">
-                    <span className="toggle-title">Restaurar foco da janela ativa</span>
-                    <span className="toggle-desc">
-                      Devolve o foco à janela anterior antes de enviar o atalho.
+            <div className="inspector-disclosure">
+              <button
+                type="button"
+                className="disclosure-trigger"
+                aria-expanded={advancedOpen || Boolean(parametersIssue)}
+                onClick={() => setAdvancedOpen((open) => !open)}
+              >
+                <span className="disclosure-title">
+                  {l("Opções avançadas", "Advanced options")}
+                </span>
+                <span className="disclosure-meta">
+                  {activeAdvancedTags.length > 0 && (
+                    <span>{activeAdvancedTags.join(" · ")}</span>
+                  )}
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    style={{
+                      transform:
+                        advancedOpen || Boolean(parametersIssue)
+                          ? "rotate(180deg)"
+                          : "rotate(0deg)",
+                      transition: "transform 160ms var(--ease-orbital)",
+                    }}
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              {(advancedOpen || Boolean(parametersIssue)) && (
+                <div className="disclosure-body">
+                  <div className="field">
+                    <label className="field-label" htmlFor="action-hint-input">
+                      {l("Contexto no centro", "Center hint")}
+                    </label>
+                    <input
+                      id="action-hint-input"
+                      type="text"
+                      className="input"
+                      value={slot.hint}
+                      maxLength={44}
+                      placeholder={l("Ex.: Ctrl + C na seleção", "e.g., Ctrl + C on selection")}
+                      onChange={(e) => onChange({ ...slot, hint: e.target.value })}
+                    />
+                    <span className="field-hint">
+                      {l("Exibido abaixo do título ao destacar.", "Shown below the title when hovered.")}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={slot.restoreFocus}
-                    aria-label="Restaurar foco da janela ativa"
-                    className="switch"
-                    onClick={() => onChange({ ...slot, restoreFocus: !slot.restoreFocus })}
-                  >
-                    <span className="switch-thumb" />
-                  </button>
+
+                  <div className="field">
+                    <label className="field-label" htmlFor="action-params-input">
+                      {l("Parâmetros adicionais (opcional)", "Additional parameters (optional)")}
+                    </label>
+                    <input
+                      id="action-params-input"
+                      type="text"
+                      className="input input--mono"
+                      value={slot.parameters}
+                      aria-invalid={Boolean(parametersIssue)}
+                      placeholder={
+                        slot.type === "open-url"
+                          ? "fallback:https://www.google.com"
+                          : l("Argumentos separados ou metadado auxiliar", "Separate arguments or helper metadata")
+                      }
+                      onChange={(e) => onChange({ ...slot, parameters: e.target.value })}
+                    />
+                    {parametersIssue && (
+                      <span className="field-error">
+                        {parametersIssue.message} {parametersIssue.suggestion}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    {(slot.type === "keyboard-shortcut" || slot.type === "global-search") && (
+                      <div className="toggle-row">
+                        <div className="toggle-copy">
+                          <span className="toggle-title">
+                            {l("Restaurar foco da janela ativa", "Restore active window focus")}
+                          </span>
+                          <span className="toggle-desc">
+                            {l(
+                              "Devolve o foco à janela anterior antes de enviar o atalho.",
+                              "Returns focus to the previous window before sending the shortcut.",
+                            )}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={slot.restoreFocus}
+                          aria-label={l("Restaurar foco da janela ativa", "Restore active window focus")}
+                          className="switch"
+                          onClick={() => onChange({ ...slot, restoreFocus: !slot.restoreFocus })}
+                        >
+                          <span className="switch-thumb" />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="toggle-row">
+                      <div className="toggle-copy">
+                        <span className="toggle-title">
+                          {l("Confirmar antes de executar", "Confirm before running")}
+                        </span>
+                        <span className="toggle-desc">
+                          {l(
+                            "Solicita um segundo clique ou confirmação antes de disparar a ação.",
+                            "Requires a second click or confirmation before triggering the action.",
+                          )}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={slot.requireConfirmation}
+                        aria-label={l("Confirmar antes de executar", "Confirm before running")}
+                        className="switch"
+                        onClick={() =>
+                          onChange({ ...slot, requireConfirmation: !slot.requireConfirmation })
+                        }
+                      >
+                        <span className="switch-thumb" />
+                      </button>
+                    </div>
+
+                    <div className="toggle-row">
+                      <div className="toggle-copy">
+                        <span className="toggle-title">{l("Ação habilitada", "Action enabled")}</span>
+                        <span className="toggle-desc">
+                          {l(
+                            "Quando desativada, a posição aparece como indisponível no anel.",
+                            "When disabled, the slot appears unavailable on the ring.",
+                          )}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={slot.enabled}
+                        aria-label={l("Ação habilitada", "Action enabled")}
+                        className="switch"
+                        onClick={() => onChange({ ...slot, enabled: !slot.enabled })}
+                      >
+                        <span className="switch-thumb" />
+                      </button>
+                    </div>
+
+                    <div className="toggle-row">
+                      <div className="toggle-copy">
+                        <span className="toggle-title">
+                          {l("Bloquear posição contra acidentes", "Lock slot against accidental edits")}
+                        </span>
+                        <span className="toggle-desc">
+                          {l(
+                            "Sinaliza a posição como protegida com borda e indicador visual dedicado.",
+                            "Marks the slot as protected with a dedicated border and visual badge.",
+                          )}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={Boolean(slot.locked)}
+                        aria-label={l("Bloquear posição contra acidentes", "Lock slot against accidental edits")}
+                        className="switch"
+                        onClick={() => onChange({ ...slot, locked: !slot.locked })}
+                      >
+                        <span className="switch-thumb" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
-
-              <div className="toggle-row">
-                <div className="toggle-copy">
-                  <span className="toggle-title">Confirmar antes de executar</span>
-                  <span className="toggle-desc">
-                    Solicita um segundo clique ou confirmação antes de disparar a ação.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={slot.requireConfirmation}
-                  aria-label="Confirmar antes de executar"
-                  className="switch"
-                  onClick={() =>
-                    onChange({ ...slot, requireConfirmation: !slot.requireConfirmation })
-                  }
-                >
-                  <span className="switch-thumb" />
-                </button>
-              </div>
-
-              <div className="toggle-row">
-                <div className="toggle-copy">
-                  <span className="toggle-title">Ação habilitada</span>
-                  <span className="toggle-desc">
-                    Quando desativada, a posição aparece como indisponível no anel.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={slot.enabled}
-                  aria-label="Ação habilitada"
-                  className="switch"
-                  onClick={() => onChange({ ...slot, enabled: !slot.enabled })}
-                >
-                  <span className="switch-thumb" />
-                </button>
-              </div>
-
-              <div className="toggle-row">
-                <div className="toggle-copy">
-                  <span className="toggle-title">Bloquear posição contra acidentes</span>
-                  <span className="toggle-desc">
-                    Sinaliza a posição como protegida com borda e indicador visual dedicado.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(slot.locked)}
-                  aria-label="Bloquear posição contra acidentes"
-                  className="switch"
-                  onClick={() => onChange({ ...slot, locked: !slot.locked })}
-                >
-                  <span className="switch-thumb" />
-                </button>
-              </div>
             </div>
           </>
         )}

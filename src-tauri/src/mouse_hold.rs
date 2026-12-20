@@ -1,4 +1,5 @@
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicU8, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 pub const BUTTON_RIGHT_HOLD: u8 = 0;
@@ -45,9 +46,57 @@ impl MoveThrottle {
 }
 
 static MOUSE_ENABLED: AtomicBool = AtomicBool::new(true);
+static SUSPENDED: AtomicBool = AtomicBool::new(false);
+static EXCLUDED_APPS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static MOUSE_BUTTON_MODE: AtomicU8 = AtomicU8::new(BUTTON_RIGHT_HOLD);
 static HOLD_THRESHOLD_MS: AtomicU64 = AtomicU64::new(240);
 static DRAG_TOLERANCE_PX: AtomicI32 = AtomicI32::new(10);
+
+pub fn set_suspended(suspended: bool) {
+    SUSPENDED.store(suspended, Ordering::SeqCst);
+}
+
+pub fn is_suspended() -> bool {
+    SUSPENDED.load(Ordering::SeqCst)
+}
+
+pub fn set_excluded_apps(apps: Vec<String>) {
+    let cleaned: Vec<String> = apps
+        .into_iter()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty())
+        .take(128)
+        .collect();
+    if let Ok(mut guard) = EXCLUDED_APPS.lock() {
+        *guard = cleaned;
+    }
+}
+
+pub fn is_process_excluded_in(process_name: &str, excluded: &[String]) -> bool {
+    let norm = process_name.trim().to_ascii_lowercase();
+    if norm.is_empty() {
+        return false;
+    }
+    let stem = norm.strip_suffix(".exe").unwrap_or(&norm);
+    excluded.iter().any(|item| {
+        let e = item.trim().to_ascii_lowercase();
+        if e.is_empty() {
+            return false;
+        }
+        let e_stem = e.strip_suffix(".exe").unwrap_or(&e);
+        e == norm || e_stem == stem
+    })
+}
+
+pub fn is_foreground_app_excluded() -> bool {
+    let Some(proc_name) = get_foreground_process_name() else {
+        return false;
+    };
+    let Ok(guard) = EXCLUDED_APPS.lock() else {
+        return false;
+    };
+    is_process_excluded_in(&proc_name, &guard)
+}
 
 /// Checks whether mouse movement since `WM_RBUTTONDOWN` stays within the hold drag tolerance.
 pub fn within_drag_tolerance(dx: i32, dy: i32, max_px: i32) -> bool {
@@ -89,23 +138,26 @@ mod win {
     use std::sync::{mpsc, OnceLock};
     use std::time::{Duration, Instant};
 
-    use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, WPARAM};
-    use windows_sys::Win32::System::Threading::GetCurrentThreadId;
+    use windows_sys::Win32::Foundation::{CloseHandle, LPARAM, LRESULT, POINT, WPARAM};
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW,
+        PROCESS_QUERY_LIMITED_INFORMATION,
+    };
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
         SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP,
         MOUSEINPUT, MOUSE_EVENT_FLAGS,
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, DispatchMessageW, GetCursorPos, GetMessageW, PostThreadMessageW,
-        SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL,
-        WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP,
-        WM_XBUTTONDOWN, WM_XBUTTONUP,
+        CallNextHookEx, DispatchMessageW, GetCursorPos, GetForegroundWindow, GetMessageW,
+        GetWindowThreadProcessId, PostThreadMessageW, SetWindowsHookExW, TranslateMessage,
+        UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MBUTTONDOWN, WM_MBUTTONUP,
+        WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_XBUTTONDOWN, WM_XBUTTONUP,
     };
 
     use super::{
         within_drag_tolerance, MoveThrottle, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD,
         BUTTON_XBUTTON1, BUTTON_XBUTTON2, DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE,
-        MOUSE_ENABLED, MOVE_THROTTLE_MS,
+        MOUSE_ENABLED, MOVE_THROTTLE_MS, SUSPENDED,
     };
 
     const LLMHF_INJECTED: u32 = 0x01;
@@ -154,6 +206,45 @@ mod win {
         }
     }
 
+    /// Queries only the executable basename (e.g. `code.exe`) of the active foreground window.
+    /// Uses least-privilege `PROCESS_QUERY_LIMITED_INFORMATION` and never reads window text.
+    pub fn get_foreground_process_name() -> Option<String> {
+        // SAFETY: `GetForegroundWindow` and `GetWindowThreadProcessId` take valid pointers and
+        // return null/0 when no foreground window is available.
+        let hwnd = unsafe { GetForegroundWindow() };
+        if hwnd.is_null() {
+            return None;
+        }
+        let mut pid: u32 = 0;
+        unsafe {
+            GetWindowThreadProcessId(hwnd, &mut pid);
+        }
+        if pid == 0 {
+            return None;
+        }
+        // SAFETY: Opens the target process with least-privilege query access and closes the handle
+        // before returning.
+        let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if handle.is_null() {
+            return None;
+        }
+        let mut buf = [0u16; 512];
+        let mut len = buf.len() as u32;
+        let ok = unsafe { QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len) };
+        unsafe {
+            CloseHandle(handle);
+        }
+        if ok == 0 || len == 0 {
+            return None;
+        }
+        let full = String::from_utf16_lossy(&buf[..len as usize]);
+        full.rsplit(['\\', '/'])
+            .next()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string)
+    }
+
     fn send_mouse_flags(flags_list: &[MOUSE_EVENT_FLAGS]) {
         let inputs: Vec<INPUT> = flags_list
             .iter()
@@ -191,7 +282,7 @@ mod win {
         if n_code >= 0 && l_param != 0 {
             let info = &*(l_param as *const MSLLHOOKSTRUCT);
             if (info.flags & LLMHF_INJECTED) == 0 && info.dwExtraInfo != ORBIT_INJECTED_TAG {
-                if !MOUSE_ENABLED.load(Ordering::SeqCst) {
+                if !MOUSE_ENABLED.load(Ordering::SeqCst) || SUSPENDED.load(Ordering::SeqCst) {
                     return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
                 }
 
@@ -448,6 +539,10 @@ mod win {
         None
     }
 
+    pub fn get_foreground_process_name() -> Option<String> {
+        None
+    }
+
     pub fn start_right_hold_listener<FOpen, FMove, FRelease>(
         _on_hold_open: FOpen,
         _on_hold_move: FMove,
@@ -462,7 +557,8 @@ mod win {
 }
 
 pub use win::{
-    current_cursor_pos, is_holding, start_right_hold_listener, stop_right_hold_listener,
+    current_cursor_pos, get_foreground_process_name, is_holding, start_right_hold_listener,
+    stop_right_hold_listener,
 };
 
 #[cfg(test)]
@@ -524,5 +620,23 @@ mod tests {
         assert_eq!(clamp_drag_tolerance_px(1), 4);
         assert_eq!(clamp_drag_tolerance_px(10), 10);
         assert_eq!(clamp_drag_tolerance_px(100), 32);
+    }
+
+    #[test]
+    fn matches_excluded_process_names_case_insensitively() {
+        let excluded = vec!["valorant.exe".to_string(), "obs64".to_string()];
+        assert!(super::is_process_excluded_in("VALORANT.EXE", &excluded));
+        assert!(super::is_process_excluded_in("valorant", &excluded));
+        assert!(super::is_process_excluded_in("obs64.exe", &excluded));
+        assert!(!super::is_process_excluded_in("code.exe", &excluded));
+        assert!(!super::is_process_excluded_in("", &excluded));
+    }
+
+    #[test]
+    fn suspension_flag_toggles_cleanly() {
+        super::set_suspended(true);
+        assert!(super::is_suspended());
+        super::set_suspended(false);
+        assert!(!super::is_suspended());
     }
 }

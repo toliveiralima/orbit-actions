@@ -76,6 +76,30 @@ describe("slot floating tooltip", () => {
     });
     assert.equal(emptyTooltip.title, "Posição livre");
     assert.equal(emptyTooltip.command, "Clique para configurar");
+
+    const emptyTooltipEn = getSlotTooltipContent(
+      {
+        ...slots[0],
+        type: "empty",
+        label: "",
+        target: "",
+        parameters: "",
+      },
+      "en-US",
+    );
+    assert.equal(emptyTooltipEn.title, "Empty slot");
+    assert.equal(emptyTooltipEn.command, "Click to configure");
+
+    const unnamedTooltipEn = getSlotTooltipContent(
+      {
+        ...slots[0],
+        label: "  ",
+        target: "",
+        hint: "",
+      },
+      "en-US",
+    );
+    assert.equal(unnamedTooltipEn.title, "Unnamed action");
   });
 
   it("places tooltips cleanly without crowding SafeCenter and clamps horizontally", () => {

@@ -496,10 +496,9 @@ impl OrbitConfig {
         self.activation.hold_threshold_ms = self.activation.hold_threshold_ms.clamp(120, 600);
         self.activation.drag_tolerance_px = self.activation.drag_tolerance_px.clamp(4, 32);
 
-        self.appearance.theme = if self.appearance.theme == "alchemy" {
-            "alchemy".to_string()
-        } else {
-            "lunar".to_string()
+        self.appearance.theme = match self.appearance.theme.as_str() {
+            "lunar" | "alchemy" | "light" | "system" | "high-contrast" => self.appearance.theme,
+            _ => "lunar".to_string(),
         };
         let raw_opacity = if self.appearance.opacity.is_finite() {
             self.appearance.opacity.clamp(0.1, 1.0)
@@ -512,7 +511,10 @@ impl OrbitConfig {
             _ => 100,
         };
 
-        self.preferences.language = "pt-BR".to_string();
+        self.preferences.language = match self.preferences.language.as_str() {
+            "en-US" => "en-US".to_string(),
+            _ => "pt-BR".to_string(),
+        };
         self
     }
 }
@@ -586,6 +588,78 @@ pub fn load_config_from_disk() -> OrbitConfig {
 
 pub fn save_config_to_disk(config: OrbitConfig) -> Result<OrbitConfig, String> {
     save_config_to_path(&resolve_config_path(), config)
+}
+
+const MAX_WORKSPACE_BYTES: usize = 512 * 1024;
+
+pub fn resolve_workspace_path() -> PathBuf {
+    resolve_config_path().with_file_name("workspace.json")
+}
+
+pub fn load_workspace_json_from_path(path: &Path) -> Option<String> {
+    let raw = fs::read_to_string(path).ok()?;
+    if raw.len() > MAX_WORKSPACE_BYTES {
+        return None;
+    }
+    let parsed: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    if !parsed.is_object() {
+        return None;
+    }
+    Some(raw)
+}
+
+pub fn save_workspace_json_to_path(path: &Path, payload: &str) -> Result<(), String> {
+    if payload.len() > MAX_WORKSPACE_BYTES {
+        return Err("Workspace payload exceeds 512 KB limit.".to_string());
+    }
+    let parsed: serde_json::Value = serde_json::from_str(payload)
+        .map_err(|e| format!("Invalid workspace JSON payload: {e}"))?;
+    if !parsed.is_object() {
+        return Err("Workspace JSON root must be an object.".to_string());
+    }
+
+    let Some(parent) = path.parent() else {
+        return Err("Invalid workspace directory path".to_string());
+    };
+    fs::create_dir_all(parent)
+        .map_err(|e| format!("Failed to create workspace directory: {e}"))?;
+
+    let tmp_path = path.with_extension("json.tmp");
+    fs::write(&tmp_path, payload.as_bytes())
+        .map_err(|e| format!("Failed to write temporary workspace file: {e}"))?;
+
+    if fs::rename(&tmp_path, path).is_err() {
+        if path.exists() {
+            let _ = fs::remove_file(path);
+        }
+        if let Err(err) = fs::rename(&tmp_path, path) {
+            let _ = fs::remove_file(&tmp_path);
+            fs::write(path, payload.as_bytes()).map_err(|write_err| {
+                format!("Failed to save workspace state: {err}; {write_err}")
+            })?;
+        }
+    }
+
+    Ok(())
+}
+
+pub fn clear_workspace_json_at_path(path: &Path) -> Result<(), String> {
+    if path.exists() {
+        fs::remove_file(path).map_err(|e| format!("Failed to clear workspace file: {e}"))?;
+    }
+    Ok(())
+}
+
+pub fn load_workspace_json_from_disk() -> Option<String> {
+    load_workspace_json_from_path(&resolve_workspace_path())
+}
+
+pub fn save_workspace_json_to_disk(payload: &str) -> Result<(), String> {
+    save_workspace_json_to_path(&resolve_workspace_path(), payload)
+}
+
+pub fn clear_workspace_json_on_disk() -> Result<(), String> {
+    clear_workspace_json_at_path(&resolve_workspace_path())
 }
 
 #[cfg(test)]
@@ -719,6 +793,46 @@ mod tests {
         let fallback = load_config_from_path(&file);
         assert_eq!(fallback.slot_count, 8);
         assert_eq!(fallback.appearance.theme, "lunar");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sanitized_preserves_v4_themes_and_languages() {
+        for theme in ["lunar", "alchemy", "light", "system", "high-contrast"] {
+            let cfg = OrbitConfig {
+                appearance: AppearanceConfig {
+                    theme: theme.to_string(),
+                    ..Default::default()
+                },
+                preferences: PreferencesConfig {
+                    language: "en-US".to_string(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let clean = cfg.sanitized();
+            assert_eq!(clean.appearance.theme, theme);
+            assert_eq!(clean.preferences.language, "en-US");
+        }
+    }
+
+    #[test]
+    fn workspace_json_persists_validates_and_clears() {
+        let dir =
+            std::env::temp_dir().join(format!("orbit_actions_ws_test_{}", std::process::id()));
+        let file = dir.join("workspace.json");
+
+        assert!(save_workspace_json_to_path(&file, "[1,2,3]").is_err());
+        assert!(save_workspace_json_to_path(&file, "{broken").is_err());
+
+        let sample = r#"{"version":4,"language":"en-US","suspended":false}"#;
+        save_workspace_json_to_path(&file, sample).expect("save valid workspace");
+        let loaded = load_workspace_json_from_path(&file).expect("load saved workspace");
+        assert_eq!(loaded, sample);
+
+        clear_workspace_json_at_path(&file).expect("clear workspace");
+        assert!(load_workspace_json_from_path(&file).is_none());
 
         let _ = fs::remove_dir_all(&dir);
     }

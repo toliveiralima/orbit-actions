@@ -14,6 +14,7 @@ interface OrbitArcFeedbackProps {
   angles: number[];
   slotCount: RingSlotCount;
   activeAngleDeg: number | null;
+  activeSlotIndex?: number | null;
   confirmed: boolean;
   hasError: boolean;
   pulseKey: number;
@@ -34,6 +35,7 @@ export function OrbitArcFeedback({
   angles,
   slotCount,
   activeAngleDeg,
+  activeSlotIndex = null,
   confirmed,
   hasError,
   pulseKey,
@@ -92,52 +94,62 @@ export function OrbitArcFeedback({
           )}
 
           {angles.map((angleDeg, idx) => {
+            const isSpokeActive = activeSlotIndex === idx;
             const inner = polarToCartesian(center, center, safeCenterRadius + 4, angleDeg);
-            const outer = polarToCartesian(center, center, safeCenterRadius + 18, angleDeg);
+            const outer = polarToCartesian(
+              center,
+              center,
+              safeCenterRadius + (isSpokeActive ? 22 : 18),
+              angleDeg,
+            );
             return (
               <line
                 key={idx}
+                className="orbit-spoke"
+                data-active={isSpokeActive ? "true" : undefined}
                 x1={inner.x}
                 y1={inner.y}
                 x2={outer.x}
                 y2={outer.y}
-                stroke="var(--orbit-ornament)"
-                strokeWidth="1"
-                strokeOpacity="0.55"
+                stroke={isSpokeActive ? activeColor : "var(--orbit-ornament)"}
+                strokeWidth={isSpokeActive ? "1.6" : "1"}
+                strokeOpacity={isSpokeActive ? "0.92" : "0.52"}
               />
             );
           })}
         </>
       )}
 
-      {/* Directional sector wedge & highlighted perimeter arc */}
+      {/* Directional sector wedge & highlighted perimeter arc (smooth compositor-only rotation) */}
       {activeAngleDeg !== null && (
-        <>
+        <g
+          className="orbit-active-arc-group"
+          style={{
+            transformOrigin: `${center}px ${center}px`,
+            transform: `rotate(${activeAngleDeg}deg)`,
+          }}
+        >
           <path
+            className="orbit-active-wedge"
             d={describeSectorWedge(
               center,
               center,
               wedgeInner,
               wedgeOuter,
-              activeAngleDeg - sectorHalfDeg,
-              activeAngleDeg + sectorHalfDeg,
+              -sectorHalfDeg,
+              sectorHalfDeg,
             )}
             fill={activeColor}
-            fillOpacity={confirmed ? 0.22 : hasError ? 0.16 : 0.12}
+            fillOpacity={confirmed ? 0.2 : hasError ? 0.14 : 0.11}
           />
           <path
-            d={describeArc(
-              center,
-              center,
-              arcRadius,
-              activeAngleDeg - arcHalfDeg,
-              activeAngleDeg + arcHalfDeg,
-            )}
+            className="orbit-active-arc"
+            d={describeArc(center, center, arcRadius, -arcHalfDeg, arcHalfDeg)}
             stroke={activeColor}
-            strokeWidth="3.5"
+            strokeWidth="3.25"
             strokeLinecap="round"
           />
-        </>
+        </g>
       )}
 
       {/* Brief Orbit Pulse on confirmation (disabled under reduced motion via CSS) */}

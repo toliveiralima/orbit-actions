@@ -1,32 +1,110 @@
 import { useState } from "react";
 import { formatShortcutForDisplay } from "../core/actionValidation";
-import type { OrbitConfigV1, RingActionConfig, SettingsSection } from "../core/types";
+import type {
+  ActivationMethod,
+  OrbitConfigV1,
+  RingActionConfig,
+  SettingsSection,
+} from "../core/types";
+import { useLanguage } from "../locales/LanguageContext";
 import { OrbitBrandMark } from "./OrbitBrandMark";
 import { RadialMenu } from "./RadialMenu";
 
 interface OnboardingFlowProps {
   config: OrbitConfigV1;
+  activeProfileId?: string;
+  onSelectInitialProfile?: (profileId: string) => void;
+  onSelectActivationMethod?: (method: ActivationMethod) => void;
   onClose: (completed: boolean) => void;
   onNavigateSection: (section: SettingsSection) => void;
 }
 
 const TOTAL_STEPS = 4;
 
+const STARTER_USE_CASES: readonly {
+  id: string;
+  titlePt: string;
+  titleEn: string;
+  descPt: string;
+  descEn: string;
+  slots: number;
+}[] = [
+  {
+    id: "global",
+    titlePt: "Uso geral",
+    titleEn: "General use",
+    descPt: "Copiar, colar, capturar, busca e atalhos essenciais.",
+    descEn: "Copy, paste, screenshot, search, and core shortcuts.",
+    slots: 8,
+  },
+  {
+    id: "dev",
+    titlePt: "Desenvolvimento",
+    titleEn: "Development",
+    descPt: "Paleta de comandos, terminal, busca global e salvar.",
+    descEn: "Command palette, terminal, workspace search, and save.",
+    slots: 8,
+  },
+  {
+    id: "browsers",
+    titlePt: "Navegadores",
+    titleEn: "Browsers",
+    descPt: "Nova aba, reabrir aba fechada, favoritos e navegação.",
+    descEn: "New tab, reopen closed tab, bookmarks, and navigation.",
+    slots: 6,
+  },
+  {
+    id: "studies",
+    titlePt: "Estudos",
+    titleEn: "Studies",
+    descPt: "Notas rápidas, resumos no Assistente e captura de trechos.",
+    descEn: "Quick notes, Assistant summaries, and screen clipping.",
+    slots: 6,
+  },
+  {
+    id: "design",
+    titlePt: "Design",
+    titleEn: "Design",
+    descPt: "Captura de região, desfazer, duplicar e referências.",
+    descEn: "Region capture, undo, duplicate, and reference links.",
+    slots: 8,
+  },
+  {
+    id: "meetings",
+    titlePt: "Reuniões",
+    titleEn: "Meetings",
+    descPt: "Ata rápida, captura e controle de áudio em 4 posições.",
+    descEn: "Quick minutes, capture, and audio control in 4 slots.",
+    slots: 4,
+  },
+];
+
 export function OnboardingFlow({
   config,
+  activeProfileId,
+  onSelectInitialProfile,
+  onSelectActivationMethod,
   onClose,
   onNavigateSection,
 }: OnboardingFlowProps) {
+  const { l } = useLanguage();
   const [step, setStep] = useState(1);
+  const [chosenUse, setChosenUse] = useState(activeProfileId || "global");
+  const [chosenMethod, setChosenMethod] = useState<ActivationMethod>(config.activation.method);
   const [sandboxIndex, setSandboxIndex] = useState<number | null>(null);
   const [sandboxLog, setSandboxLog] = useState<string | null>(null);
 
   const handleSandboxExecute = (index: number, action?: RingActionConfig) => {
     setSandboxIndex(index);
     setSandboxLog(
-      `Ação "${action?.label ?? "Selecionada"}" testada em ambiente seguro. Nenhum comando real foi disparado.`,
+      l(
+        `Ação "${action?.label ?? "Selecionada"}" testada em ambiente seguro. Nenhum comando real foi disparado.`,
+        `Action "${action?.label ?? "Selected"}" tested safely. No real system command was triggered.`,
+      ),
     );
   };
+
+  const chosenItem = STARTER_USE_CASES.find((item) => item.id === chosenUse) ?? STARTER_USE_CASES[0];
 
   return (
     <div className="modal-backdrop" role="presentation">
@@ -36,52 +114,62 @@ export function OnboardingFlow({
         aria-modal="true"
         aria-labelledby="onboarding-title"
       >
-        <div className="onboarding-steps-bar" aria-label={`Etapa ${step} de ${TOTAL_STEPS}`}>
+        <div
+          className="onboarding-steps-bar"
+          aria-label={l(`Etapa ${step} de ${TOTAL_STEPS}`, `Step ${step} of ${TOTAL_STEPS}`)}
+        >
           {[1, 2, 3, 4].map((index) => (
-            <div
-              key={index}
-              className="onboarding-step-line"
-              data-done={index <= step}
-            />
+            <div key={index} className="onboarding-step-line" data-done={index <= step} />
           ))}
         </div>
 
         <div className="meta-inline">
           <span className="mono-tabular">
-            Etapa {step} de {TOTAL_STEPS}
+            {l(`Etapa ${step} de ${TOTAL_STEPS}`, `Step ${step} of ${TOTAL_STEPS}`)}
           </span>
           <span aria-hidden="true">·</span>
-          <span>100% offline · sem conta ou cadastro</span>
+          <span>
+            {l(
+              "100% offline · gratuito · sem conta",
+              "100% offline · free · no account required",
+            )}
+          </span>
         </div>
 
         {step === 1 && (
-          <div className="form-stack">
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <OrbitBrandMark size={60} />
-              <div>
-                <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
-                  Conheça o Orbit Actions
-                </h2>
-                <p className="panel-desc">
-                  Suas ações ao alcance imediato em um menu radial sólido que respeita sua memória
-                  muscular.
-                </p>
-              </div>
+          <div className="form-stack" style={{ alignItems: "center", textAlign: "center" }}>
+            <OrbitBrandMark size={68} />
+            <div>
+              <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 22 }}>
+                {l("Experimente o Orbit Actions", "Try Orbit Actions")}
+              </h2>
+              <p className="panel-desc">
+                {l(
+                  "Your actions. Within reach. Acesse ações, atalhos, prompts e automações em qualquer lugar do Windows sem tirar a mão do fluxo.",
+                  "Your actions. Within reach. Access actions, shortcuts, prompts, and automations anywhere on Windows without breaking focus.",
+                )}
+              </p>
             </div>
 
-            <div className="notice">
-              <span className="notice-title">Gratuito, local-first e privado</span>
+            <div className="ring-reorder-group" style={{ justifyContent: "center" }}>
+              <span className="orbit-kbd">Ctrl</span>
+              <span>+</span>
+              <span className="orbit-kbd">Alt</span>
+              <span>+</span>
+              <span className="orbit-kbd">{l("Espaço", "Space")}</span>
+            </div>
+
+            <div className="notice" style={{ width: "100%", textAlign: "left" }}>
+              <span className="notice-title">
+                {l("Privacidade e leveza de verdade", "Real privacy and lightweight design")}
+              </span>
               <span>
-                O Orbit Actions funciona completamente offline no Windows, sem telemetria, sem
-                assinaturas e sem monitorar suas teclas digitadas.
+                {l(
+                  "Open source (Apache-2.0), sem telemetria, sem assinatura e sem keylogger. Tudo fica salvo localmente no seu computador.",
+                  "Open source (Apache-2.0), zero telemetry, zero subscriptions, and zero keylogging. Everything stays local on your computer.",
+                )}
               </span>
             </div>
-
-            <p className="panel-desc">
-              As 8 posições padrão seguem uma organização horária fixa a partir de 12h (Copiar no
-              topo, Colar na base, Desfazer à esquerda e Capturar à direita) para que você execute
-              ações sem interromper o foco.
-            </p>
           </div>
         )}
 
@@ -89,35 +177,47 @@ export function OnboardingFlow({
           <div className="form-stack">
             <div>
               <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
-                Aprenda a ativar o menu
+                {l("Escolha seu uso principal", "Choose your primary workflow")}
               </h2>
               <p className="panel-desc">
-                Duas formas rápidas de abrir o menu radial diretamente sob o cursor, mantendo seus
-                gestos normais do Windows intactos.
+                {l(
+                  "Aplicamos esse perfil imediatamente no seu anel — você pode trocar ou personalizar depois em Meus anéis.",
+                  "This profile is applied immediately to your active ring — you can switch or customize it anytime in My Rings.",
+                )}
               </p>
             </div>
 
-            <div className="notice">
-              <span className="notice-title">
-                1. Segurar o botão direito por {config.activation.holdThresholdMs} ms
-              </span>
-              <span>
-                Clique direito rápido abre o menu normal do Windows. Arrastar com o botão direito
-                continua funcionando normalmente. Apenas segurar parado por{" "}
-                {config.activation.holdThresholdMs} ms abre o anel.
-              </span>
+            <div className="ai-dest-grid">
+              {STARTER_USE_CASES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="ai-dest-card"
+                  aria-pressed={chosenUse === item.id}
+                  onClick={() => {
+                    setChosenUse(item.id);
+                    onSelectInitialProfile?.(item.id);
+                  }}
+                >
+                  <span className="item-row-title">
+                    {l(item.titlePt, item.titleEn)} · {item.slots}
+                  </span>
+                  <span className="item-row-sub" style={{ whiteSpace: "normal" }}>
+                    {l(item.descPt, item.descEn)}
+                  </span>
+                </button>
+              ))}
             </div>
 
-            <div className="notice">
+            <div className="notice notice--success" role="status">
               <span className="notice-title">
-                2. Atalho global{" "}
-                <span className="mono-tabular">
-                  {formatShortcutForDisplay(config.activation.globalShortcut)}
-                </span>
+                {l("Perfil aplicado ao anel ativo", "Profile applied to active ring")}
               </span>
               <span>
-                Também funciona pela bandeja do sistema. Para cancelar sem disparar nada, clique no
-                centro seguro com Saturno ou pressione Esc.
+                {l(
+                  `${chosenItem.titlePt} (${config.slotCount} posições prontas para testar na etapa 4).`,
+                  `${chosenItem.titleEn} (${config.slotCount} slots ready to test in step 4).`,
+                )}
               </span>
             </div>
           </div>
@@ -127,11 +227,79 @@ export function OnboardingFlow({
           <div className="form-stack">
             <div>
               <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
-                Experimente uma ação em ambiente seguro
+                {l("Escolha como abrir o menu radial", "Choose how to open the radial menu")}
               </h2>
               <p className="panel-desc">
-                Passe o cursor ou use as setas do teclado para destacar um setor e clique para
-                sentir o retorno visual.
+                {l(
+                  "Mantenha seus cliques normais do Windows intactos e abra o anel apenas quando quiser.",
+                  "Keep normal Windows clicks intact and summon the ring only when you want it.",
+                )}
+              </p>
+            </div>
+
+            <div className="item-list">
+              {(
+                [
+                  [
+                    "both",
+                    l("Mouse + Teclado (Recomendado)", "Mouse + Keyboard (Recommended)"),
+                    l(
+                      `Segurar botão direito por ${config.activation.holdThresholdMs} ms ou pressionar ${formatShortcutForDisplay(config.activation.globalShortcut)}.`,
+                      `Hold right button for ${config.activation.holdThresholdMs} ms or press ${formatShortcutForDisplay(config.activation.globalShortcut)}.`,
+                    ),
+                  ],
+                  [
+                    "mouse",
+                    l("Somente mouse", "Mouse only"),
+                    l(
+                      `Segurar botão direito parado por ${config.activation.holdThresholdMs} ms (tolerância de ${config.activation.dragTolerancePx} px).`,
+                      `Hold right button steady for ${config.activation.holdThresholdMs} ms (${config.activation.dragTolerancePx} px tolerance).`,
+                    ),
+                  ],
+                  [
+                    "keyboard",
+                    l("Somente atalho de teclado", "Keyboard shortcut only"),
+                    l(
+                      `Abre sob o cursor com ${formatShortcutForDisplay(config.activation.globalShortcut)} sem interceptar mouse.`,
+                      `Opens at cursor with ${formatShortcutForDisplay(config.activation.globalShortcut)} without mouse interception.`,
+                    ),
+                  ],
+                ] as readonly [ActivationMethod, string, string][]
+              ).map(([method, title, desc]) => (
+                <button
+                  key={method}
+                  type="button"
+                  className="item-row"
+                  data-active={chosenMethod === method}
+                  style={{ cursor: "pointer", textAlign: "left" }}
+                  onClick={() => {
+                    setChosenMethod(method);
+                    onSelectActivationMethod?.(method);
+                  }}
+                >
+                  <div className="item-row-copy">
+                    <span className="item-row-title">{title}</span>
+                    <span className="item-row-sub" style={{ whiteSpace: "normal" }}>
+                      {desc}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="form-stack">
+            <div>
+              <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
+                {l("Teste o menu radial em ambiente seguro", "Test the radial menu in a safe sandbox")}
+              </h2>
+              <p className="panel-desc">
+                {l(
+                  "Clique em qualquer setor ou no centro seguro (Saturno) para sentir a resposta imediata.",
+                  "Click any sector or the Saturn safe center to feel the immediate response.",
+                )}
               </p>
             </div>
 
@@ -152,35 +320,22 @@ export function OnboardingFlow({
                 }}
                 onCancel={() => {
                   setSandboxIndex(null);
-                  setSandboxLog("Cancelado pelo centro seguro — nenhuma ação disparada.");
+                  setSandboxLog(
+                    l(
+                      "Cancelado pelo centro seguro — nenhuma ação disparada.",
+                      "Cancelled via safe center — no action triggered.",
+                    ),
+                  );
                 }}
               />
             </div>
 
-            {sandboxLog ? (
+            {sandboxLog && (
               <div className="notice notice--success" role="status" aria-live="polite">
-                <span className="notice-title">Teste concluído</span>
+                <span className="notice-title">{l("Teste concluído", "Test completed")}</span>
                 <span>{sandboxLog}</span>
               </div>
-            ) : (
-              <span className="field-hint">
-                Clique em qualquer ação no anel acima ou no centro seguro para testar o feedback.
-              </span>
             )}
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="form-stack">
-            <div>
-              <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 20 }}>
-                Personalize seu anel
-              </h2>
-              <p className="panel-desc">
-                Tudo está pronto. Você pode ajustar ações, atalhos e aparência quando quiser — sem
-                etapas obrigatórias.
-              </p>
-            </div>
 
             <div className="ring-reorder-group">
               <button
@@ -191,27 +346,17 @@ export function OnboardingFlow({
                   onClose(true);
                 }}
               >
-                Abrir Meu anel
+                {l("Ir para Meus anéis", "Go to My Rings")}
               </button>
               <button
                 type="button"
                 className="btn btn--sm"
                 onClick={() => {
-                  onNavigateSection("activation");
+                  onNavigateSection("assistant");
                   onClose(true);
                 }}
               >
-                Ajustar Ativação
-              </button>
-              <button
-                type="button"
-                className="btn btn--sm"
-                onClick={() => {
-                  onNavigateSection("preferences");
-                  onClose(true);
-                }}
-              >
-                Explorar Lunar / Alchemy / Silent
+                {l("Explorar Assistente", "Explore Assistant")}
               </button>
             </div>
           </div>
@@ -219,23 +364,22 @@ export function OnboardingFlow({
 
         <div className="modal-footer">
           <button type="button" className="btn btn--ghost" onClick={() => onClose(false)}>
-            Pular
+            {l("Pular", "Skip")}
           </button>
 
           <div className="ring-reorder-group">
             {step > 1 && (
               <button type="button" className="btn" onClick={() => setStep((s) => s - 1)}>
-                Voltar
+                {l("Voltar", "Back")}
               </button>
             )}
-
             {step < TOTAL_STEPS ? (
               <button
                 type="button"
                 className="btn btn--primary"
                 onClick={() => setStep((s) => s + 1)}
               >
-                Próximo
+                {step === 1 ? l("Testar agora", "Try now") : l("Próximo", "Next")}
               </button>
             ) : (
               <button
@@ -243,7 +387,7 @@ export function OnboardingFlow({
                 className="btn btn--primary"
                 onClick={() => onClose(true)}
               >
-                Concluir
+                {l("Concluir", "Finish")}
               </button>
             )}
           </div>

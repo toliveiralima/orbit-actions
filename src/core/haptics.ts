@@ -89,15 +89,18 @@ export interface SlotTooltipContent {
  * Formats the floating tooltip text for a radial slot, showing the configured
  * action name along with its shortcut, target command, URL, or directory.
  */
-export function getSlotTooltipContent(slot: RingActionConfig): SlotTooltipContent {
+export function getSlotTooltipContent(
+  slot: RingActionConfig,
+  lang: "pt-BR" | "en-US" = "pt-BR",
+): SlotTooltipContent {
   if (slot.type === "empty") {
     return {
-      title: "Posição livre",
-      command: "Clique para configurar",
+      title: lang === "en-US" ? "Empty slot" : "Posição livre",
+      command: lang === "en-US" ? "Click to configure" : "Clique para configurar",
     };
   }
 
-  const title = slot.label.trim() || "Ação sem nome";
+  const title = slot.label.trim() || (lang === "en-US" ? "Unnamed action" : "Ação sem nome");
   const rawTarget = slot.target.trim();
 
   if (!rawTarget) {

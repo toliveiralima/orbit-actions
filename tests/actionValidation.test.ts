@@ -12,7 +12,7 @@ import {
 import { createDefaultSlots } from "../src/core/configStore";
 
 test("URL validation accepts safe HTTP/HTTPS/www/clipboard and rejects unsafe schemes", () => {
-  assert.equal(isValidSafeHttpUrl("https://github.com/toliveiralima/orbit-actions"), true);
+  assert.equal(isValidSafeHttpUrl("https://example.com/docs"), true);
   assert.equal(isValidSafeHttpUrl("http://localhost:3000"), true);
   assert.equal(isValidSafeHttpUrl("www.rust-lang.org"), true);
   assert.equal(isValidSafeHttpUrl("clipboard"), true);

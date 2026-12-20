@@ -60,24 +60,30 @@ struct CursorPayload {
 
 #[derive(Clone, Serialize)]
 struct AppearancePayload {
-    theme: &'static str,
+    theme: String,
     silent: bool,
 }
 
-fn current_appearance() -> AppearancePayload {
+fn current_appearance_for(app: &AppHandle) -> AppearancePayload {
+    let theme = app
+        .try_state::<AppRuntimeState>()
+        .and_then(|st| st.config.lock().ok().map(|cfg| cfg.appearance.theme.clone()))
+        .unwrap_or_else(|| {
+            if THEME_IS_ALCHEMY.load(Ordering::SeqCst) {
+                "alchemy".to_string()
+            } else {
+                "lunar".to_string()
+            }
+        });
     AppearancePayload {
-        theme: if THEME_IS_ALCHEMY.load(Ordering::SeqCst) {
-            "alchemy"
-        } else {
-            "lunar"
-        },
+        theme,
         silent: SILENT_MODE.load(Ordering::SeqCst),
     }
 }
 
 fn emit_appearance(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("radial") {
-        let _ = window.emit("orbit://appearance", current_appearance());
+        let _ = window.emit("orbit://appearance", current_appearance_for(app));
     }
 }
 
@@ -305,6 +311,12 @@ fn open_settings_window(app: &AppHandle) -> Result<(), String> {
 }
 
 fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), String> {
+    if mouse_hold::is_suspended() || mouse_hold::is_foreground_app_excluded() {
+        return Ok(());
+    }
+    if let Some(proc_name) = mouse_hold::get_foreground_process_name() {
+        let _ = app.emit("orbit://active-app", proc_name);
+    }
     actions::capture_foreground_target();
     let window = app
         .get_webview_window("radial")
@@ -348,7 +360,7 @@ fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), S
     let _ = window.set_always_on_top(true);
     window.show().map_err(|e| e.to_string())?;
     let _ = window.set_focus();
-    let _ = window.emit("orbit://appearance", current_appearance());
+    let _ = window.emit("orbit://appearance", current_appearance_for(app));
     let _ = window.emit("orbit://opened", ());
     eprintln!(
         "[orbit-actions] overlay shown at ({}, {}) for cursor ({}, {})",
@@ -524,6 +536,60 @@ fn open_developer_link(destination: String, url: String) -> Result<(), String> {
         return Err("O endereço não corresponde ao destino oficial.".to_string());
     }
     actions::open_developer_link(&destination)
+}
+
+#[tauri::command]
+fn load_workspace_state() -> Result<Option<String>, String> {
+    Ok(config::load_workspace_json_from_disk())
+}
+
+#[tauri::command]
+fn save_workspace_state(payload: String) -> Result<(), String> {
+    config::save_workspace_json_to_disk(&payload)
+}
+
+#[tauri::command]
+fn clear_workspace_state() -> Result<(), String> {
+    config::clear_workspace_json_on_disk()
+}
+
+#[tauri::command]
+fn set_activation_suspended(app: AppHandle, suspended: bool) -> Result<(), String> {
+    mouse_hold::set_suspended(suspended);
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let state = app.state::<AppRuntimeState>();
+        let tooltip = state
+            .config
+            .lock()
+            .map(|cfg| {
+                if suspended {
+                    "Orbit Actions — Ativação pausada".to_string()
+                } else {
+                    build_tray_tooltip(&cfg)
+                }
+            })
+            .unwrap_or_else(|_| "Orbit Actions".to_string());
+        let _ = tray.set_tooltip(Some(tooltip));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_excluded_apps(apps: Vec<String>) -> Result<(), String> {
+    mouse_hold::set_excluded_apps(apps);
+    Ok(())
+}
+
+#[tauri::command]
+fn get_foreground_process() -> Option<String> {
+    mouse_hold::get_foreground_process_name()
+}
+
+#[tauri::command]
+fn open_orbit_search(app: AppHandle) -> Result<(), String> {
+    open_settings_window(&app)?;
+    let _ = app.emit("orbit://open-search", ());
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -732,7 +798,14 @@ pub fn run() {
             set_autostart_enabled,
             update_global_shortcut,
             open_settings,
-            open_developer_link
+            open_developer_link,
+            load_workspace_state,
+            save_workspace_state,
+            clear_workspace_state,
+            set_activation_suspended,
+            set_excluded_apps,
+            get_foreground_process,
+            open_orbit_search
         ])
         .run(tauri::generate_context!())
         .expect("error while running Orbit Actions");

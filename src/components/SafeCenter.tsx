@@ -1,3 +1,4 @@
+import { useLanguage } from "../locales/LanguageContext";
 import { OrbitBrandMark } from "./OrbitBrandMark";
 
 export interface SafeCenterProps {
@@ -7,6 +8,8 @@ export interface SafeCenterProps {
   tone?: "default" | "confirmed" | "error";
   errorActionLabel?: string;
   onErrorAction?: () => void;
+  onHoverStart?: () => void;
+  onHoverEnd?: () => void;
   onCancel: () => void;
 }
 
@@ -22,8 +25,11 @@ export function SafeCenter({
   tone = "default",
   errorActionLabel,
   onErrorAction,
+  onHoverStart,
+  onHoverEnd,
   onCancel,
 }: SafeCenterProps) {
+  const { l } = useLanguage();
   const isEditor = variant === "editor";
   const showErrorAction = tone === "error" && Boolean(errorActionLabel) && Boolean(onErrorAction);
 
@@ -37,8 +43,16 @@ export function SafeCenter({
         data-tone={tone}
         data-has-action={showErrorAction}
         onClick={onCancel}
-        aria-label="Centro seguro. Clique ou pressione Esc para cancelar."
-        title="Cancelar (Esc)"
+        onMouseEnter={onHoverStart}
+        onMouseLeave={onHoverEnd}
+        onFocus={onHoverStart}
+        onBlur={onHoverEnd}
+        aria-label={
+          isEditor
+            ? l("Centro seguro. Clique para redefinir a prévia.", "Safe center. Click to reset preview.")
+            : l("Centro seguro. Clique ou pressione Esc para cancelar.", "Safe center. Click or press Esc to cancel.")
+        }
+        title={isEditor ? l("Redefinir prévia", "Reset preview") : l("Cancelar (Esc)", "Cancel (Esc)")}
       >
         <OrbitBrandMark size={showErrorAction ? 36 : isEditor ? 48 : 56} />
         <span className="orbit-center-title">{title}</span>

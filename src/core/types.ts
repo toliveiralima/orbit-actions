@@ -48,7 +48,18 @@ export type ActivationMethod = "keyboard" | "mouse" | "both";
 
 export type MouseTriggerButton = "right-hold" | "middle-click" | "xbutton1" | "xbutton2";
 
-export type SettingsSection = "ring" | "activation" | "preferences" | "about" | "developer";
+export type SettingsSection =
+  | "ring"
+  | "library"
+  | "automations"
+  | "assistant"
+  | "controls"
+  | "appearance"
+  | "settings"
+  | "activation"
+  | "preferences"
+  | "about"
+  | "developer";
 
 export type DeveloperLanguage = "pt-BR" | "en-US";
 
