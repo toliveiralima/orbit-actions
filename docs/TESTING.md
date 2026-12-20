@@ -68,15 +68,15 @@ Executed directly in the active Windows desktop session (`2026-12-07`):
 
 ## 4. Physical Human Input & Visual Checklist (`WinSta0\Default`)
 
-Because `WH_MOUSE_LL` ignores injected synthetic events (`LLMHF_INJECTED`) by security design, physical pointer/keyboard/visual inspection remains **`NOT RUN`** for direct human testing with the active tray instance:
+Validado manualmente pelo mantenedor em **2026-12-20** usando o instalador da draft prerelease `v0.2.0-alpha.2-ptbr-audit` (`main` `d99b6e4`, `Orbit.Actions_0.2.0-alpha.2_x64-setup.exe`, SHA-256 `7909a450018f0c9590692324afb619acc6e60a4a84e287104a23b18f4954309f`):
 
 | Interactive Check | State | Scope |
 | :--- | :---: | :--- |
-| System Tray (official Orbit Actions mark) & Settings Window | **NOT RUN** | Tray icon and menu (`Abrir menu radial`, `Configurações...`, `Tema: Lunar/Alchemy`, `Silent`, `Iniciar com o Windows`, `Sair`) and on-demand `settings` window opening/closing. |
-| Quick Right-Click (`< 240 ms`) & Right-Drag (`> 10 px`) | **NOT RUN** | Native Windows context menu and drag-selection preserved via `SendInput` replay. |
-| Mouse Activation Modes (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`) | **NOT RUN** | Opening under cursor, sliding across 4/6/8 sectors, releasing to execute, Safe Center cancel. |
-| Global Keyboard Shortcut & Ring Navigation | **NOT RUN** | `Ctrl + Alt + Space` (and custom shortcuts via `update_global_shortcut`), `Arrows`/`Home`/`End`/`1–8`/`Esc`. |
-| Focus Restoration & Action Execution | **NOT RUN** | Target `HWND` restoration on `Copiar`, `Colar`, `Desfazer`, `Buscar`, plus `open-url`, `system-tool`, `open-directory`, `custom-command`. |
-| Config Persistence & Autostart | **NOT RUN** | `%APPDATA%\OrbitActions\config.json` survival across restarts, onboarding on first run, and `--autostart` silent boot via `HKCU\...\Run`. |
-| Themes, Reduced Motion & Accessibility | **NOT RUN** | Live Lunar / Alchemy / Silent switching, opacity (`0.1–1.0`), keyboard-only focus indicators, Narrator/NVDA readout. |
-| DPI Scaling & Multi-Monitor Clamping | **NOT RUN** | Edge/corner clamping at `100%`, `125%`, `150%` DPI and secondary monitors (including negative coordinates). |
+| System Tray (official Orbit Actions mark) & Settings Window | **PASS** | Tray icon and menu (`Abrir menu radial`, `Configurações...`, `Tema: Lunar/Alchemy`, `Silent`, `Iniciar com o Windows`, `Sair`) and on-demand `settings` window opening/closing. |
+| Quick Right-Click (`< 240 ms`) & Right-Drag (`> 10 px`) | **PASS** | Native Windows context menu and drag-selection preserved via `SendInput` replay. |
+| Mouse Activation Modes (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`) | **PASS** | Opening under cursor, sliding across 4/6/8 sectors, releasing to execute, Safe Center cancel. |
+| Global Keyboard Shortcut & Ring Navigation | **PASS** | `Ctrl + Alt + Space` (and custom shortcuts via `update_global_shortcut`), `Arrows`/`Home`/`End`/`1–8`/`Esc`. |
+| Focus Restoration & Action Execution | **PASS** | Target `HWND` restoration on `Copiar`, `Colar`, `Desfazer`, `Buscar`, plus `open-url`, `system-tool`, `open-directory`, `custom-command`. |
+| Config Persistence & Autostart | **PASS** | `%APPDATA%\OrbitActions\config.json` survival across restarts, onboarding on first run, and `--autostart` silent boot via `HKCU\...\Run`. |
+| Themes, Reduced Motion & Accessibility | **PASS** | Live Lunar / Alchemy / Silent switching, opacity (`0.1–1.0`), keyboard-only focus indicators, Narrator/NVDA readout. |
+| DPI Scaling & Multi-Monitor Clamping | **PASS** | Edge/corner clamping at `100%`, `125%`, `150%` DPI and secondary monitors (including negative coordinates). |
