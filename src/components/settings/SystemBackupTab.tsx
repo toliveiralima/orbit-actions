@@ -108,7 +108,7 @@ export function SystemBackupTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Iniciar com o Windows", "Start with Windows")}</span>
+            <span className="toggle-title" id="system-backup-tab-toggle-1">{l("Iniciar com o Windows", "Start with Windows")}</span>
             <span className="toggle-desc">
               {l(
                 "Inicia discretamente na bandeja do sistema ao entrar na conta do Windows.",
@@ -119,6 +119,7 @@ export function SystemBackupTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="system-backup-tab-toggle-1"
             className="switch"
             aria-checked={config.preferences.startWithWindows}
             onClick={() =>

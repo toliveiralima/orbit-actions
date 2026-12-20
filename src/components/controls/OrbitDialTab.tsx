@@ -171,7 +171,7 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="orbit-dial-tab-toggle-1">
               {l("Interceptar roda apenas com Orbit ativo", "Intercept wheel only when Orbit is active")}
             </span>
             <span className="toggle-desc">
@@ -184,6 +184,7 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
           <button
             type="button"
             role="switch"
+            aria-labelledby="orbit-dial-tab-toggle-1"
             className="switch"
             aria-checked={workspace.dial.onlyWhenOrbitActive}
             onClick={() =>
@@ -202,7 +203,7 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="orbit-dial-tab-toggle-2">
               {l("Reduzir instruções na tela do disco", "Reduce on-screen dial hints")}
             </span>
             <span className="toggle-desc">
@@ -215,6 +216,7 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
           <button
             type="button"
             role="switch"
+            aria-labelledby="orbit-dial-tab-toggle-2"
             className="switch"
             aria-checked={workspace.dial.reducedInstructions}
             onClick={() =>

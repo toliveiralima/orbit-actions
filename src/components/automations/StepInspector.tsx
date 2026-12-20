@@ -209,13 +209,14 @@ export function StepInspector({ step, stepIndex, onChange, onClose }: StepInspec
 
       <div className="toggle-row" style={{ paddingBottom: 0 }}>
         <div className="toggle-copy">
-          <span className="toggle-title">
+          <span className="toggle-title" id="step-inspector-toggle-1">
             {l("Pedir confirmação antes desta etapa", "Ask confirmation before this step")}
           </span>
         </div>
         <button
           type="button"
           role="switch"
+            aria-labelledby="step-inspector-toggle-1"
           className="switch"
           aria-checked={Boolean(step.requireConfirmation)}
           onClick={() =>

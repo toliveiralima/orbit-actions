@@ -510,7 +510,7 @@ export function PromptBuilderTab({
 
           <div className="toggle-row" style={{ paddingBottom: 0 }}>
             <div className="toggle-copy">
-              <span className="toggle-title">
+              <span className="toggle-title" id="prompt-builder-tab-toggle-1">
                 {l("Solicitar resposta em inglês (PT → EN)", "Request response in English")}
               </span>
               <span className="toggle-desc">
@@ -523,6 +523,7 @@ export function PromptBuilderTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="prompt-builder-tab-toggle-1"
               className="switch"
               aria-checked={builder.outputInEnglish}
               onClick={() => {

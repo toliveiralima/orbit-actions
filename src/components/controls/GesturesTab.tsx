@@ -282,7 +282,7 @@ export function GesturesTab({ config, workspace, onUpdateWorkspace }: GesturesTa
 
         <div className="toggle-row" style={{ paddingBottom: 0 }}>
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="gestures-tab-toggle-1">
               {l("Exibir trilha visual do gesto", "Show visual gesture trail")}
             </span>
             <span className="toggle-desc">
@@ -295,6 +295,7 @@ export function GesturesTab({ config, workspace, onUpdateWorkspace }: GesturesTa
           <button
             type="button"
             role="switch"
+            aria-labelledby="gestures-tab-toggle-1"
             className="switch"
             aria-checked={workspace.gestures.showTrail}
             onClick={() =>
