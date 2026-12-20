@@ -4,6 +4,20 @@ All notable changes to **Orbit Actions** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- Native **Orbit Dial** `WM_MOUSEWHEEL` interception (`src-tauri/src/mouse_hold.rs`, `src-tauri/src/lib.rs`) strictly gated by `should_intercept_wheel(overlay_active, wheel_enabled, suspended)`, emitting `orbit://dial-wheel` and syncing via `set_dial_wheel_enabled` / `OrbitDialTab.tsx`.
+- External JSON i18n catalogs (`src/locales/pt-BR.json`, `src/locales/en-US.json`) wired via `SUPPORTED_LANGUAGES` / `TRANSLATION_CATALOGS`, recursive key-parity test in `tests/i18nAndTabs.test.ts` (`84/84 PASS`), and translation contributor guide in `CONTRIBUTING.md`.
+- 5 real `1280×720` screenshots and animated GIF89a radial demo (`docs/screenshots/orbit-radial-demo.gif`) embedded in `README.md` and `README.pt-BR.md`.
+
+### Changed
+- Enabled Rust release optimizations (`[profile.release]` with `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`): `orbit-actions.exe` reduced by `242 KB` (`9.48 MB`), NSIS installer `2.52 MB`.
+- Linked all `30/30` `role="switch"` toggles via `aria-labelledby` across 11 components for full Windows Narrator / NVDA accessibility.
+
+### Fixed
+- Eliminated all remaining SonarCloud findings (`main` @ `4535921`): **Quality Gate `OK`**, **Security `0 / A`**, **Reliability `0 / A`**, **Maintainability `0 / A`**.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
