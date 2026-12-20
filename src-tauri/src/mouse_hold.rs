@@ -66,6 +66,7 @@ pub fn set_overlay_active(active: bool) {
     OVERLAY_ACTIVE.store(active, Ordering::SeqCst);
 }
 
+#[cfg(test)]
 pub fn is_overlay_active() -> bool {
     OVERLAY_ACTIVE.load(Ordering::SeqCst)
 }
@@ -74,6 +75,7 @@ pub fn set_dial_wheel_enabled(enabled: bool) {
     WHEEL_INTERCEPT_ENABLED.store(enabled, Ordering::SeqCst);
 }
 
+#[cfg(test)]
 pub fn is_dial_wheel_enabled() -> bool {
     WHEEL_INTERCEPT_ENABLED.load(Ordering::SeqCst)
 }
