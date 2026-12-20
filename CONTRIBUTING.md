@@ -32,6 +32,10 @@ cargo test --offline
 
 When reporting checks in a PR, always use explicit states: `PASS`, `FAIL`, `NOT RUN`, or `BLOCKED` (never claim untested native Windows interactions passed).
 
+## Translations (i18n)
+
+Core navigation, page headers, and shared actions live in external JSON catalogs (`src/locales/pt-BR.json` and `src/locales/en-US.json`). To contribute a new language, copy `src/locales/en-US.json` to `src/locales/<code>.json`, translate every leaf string, register it in `src/locales/i18n.ts` (`SUPPORTED_LANGUAGES` and `TRANSLATION_CATALOGS`), and run `npm.cmd test` — `tests/i18nAndTabs.test.ts` verifies full recursive key parity and non-empty strings.
+
 ## Pull Request Guidelines
 
 - Keep changes focused and modular.

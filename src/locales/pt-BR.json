@@ -1,0 +1,82 @@
+{
+  "nav": {
+    "ring": "Meus anéis",
+    "library": "Biblioteca",
+    "automations": "Automações",
+    "assistant": "Assistente",
+    "controls": "Controles",
+    "appearance": "Aparência",
+    "settings": "Configurações",
+    "about": "Sobre",
+    "developer": "Desenvolvedor",
+    "help": "Ajuda",
+    "github": "GitHub",
+    "collapseSidebar": "Recolher barra lateral",
+    "expandSidebar": "Expandir barra lateral",
+    "openSearch": "Pesquisar",
+    "testRing": "Testar anel"
+  },
+  "headers": {
+    "ring": {
+      "title": "Meus anéis",
+      "subtitle": "Configure posições orbitais, perfis por aplicativo e teste o menu radial."
+    },
+    "library": {
+      "title": "Biblioteca",
+      "subtitle": "Pesquise ações prontas, favoritos e pacotes de produtividade (Orbit Recipes)."
+    },
+    "automations": {
+      "title": "Automações",
+      "subtitle": "Personalize modelos universais ou monte sequências seguras com simulação prévia."
+    },
+    "assistant": {
+      "title": "Assistente",
+      "subtitle": "Converse para transformar ideias soltas em prompts prontos, receber sugestões e levar para sua IA."
+    },
+    "controls": {
+      "title": "Controles",
+      "subtitle": "Ajuste ativação por mouse e teclado, perfis, gestos direcionais e Controle giratório."
+    },
+    "appearance": {
+      "title": "Aparência",
+      "subtitle": "Personalize temas, dimensões do anel, opacidade, acessibilidade e prévia ao vivo."
+    },
+    "settings": {
+      "title": "Configurações",
+      "subtitle": "Geral, controles, aparência, acessibilidade, integrações, privacidade, backup e diagnóstico."
+    },
+    "about": {
+      "title": "Sobre o Orbit Actions",
+      "subtitle": "Versão instalada, licença Apache-2.0, arquitetura e compromissos open source."
+    },
+    "developer": {
+      "title": "Desenvolvedor",
+      "subtitle": "Autoria, canais oficiais e informações do projeto Orbit Actions."
+    }
+  },
+  "common": {
+    "save": "Salvar",
+    "saved": "Alterações salvas.",
+    "cancel": "Cancelar",
+    "apply": "Aplicar",
+    "reset": "Restaurar",
+    "delete": "Remover",
+    "duplicate": "Duplicar",
+    "add": "Adicionar",
+    "edit": "Editar",
+    "close": "Fechar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "searchPlaceholder": "Buscar...",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "simulate": "Simular",
+    "test": "Testar",
+    "exportJson": "Exportar JSON",
+    "importJson": "Importar JSON",
+    "localOnlyNotice": "Processamento 100% local e offline.",
+    "webPreviewNotice": "Prévia web — comandos nativos do Windows são simulados com segurança.",
+    "nativeConnectedNotice": "Conectado ao host nativo Tauri v2 no Windows.",
+    "noResults": "Nenhum resultado encontrado."
+  }
+}
