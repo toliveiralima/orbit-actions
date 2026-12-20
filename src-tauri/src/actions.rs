@@ -748,8 +748,8 @@ mod tests {
     #[test]
     fn accepts_valid_http_and_https_urls() {
         assert_eq!(
-            resolve_safe_url_from_clipboard("https://github.com/toliveiralima/orbit-actions"),
-            "https://github.com/toliveiralima/orbit-actions"
+            resolve_safe_url_from_clipboard("https://example.com/project"),
+            "https://example.com/project"
         );
         assert_eq!(
             resolve_safe_url_from_clipboard("  \"http://example.com/docs?q=1\"  "),
@@ -822,10 +822,10 @@ mod tests {
         assert!(validate_and_split_custom_command("notepad.exe", "notes.txt && calc.exe").is_err());
 
         let (prog, args) =
-            validate_and_split_custom_command("code", "--reuse-window \"D:\\My Repo\"")
+            validate_and_split_custom_command("editor.exe", "--open \"C:\\Example\\Workspace\"")
                 .expect("valid custom command");
-        assert_eq!(prog, "code");
-        assert_eq!(args, vec!["--reuse-window", "D:\\My Repo"]);
+        assert_eq!(prog, "editor.exe");
+        assert_eq!(args, vec!["--open", "C:\\Example\\Workspace"]);
     }
 
     #[test]
@@ -858,7 +858,7 @@ mod tests {
             id: "a1".to_string(),
             native_action_id: None,
             action_type: "open-url".to_string(),
-            target: "https://github.com/toliveiralima/orbit-actions".to_string(),
+            target: "https://example.com/project".to_string(),
             parameters: String::new(),
             restore_focus: false,
             enabled: true,

@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  RADIAL_METRICS,
   clampOverlayPosition,
   classifyRadialPoint,
+  computeContinuousRotationAngle,
+  getRadialSlotMetrics,
   getSlotAngles,
   getSlotClockLabel,
   resolveSlotIndexAtPoint,
@@ -86,6 +89,75 @@ test("slot centers still select the same action on a monitor left of the primary
       const x = -960 + 136 * Math.cos(radians);
       const y = 540 + 136 * Math.sin(radians);
       assert.equal(resolveSlotIndexAtPoint(x, y, -960, 540, 74, 195, count), index);
+    }
+  }
+});
+
+test("computeContinuousRotationAngle always picks shortest rotational arc", () => {
+  assert.equal(computeContinuousRotationAngle(null, -90), -90);
+  assert.equal(computeContinuousRotationAngle(-90, null), null);
+  assert.equal(computeContinuousRotationAngle(-90, -45), -45);
+  // 10h30 (225 deg) -> 12h (-90 deg) moves +45 deg to 270 deg instead of -315 deg
+  assert.equal(computeContinuousRotationAngle(225, -90), 270);
+  // 12h (-90 deg) -> 10h30 (225 deg) moves -45 deg to -135 deg
+  assert.equal(computeContinuousRotationAngle(-90, 225), -135);
+  // Exact 180 deg moves forward cleanly
+  assert.equal(computeContinuousRotationAngle(0, 180), 180);
+  assert.equal(computeContinuousRotationAngle(-90, -90), -90);
+});
+
+test("getRadialSlotMetrics scales 4- and 6-slot cards larger while staying safely inside ring bounds", () => {
+  for (const variant of ["overlay", "editor"] as const) {
+    const ringRadius =
+      (variant === "editor" ? RADIAL_METRICS.editorRingSize : RADIAL_METRICS.overlayRingSize) / 2;
+    const safeRadius =
+      (variant === "editor" ? RADIAL_METRICS.editorSafeCenter : RADIAL_METRICS.overlaySafeCenter) /
+      2;
+
+    const m4 = getRadialSlotMetrics(4, variant);
+    const m6 = getRadialSlotMetrics(6, variant);
+    const m8 = getRadialSlotMetrics(8, variant);
+
+    assert.ok(m4.width * m4.height > m6.width * m6.height);
+    assert.ok(m6.width * m6.height > m8.width * m8.height);
+    assert.ok(m4.labelMaxWidth > m6.labelMaxWidth && m6.labelMaxWidth > m8.labelMaxWidth);
+    assert.ok(m4.iconSize > m6.iconSize && m6.iconSize > m8.iconSize);
+
+    for (const count of [4, 6, 8] as const) {
+      const m = getRadialSlotMetrics(count, variant);
+      const hw = m.width / 2;
+      const hh = m.height / 2;
+      const inset = m.borderRadius * (1 - Math.SQRT1_2);
+      const centers = getSlotAngles(count).map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return { x: m.orbitRadius * Math.cos(rad), y: m.orbitRadius * Math.sin(rad) };
+      });
+
+      for (const c of centers) {
+        const outerCorner = Math.hypot(Math.abs(c.x) + hw - inset, Math.abs(c.y) + hh - inset);
+        const innerDist = Math.hypot(
+          Math.max(0, Math.abs(c.x) - hw),
+          Math.max(0, Math.abs(c.y) - hh),
+        );
+        assert.ok(
+          outerCorner <= ringRadius - 4,
+          `${variant} ${count}-slot outerCorner ${outerCorner.toFixed(1)} exceeds ${ringRadius - 4}`,
+        );
+        assert.ok(
+          innerDist >= safeRadius + 6,
+          `${variant} ${count}-slot innerDist ${innerDist.toFixed(1)} too close to safeCenter ${safeRadius}`,
+        );
+      }
+
+      for (let i = 0; i < centers.length; i += 1) {
+        const a = centers[i];
+        const b = centers[(i + 1) % centers.length];
+        const gap = Math.hypot(
+          Math.max(0, Math.abs(a.x - b.x) - m.width),
+          Math.max(0, Math.abs(a.y - b.y) - m.height),
+        );
+        assert.ok(gap >= 16, `${variant} ${count}-slot adjacent gap ${gap.toFixed(1)} < 16`);
+      }
     }
   }
 });

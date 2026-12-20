@@ -400,6 +400,72 @@ export interface NativeOverlayHandlers {
   onCursorMove: (payload: CursorPayload) => void;
   onHoldReleased: (payload: CursorPayload) => void;
   onConfigUpdated?: (config: OrbitConfigV1) => void;
+  onActiveAppChanged?: (processName: string) => void;
+  onOpenSearch?: () => void;
+}
+
+/**
+ * Loads raw workspace JSON from the native Tauri host (`%APPDATA%\OrbitActions\workspace.json`).
+ * Returns null in web preview or if no native workspace file exists yet.
+ */
+export async function loadNativeWorkspaceJson(): Promise<string | null> {
+  if (!isTauriRuntime()) return null;
+  try {
+    const raw = await invoke<string | null>("load_workspace_state");
+    return typeof raw === "string" && raw.trim().length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Saves raw workspace JSON atomically via the native Tauri host.
+ */
+export async function saveNativeWorkspaceJson(rawJson: string): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  try {
+    await invoke("save_workspace_state", { payload: rawJson });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Removes native workspace JSON on full local reset.
+ */
+export async function clearNativeWorkspaceJson(): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("clear_workspace_state").catch(() => undefined);
+}
+
+/**
+ * Syncs temporary activation suspension state with the native low-level mouse hook.
+ */
+export async function syncNativeActivationSuspended(suspended: boolean): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("set_activation_suspended", { suspended }).catch(() => undefined);
+}
+
+/**
+ * Syncs excluded application process names (e.g. KeePassXC.exe) with the native Windows host.
+ */
+export async function syncNativeExcludedApps(apps: string[]): Promise<void> {
+  if (!isTauriRuntime()) return;
+  await invoke("set_excluded_apps", { apps }).catch(() => undefined);
+}
+
+/**
+ * Queries the currently focused Windows foreground process name (e.g. "Code.exe") when running natively.
+ */
+export async function getNativeForegroundProcess(): Promise<string | null> {
+  if (!isTauriRuntime()) return null;
+  try {
+    const proc = await invoke<string | null>("get_foreground_process");
+    return typeof proc === "string" && proc.trim().length > 0 ? proc : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -429,6 +495,16 @@ export function subscribeNativeOverlayEvents(handlers: NativeOverlayHandlers): (
         handlers.onConfigUpdated(parseOrbitConfig(JSON.stringify(event.payload)));
       }
     }),
+    listen<string>("orbit://active-app", (event) => {
+      if (active && handlers.onActiveAppChanged && typeof event.payload === "string") {
+        handlers.onActiveAppChanged(event.payload);
+      }
+    }),
+    listen("orbit://open-search", () => {
+      if (active && handlers.onOpenSearch) {
+        handlers.onOpenSearch();
+      }
+    }),
   ];
 
   return () => {
@@ -440,3 +516,4 @@ export function subscribeNativeOverlayEvents(handlers: NativeOverlayHandlers): (
     });
   };
 }
+

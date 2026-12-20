@@ -412,6 +412,7 @@ export function PreferencesPanel({
                 </span>
               </div>
               <select
+                id="preferences-panel-field-1"
                 aria-label="Idioma da interface"
                 className="select"
                 style={{ width: 190 }}

@@ -27,9 +27,9 @@ test("resizing 8 -> 4 -> 8 preserves customized hidden slots via slotArchive", (
   const initial = createDefaultConfig();
   initial.slots[6] = {
     ...initial.slots[6],
-    label: "GitHub Docs",
+    label: "Docs",
     type: "open-url",
-    target: "https://github.com/toliveiralima/orbit-actions",
+    target: "https://example.com/docs",
   };
 
   const hiddenInfo = getHiddenSlotsOnResize(initial, 4);
@@ -38,12 +38,12 @@ test("resizing 8 -> 4 -> 8 preserves customized hidden slots via slotArchive", (
 
   const shrunk = resizeRingSlotCount(initial, 4);
   assert.equal(shrunk.slots.length, 4);
-  assert.equal(shrunk.slotArchive[6]?.label, "GitHub Docs");
+  assert.equal(shrunk.slotArchive[6]?.label, "Docs");
 
   const restored = resizeRingSlotCount(shrunk, 8);
   assert.equal(restored.slots.length, 8);
-  assert.equal(restored.slots[6].label, "GitHub Docs");
-  assert.equal(restored.slots[6].target, "https://github.com/toliveiralima/orbit-actions");
+  assert.equal(restored.slots[6].label, "Docs");
+  assert.equal(restored.slots[6].target, "https://example.com/docs");
 });
 
 test("swapRingSlots reorders two positions cleanly without mutating original", () => {
