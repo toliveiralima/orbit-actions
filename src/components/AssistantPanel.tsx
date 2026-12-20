@@ -311,14 +311,14 @@ export function AssistantPanel({
     const content = activePromptText.trim();
     if (!content) return;
     const title = (builder.objective.slice(0, 48) || "orbit-prompt").trim();
-    const safeSlug =
-      title
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+/, "")
-        .replace(/-+$/, "") || "orbit-prompt";
+    let rawSlug = title
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-");
+    while (rawSlug.startsWith("-")) rawSlug = rawSlug.slice(1);
+    while (rawSlug.endsWith("-")) rawSlug = rawSlug.slice(0, -1);
+    const safeSlug = rawSlug || "orbit-prompt";
     const fileBody = format === "md" ? `# ${title}\n\n${content}\n` : `${content}\n`;
     const blob = new Blob([fileBody], {
       type: format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",

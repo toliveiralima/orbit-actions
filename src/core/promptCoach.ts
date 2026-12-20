@@ -1212,10 +1212,16 @@ export function processCoachTurn(
 
   // Case D: Multi-turn iterative refinement
   // 1. Check if the user pasted a long reference text or code block
+  const hasImportStatement = trimmed.split("\n").some((line) => {
+    const l = line.trim();
+    return l.startsWith("import ") && l.includes(" from ");
+  });
   const looksLikeReferencePaste =
     (trimmed.includes("\n") && trimmed.length > 100) ||
     trimmed.length > 220 ||
-    /(function\s+\w+|const\s+\w+\s*=|import\s+[^\n]{1,120}\s+from|=>\s*\{)/.test(trimmed);
+    hasImportStatement ||
+    trimmed.includes("=> {") ||
+    /\b(?:function\s+\w|const\s+\w+\s*=)/.test(trimmed);
 
   if (looksLikeReferencePaste) {
     nextBuilder.selectedText = trimmed;
