@@ -23,8 +23,11 @@ Orbit Actions is a free, open-source, **local-first** radial action launcher for
 
 ---
 
-## Screenshots (`v0.2.0`)
+## Screenshots & Demo (`v0.2.0`)
 
+<p align="center">
+  <img src="docs/screenshots/orbit-radial-demo.gif" alt="Animated demo of the Orbit Actions radial menu sweeping through all 8 slots, Contextual Assistant, and Orbit Dial" width="420">
+</p>
 <p align="center">
   <img src="docs/screenshots/radial-overlay-lunar.png" alt="Orbit Actions 380px radial menu overlay in Lunar theme" width="49%">
   <img src="docs/screenshots/ring-editor-lunar.png" alt="My Rings editor with 8 orbital slots in Lunar theme" width="49%">

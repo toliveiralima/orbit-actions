@@ -9,11 +9,11 @@
 - Live Windows manual checklist (`1–8 PASS` in `docs/TESTING.md`), reproducible **NSIS `.exe` + WiX `.msi` + `SHA256SUMS.txt`** release (`v0.2.0`), CodeRabbit automated reviews, and SonarCloud **`Quality Gate: OK` (`0` Security / `0` Reliability / `0` Maintainability)**.
 - Free code-signing application submitted to **SignPath Foundation** (awaiting review).
 
-## Current Cycle (`v0.2.1` — Polish & Consistency)
+## Completed Cycle (`v0.2.1` — Polish & Consistency)
 
-- Optimize Rust release binary size (`[profile.release]` with `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`) and record measured before/after artifact sizes in `docs/PERFORMANCE.md`.
-- Short radial-menu demo GIF for `README.md` and `README.pt-BR.md`.
-- Dedicated screen-reader verification pass (**Windows Narrator / NVDA**) covering keyboard-only flows across `SettingsHub`, `Orbit Quick`, and radial slot reordering.
+- Optimized Rust release binary size (`[profile.release]` with `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`): `orbit-actions.exe` `9,936,384` bytes (`−242 KB`), NSIS `2,641,348` bytes (`−5.4 KB`), recorded in `docs/PERFORMANCE.md`.
+- Screen-reader ARIA audit completed: all `30/30` `role="switch"` toggles linked via `aria-labelledby` to their bilingual `.toggle-title` labels (`0` unlabeled switches remaining for Windows Narrator / NVDA).
+- Animated radial-menu demo GIF (`docs/screenshots/orbit-radial-demo.gif`, 12 frames, `431.7 KB`) added to `README.md` and `README.pt-BR.md`.
 
 ## Next Cycle (`v0.3.0` — Native Integration & Community i18n)
 
