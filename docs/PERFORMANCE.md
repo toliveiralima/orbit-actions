@@ -50,16 +50,17 @@
 
 ## 4. Evolução `v0.2.0` → `v0.2.1` (`2026-12-20`)
 
-| Artefato | Linha de Base (`v0.2.0-alpha.1`) | **`v0.2.0` Publicada (`f0f9b8f`)** | Orçamento / Meta |
-| :--- | :---: | :---: | :---: |
-| Instalador NSIS (`x64-setup.exe`) | `2,265,789` bytes (`2.16 MB`) | `2,646,763` bytes (`2.52 MB`) | — |
-| Instalador MSI (`x64_en-US.msi`) | *Bloqueado (`alpha.1`)* | `3,702,784` bytes (`3.53 MB`) | — |
-| Entry JS (`dist/assets/index-*.js`) | `341.70 kB` (`103.02 kB` gzip) | **`278.7 KB` (`88.7 KB` gzip)** | `<= 500 KB` / `<= 160 KB` gzip |
-| Entry CSS (`dist/assets/index-*.css`) | `31.41 kB` (`5.60 kB` gzip) | **`24.1 KB` (`4.7 KB` gzip)** | `<= 25 KB` |
-| Total JS (43 chunks `React.lazy`) | `341.70 kB` (sem split) | `751.5 KB` (carregado sob demanda) | `>= 8` chunks |
-| Total CSS | `31.41 kB` | `98.1 KB` | `<= 100 KB` |
+| Artefato | Linha de Base (`v0.2.0-alpha.1`) | **`v0.2.0` Publicada (`f0f9b8f`)** | **`v0.2.1` Otimizado (`PR #29`, `50652494947`)** | Orçamento / Meta |
+| :--- | :---: | :---: | :---: | :---: |
+| Executável GUI (`orbit-actions.exe`) | `10,294,784` bytes (`9.82 MB`) | `10,178,560` bytes (`9.71 MB` em `d347dec`) | **`9,936,384` bytes (`9.48 MB`, `−242 KB`)** | — |
+| Instalador NSIS (`x64-setup.exe`) | `2,265,789` bytes (`2.16 MB`) | `2,646,763` bytes (`2.52 MB`) | **`2,641,348` bytes (`2.52 MB`, `−5.4 KB`)** | — |
+| Instalador MSI (`x64_en-US.msi`) | *Bloqueado (`alpha.1`)* | `3,702,784` bytes (`3.53 MB`) | *Medido no próximo `release-draft`* | — |
+| Entry JS (`dist/assets/index-*.js`) | `341.70 kB` (`103.02 kB` gzip) | **`278.7 KB` (`88.7 KB` gzip)** | `278.7 KB` (`88.7 KB` gzip) | `<= 500 KB` / `<= 160 KB` gzip |
+| Entry CSS (`dist/assets/index-*.css`) | `31.41 kB` (`5.60 kB` gzip) | **`24.1 KB` (`4.7 KB` gzip)** | `24.1 KB` (`4.7 KB` gzip) | `<= 25 KB` |
+| Total JS (43 chunks `React.lazy`) | `341.70 kB` (sem split) | `751.5 KB` (carregado sob demanda) | `751.5 KB` | `>= 8` chunks |
+| Total CSS | `31.41 kB` | `98.1 KB` | `98.1 KB` | `<= 100 KB` |
 
-*(Medição frontend via `npm run check:budget` no Vite 6.4.6; instaladores via GitHub Actions run `50647088598`.)*
+*(Medição frontend via `npm run check:budget` no Vite 6.4.6; `v0.2.0` via run `50647088598`; `v0.2.1` via run `50652494947` com `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`.)*
 
 ### Otimizações Aplicadas e Próximas Oportunidades
 

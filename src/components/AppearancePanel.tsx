@@ -295,7 +295,7 @@ export function AppearancePanel({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Mostrar rótulos das ações", "Show action labels")}</span>
+            <span className="toggle-title" id="appearance-panel-toggle-1">{l("Mostrar rótulos das ações", "Show action labels")}</span>
             <span className="toggle-desc">
               {l(
                 "Exibe o nome de cada ação junto ao ícone no anel.",
@@ -306,6 +306,7 @@ export function AppearancePanel({
           <button
             type="button"
             role="switch"
+            aria-labelledby="appearance-panel-toggle-1"
             className="switch"
             aria-checked={config.appearance.showLabels}
             onClick={() =>
@@ -321,7 +322,7 @@ export function AppearancePanel({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="appearance-panel-toggle-2">
               {l("Exibir atalhos no centro seguro", "Show shortcuts in safe center")}
             </span>
             <span className="toggle-desc">
@@ -334,6 +335,7 @@ export function AppearancePanel({
           <button
             type="button"
             role="switch"
+            aria-labelledby="appearance-panel-toggle-2"
             className="switch"
             aria-checked={extras.showShortcuts}
             onClick={() =>
@@ -349,7 +351,7 @@ export function AppearancePanel({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="appearance-panel-toggle-3">
               {l("Modo Silent (minimalismo extremo)", "Silent mode (minimal chrome)")}
             </span>
             <span className="toggle-desc">
@@ -362,6 +364,7 @@ export function AppearancePanel({
           <button
             type="button"
             role="switch"
+            aria-labelledby="appearance-panel-toggle-3"
             className="switch"
             aria-checked={config.appearance.silent}
             onClick={() =>
@@ -377,7 +380,7 @@ export function AppearancePanel({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Movimento reduzido", "Reduced motion")}</span>
+            <span className="toggle-title" id="appearance-panel-toggle-4">{l("Movimento reduzido", "Reduced motion")}</span>
             <span className="toggle-desc">
               {l(
                 "Desativa animações de abertura e transições de escala.",
@@ -388,6 +391,7 @@ export function AppearancePanel({
           <button
             type="button"
             role="switch"
+            aria-labelledby="appearance-panel-toggle-4"
             className="switch"
             aria-checked={config.appearance.reducedMotion}
             onClick={() =>
@@ -406,7 +410,7 @@ export function AppearancePanel({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="appearance-panel-toggle-5">
               {l("Sons discretos opcionais", "Optional subtle sounds")}
             </span>
             <span className="toggle-desc">
@@ -419,6 +423,7 @@ export function AppearancePanel({
           <button
             type="button"
             role="switch"
+            aria-labelledby="appearance-panel-toggle-5"
             className="switch"
             aria-checked={extras.soundsEnabled}
             onClick={() =>

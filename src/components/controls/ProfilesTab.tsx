@@ -188,7 +188,7 @@ export function ProfilesTab({
 
         <div className="toggle-row" style={{ paddingTop: 2 }}>
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="profiles-tab-toggle-1">
               {l("Troca automática conforme aplicativo ativo", "Auto-switch by active application")}
             </span>
             <span className="toggle-desc">
@@ -201,6 +201,7 @@ export function ProfilesTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="profiles-tab-toggle-1"
             className="switch"
             aria-checked={workspace.autoSwitchProfiles}
             onClick={() =>
@@ -216,7 +217,7 @@ export function ProfilesTab({
 
         <div className="toggle-row" style={{ paddingTop: 2 }}>
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="profiles-tab-toggle-2">
               {l("Pausar automaticamente em tela cheia", "Auto-pause in fullscreen")}
             </span>
             <span className="toggle-desc">
@@ -229,6 +230,7 @@ export function ProfilesTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="profiles-tab-toggle-2"
             className="switch"
             aria-checked={workspace.fullscreenPause}
             onClick={() =>
@@ -430,7 +432,7 @@ export function ProfilesTab({
           {inspectedProfile.id !== "global" && (
             <div className="toggle-row" style={{ paddingTop: 0 }}>
               <div className="toggle-copy">
-                <span className="toggle-title">
+                <span className="toggle-title" id="profiles-tab-toggle-3">
                   {l("Perfil ativo para troca automática", "Profile enabled for auto-switch")}
                 </span>
                 <span className="toggle-desc">
@@ -443,6 +445,7 @@ export function ProfilesTab({
               <button
                 type="button"
                 role="switch"
+            aria-labelledby="profiles-tab-toggle-3"
                 className="switch"
                 aria-checked={inspectedProfile.enabled}
                 onClick={() => handleToggleEnabled(inspectedProfile)}

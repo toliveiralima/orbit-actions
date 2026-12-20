@@ -51,7 +51,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Tema de alto contraste (WCAG AAA)", "High-contrast theme (WCAG AAA)")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-1">{l("Tema de alto contraste (WCAG AAA)", "High-contrast theme (WCAG AAA)")}</span>
             <span className="toggle-desc">
               {l(
                 "Maximiza contraste entre texto, bordas e foco sem transparências.",
@@ -62,6 +62,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-1"
             className="switch"
             aria-checked={isHighContrast}
             onClick={() =>
@@ -107,7 +108,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Movimento reduzido", "Reduced motion")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-2">{l("Movimento reduzido", "Reduced motion")}</span>
             <span className="toggle-desc">
               {l(
                 "Desativa animações de abertura, transições de escala e pulsos visuais.",
@@ -118,6 +119,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-2"
             className="switch"
             aria-checked={config.appearance.reducedMotion}
             onClick={() =>
@@ -139,7 +141,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Modo Silent (reduzir elementos visuais)", "Silent mode (reduce visual chrome)")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-3">{l("Modo Silent (reduzir elementos visuais)", "Silent mode (reduce visual chrome)")}</span>
             <span className="toggle-desc">
               {l(
                 "Remove guias decorativas do anel mantendo apenas os setores essenciais.",
@@ -150,6 +152,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-3"
             className="switch"
             aria-checked={config.appearance.silent}
             onClick={() =>
@@ -165,7 +168,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Dicas contextuais discretas (Orbit Learn)", "Subtle contextual hints (Orbit Learn)")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-4">{l("Dicas contextuais discretas (Orbit Learn)", "Subtle contextual hints (Orbit Learn)")}</span>
             <span className="toggle-desc">
               {l(
                 "Exibe lembretes curtos de atalhos (1–8, Esc, digitar para buscar) sob o anel sem pop-ups invasivos.",
@@ -176,6 +179,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-4"
             className="switch"
             aria-checked={a11y.learningHintsEnabled}
             onClick={() => updateA11y({ learningHintsEnabled: !a11y.learningHintsEnabled })}
@@ -198,7 +202,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">{l("Modo canhoto", "Left-handed mode")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-5">{l("Modo canhoto", "Left-handed mode")}</span>
             <span className="toggle-desc">
               {l(
                 "Ajusta ergonomia de controles e sinaliza preferência de mão esquerda na interface.",
@@ -209,6 +213,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-5"
             className="switch"
             aria-checked={a11y.leftHandedMode}
             onClick={() =>
@@ -285,7 +290,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="accessibility-tab-toggle-6">
               {l("Ativação por permanência (Dwell — opcional)", "Dwell activation (optional)")}
             </span>
             <span className="toggle-desc">
@@ -298,6 +303,7 @@ export function AccessibilityTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="accessibility-tab-toggle-6"
             className="switch"
             aria-checked={a11y.dwellActivation}
             onClick={() => updateA11y({ dwellActivation: !a11y.dwellActivation })}

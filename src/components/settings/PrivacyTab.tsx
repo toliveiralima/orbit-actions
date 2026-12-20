@@ -93,7 +93,7 @@ export function PrivacyTab({
       >
         <div className="toggle-row" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="privacy-tab-toggle-1">
               {l("Orbit Private (Modo privado)", "Orbit Private mode")}
             </span>
             <span className="toggle-desc">
@@ -106,6 +106,7 @@ export function PrivacyTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="privacy-tab-toggle-1"
             className="switch"
             aria-checked={privacy.privateMode}
             onClick={togglePrivateMode}
@@ -144,7 +145,7 @@ export function PrivacyTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">{l("Histórico de prompts", "Prompt history")}</span>
+              <span className="toggle-title" id="privacy-tab-toggle-2">{l("Histórico de prompts", "Prompt history")}</span>
               <span className="toggle-desc">
                 {l(
                   "Desativado por padrão. Salva localmente os prompts copiados para revisão posterior.",
@@ -155,6 +156,7 @@ export function PrivacyTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="privacy-tab-toggle-2"
               className="switch"
               disabled={privacy.privateMode}
               aria-checked={!privacy.privateMode && privacy.savePromptHistory}
@@ -166,7 +168,7 @@ export function PrivacyTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">
+              <span className="toggle-title" id="privacy-tab-toggle-3">
                 {l(
                   "Histórico local da área de transferência (opt-in)",
                   "Local clipboard history (opt-in)",
@@ -182,6 +184,7 @@ export function PrivacyTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="privacy-tab-toggle-3"
               className="switch"
               disabled={privacy.privateMode}
               aria-checked={!privacy.privateMode && privacy.saveClipboardHistory}
@@ -195,7 +198,7 @@ export function PrivacyTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">
+              <span className="toggle-title" id="privacy-tab-toggle-4">
                 {l(
                   "Uso de texto selecionado apenas sob demanda",
                   "Use selected text only on demand",
@@ -211,6 +214,7 @@ export function PrivacyTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="privacy-tab-toggle-4"
               className="switch"
               aria-checked={privacy.useSelectionOnDemandOnly}
               onClick={() =>
@@ -223,7 +227,7 @@ export function PrivacyTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">
+              <span className="toggle-title" id="privacy-tab-toggle-5">
                 {l(
                   "Revisar antes de enviar para serviços externos",
                   "Review before sharing with external services",
@@ -239,6 +243,7 @@ export function PrivacyTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="privacy-tab-toggle-5"
               className="switch"
               aria-checked={privacy.reviewBeforeSharing}
               onClick={() => updatePrivacy({ reviewBeforeSharing: !privacy.reviewBeforeSharing })}
@@ -249,7 +254,7 @@ export function PrivacyTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">
+              <span className="toggle-title" id="privacy-tab-toggle-6">
                 {l("Estatísticas locais (zero envio externo)", "Local insights (zero external sending)")}
               </span>
               <span className="toggle-desc">
@@ -262,6 +267,7 @@ export function PrivacyTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="privacy-tab-toggle-6"
               className="switch"
               disabled={privacy.privateMode}
               aria-checked={!privacy.privateMode && privacy.localInsightsEnabled}

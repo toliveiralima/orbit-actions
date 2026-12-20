@@ -247,7 +247,7 @@ export function MouseKeyboardTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title">
+            <span className="toggle-title" id="mouse-keyboard-tab-toggle-1">
               {l("Suspensão temporária da ativação", "Temporarily suspend activation")}
             </span>
             <span className="toggle-desc">
@@ -260,6 +260,7 @@ export function MouseKeyboardTab({
           <button
             type="button"
             role="switch"
+            aria-labelledby="mouse-keyboard-tab-toggle-1"
             className="switch"
             aria-checked={workspace.suspended}
             onClick={() =>

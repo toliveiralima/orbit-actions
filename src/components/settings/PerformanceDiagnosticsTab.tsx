@@ -57,7 +57,7 @@ export function PerformanceDiagnosticsTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">{l("Modo leve (Movimento reduzido)", "Lightweight mode (Reduced motion)")}</span>
+              <span className="toggle-title" id="performance-diagnostics-tab-toggle-1">{l("Modo leve (Movimento reduzido)", "Lightweight mode (Reduced motion)")}</span>
               <span className="toggle-desc">
                 {l(
                   "Elimina transições visuais do anel e das telas para máxima responsividade em GPUs integradas.",
@@ -68,6 +68,7 @@ export function PerformanceDiagnosticsTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="performance-diagnostics-tab-toggle-1"
               className="switch"
               aria-checked={config.appearance.reducedMotion}
               onClick={() =>
@@ -89,7 +90,7 @@ export function PerformanceDiagnosticsTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">{l("Suspender temporariamente gatilhos", "Temporarily suspend triggers")}</span>
+              <span className="toggle-title" id="performance-diagnostics-tab-toggle-2">{l("Suspender temporariamente gatilhos", "Temporarily suspend triggers")}</span>
               <span className="toggle-desc">
                 {l(
                   "Útil em jogos em tela cheia ou edição pesada sem precisar encerrar o aplicativo.",
@@ -100,6 +101,7 @@ export function PerformanceDiagnosticsTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="performance-diagnostics-tab-toggle-2"
               className="switch"
               aria-checked={workspace.suspended}
               onClick={() =>
@@ -117,7 +119,7 @@ export function PerformanceDiagnosticsTab({
 
           <div className="toggle-row">
             <div className="toggle-copy">
-              <span className="toggle-title">{l("Estatísticas locais opcionais", "Optional local insights")}</span>
+              <span className="toggle-title" id="performance-diagnostics-tab-toggle-3">{l("Estatísticas locais opcionais", "Optional local insights")}</span>
               <span className="toggle-desc">
                 {l(
                   "Desligado por padrão. Mantém apenas contadores locais sem qualquer envio externo.",
@@ -128,6 +130,7 @@ export function PerformanceDiagnosticsTab({
             <button
               type="button"
               role="switch"
+            aria-labelledby="performance-diagnostics-tab-toggle-3"
               className="switch"
               aria-checked={workspace.privacy.localInsightsEnabled}
               onClick={() =>
