@@ -48,10 +48,23 @@
 
 ---
 
-## 4. Otimizações Já Aplicadas e Próximas Oportunidades
+## 4. Evolução `v0.2.0` → `v0.2.1` (`2026-12-20`)
 
-- **Já aplicada (`ORBIT-037`, commit `5481e3a`):** `MoveThrottle` (`16 ms` / ~60 Hz + deduplicação de coordenadas) em `src-tauri/src/mouse_hold.rs`, evitando rajadas de 500–1000 Hz de `orbit://cursor-move` durante arraste com o botão direito.
-- **Oportunidades futuras (somente com medição antes/depois):**
-  - Avaliar `lto = "thin"` e `strip = true` em `[profile.release]` no `Cargo.toml` para reduzir o tamanho do executável `orbit-actions.exe` (`9.71 MB`) sem prejudicar estabilidade.
-  - Medir o impacto de `MoveThrottle` e latência de abertura (`ORBIT-021`) em sessão interativa real do Windows.
-  - Avaliar code-splitting da tela `Settings` no Vite para reduzir o JS carregado exclusivamente pela janela `radial` (`338.72 kB` hoje carrega ambos os modos).
+| Artefato | Linha de Base (`v0.2.0-alpha.1`) | **`v0.2.0` Publicada (`f0f9b8f`)** | Orçamento / Meta |
+| :--- | :---: | :---: | :---: |
+| Instalador NSIS (`x64-setup.exe`) | `2,265,789` bytes (`2.16 MB`) | `2,646,763` bytes (`2.52 MB`) | — |
+| Instalador MSI (`x64_en-US.msi`) | *Bloqueado (`alpha.1`)* | `3,702,784` bytes (`3.53 MB`) | — |
+| Entry JS (`dist/assets/index-*.js`) | `341.70 kB` (`103.02 kB` gzip) | **`278.7 KB` (`88.7 KB` gzip)** | `<= 500 KB` / `<= 160 KB` gzip |
+| Entry CSS (`dist/assets/index-*.css`) | `31.41 kB` (`5.60 kB` gzip) | **`24.1 KB` (`4.7 KB` gzip)** | `<= 25 KB` |
+| Total JS (43 chunks `React.lazy`) | `341.70 kB` (sem split) | `751.5 KB` (carregado sob demanda) | `>= 8` chunks |
+| Total CSS | `31.41 kB` | `98.1 KB` | `<= 100 KB` |
+
+*(Medição frontend via `npm run check:budget` no Vite 6.4.6; instaladores via GitHub Actions run `50647088598`.)*
+
+### Otimizações Aplicadas e Próximas Oportunidades
+
+- **Já aplicada (`ORBIT-037`, commit `5481e3a`):** `MoveThrottle` (`16 ms` / ~60 Hz + deduplicação de coordenadas) em `src-tauri/src/mouse_hold.rs`.
+- **Já aplicada (`v0.2.0`):** isolamento total do overlay radial (`?view=radial`) via `React.lazy` para `SettingsWorkspaceApp.tsx` + realocação de seletores exclusivos do workspace de `tokens.css` para `desktop.css` (`entryCSS`: `31.41 kB` → **`24.1 KB`**, `entryJS`: `341.70 kB` → **`278.7 KB`**).
+- **Aplicada em `v0.2.1` (em medição no CI):** `[profile.release]` em `src-tauri/Cargo.toml` com `lto = "thin"`, `strip = "symbols"` e `codegen-units = 1`, mais log automático de tamanho de `orbit-actions.exe` e `-setup.exe` no `verify-windows`.
+- **Oportunidades futuras:**
+  - Medir latência física ponta-a-ponta (`ORBIT-021`) e uso prolongado em sessão desktop real.

@@ -88,4 +88,6 @@ jobs:
           }
           $setups = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis' -File -Filter '*-setup.exe')
           if ($setups.Count -ne 1) { throw "Expected exactly one NSIS installer" }
+          $exeSize = (Get-Item 'src-tauri/target/release/orbit-actions.exe').Length
+          Write-Host "Artifact sizes: orbit-actions.exe=$exeSize bytes, $($setups[0].Name)=$($setups[0].Length) bytes"
           Test-OrbitInstaller $setups[0].FullName
