@@ -1,0 +1,82 @@
+{
+  "nav": {
+    "ring": "My Rings",
+    "library": "Library",
+    "automations": "Automations",
+    "assistant": "Assistant",
+    "controls": "Controls",
+    "appearance": "Appearance",
+    "settings": "Settings",
+    "about": "About",
+    "developer": "Developer",
+    "help": "Help",
+    "github": "GitHub",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openSearch": "Search",
+    "testRing": "Test ring"
+  },
+  "headers": {
+    "ring": {
+      "title": "My Rings",
+      "subtitle": "Configure orbital slots, app profiles, and test the radial menu live."
+    },
+    "library": {
+      "title": "Library",
+      "subtitle": "Search built-in actions, favorites, and productivity packages (Orbit Recipes)."
+    },
+    "automations": {
+      "title": "Automations",
+      "subtitle": "Customize neutral templates or build safe sequences with dry-run simulation."
+    },
+    "assistant": {
+      "title": "Assistant",
+      "subtitle": "Chat to turn rough ideas into ready-to-use prompts, get suggestions, and hand off to AI."
+    },
+    "controls": {
+      "title": "Controls",
+      "subtitle": "Tune mouse and keyboard triggers, app profiles, directional gestures, and Orbit Dial."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "subtitle": "Customize themes, ring diameter, opacity, accessibility, and live preview."
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "General, controls, appearance, accessibility, integrations, privacy, backup, and diagnostics."
+    },
+    "about": {
+      "title": "About Orbit Actions",
+      "subtitle": "Installed version, Apache-2.0 license, architecture, and open source commitments."
+    },
+    "developer": {
+      "title": "Developer",
+      "subtitle": "Authorship, official channels, and Orbit Actions project information."
+    }
+  },
+  "common": {
+    "save": "Save",
+    "saved": "Changes saved.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "reset": "Reset",
+    "delete": "Remove",
+    "duplicate": "Duplicate",
+    "add": "Add",
+    "edit": "Edit",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "searchPlaceholder": "Search...",
+    "undo": "Undo",
+    "redo": "Redo",
+    "simulate": "Simulate",
+    "test": "Test",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "localOnlyNotice": "100% local and offline processing.",
+    "webPreviewNotice": "Web preview — native Windows commands are safely simulated.",
+    "nativeConnectedNotice": "Connected to native Windows Tauri v2 host.",
+    "noResults": "No matching results found."
+  }
+}

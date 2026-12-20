@@ -18,7 +18,7 @@
 ## Current Cycle (`v0.3.0` — Native Integration & Community i18n)
 
 - **Orbit Dial native wheel hook (`WM_MOUSEWHEEL`):** implemented in `src-tauri/src/mouse_hold.rs` + `lib.rs` (`set_dial_wheel_enabled`, `orbit://dial-wheel`), strictly gated by `should_intercept_wheel(overlay_active, wheel_enabled, suspended)` so normal Windows scrolling is never blocked outside the radial menu. *(Contextual active-app detection via `QueryFullProcessImageNameW` / `orbit://active-app` already live.)*
-- Extract inline `l(pt, en)` UI strings into external JSON catalogs (`pt-BR.json` / `en-US.json`) to simplify community translations.
+- **External JSON i18n catalogs:** `src/locales/pt-BR.json` and `src/locales/en-US.json` wired into `i18n.ts` (`SUPPORTED_LANGUAGES`, `TRANSLATION_CATALOGS`) with automated recursive key-parity tests in `tests/i18nAndTabs.test.ts` and contributor guidance in `CONTRIBUTING.md`.
 - Integrate automated **SignPath Foundation** code signing in `release-draft.yml` once approved, eliminating SmartScreen unknown-publisher warnings.
 
 ## Later Stages (`v1.0.0`)
