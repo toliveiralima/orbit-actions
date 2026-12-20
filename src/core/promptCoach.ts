@@ -714,7 +714,7 @@ function extractToneFromText(text: string): PromptStyleTone | null {
 
 function extractAudienceFromText(text: string): string | null {
   const match = text.match(
-    /\b(?:para|pra|voltado(?:s)? para|focado em|p[uú]blico(?:-alvo)?[:\s]+|for)\s+(?:os?\s+|as?\s+|um\s+|uma\s+)?([^.,;\n]{3,48})/i,
+    /\b(?:para|pra|voltados? para|focado em|p[uú]blico(?:-alvo)?|for)[:\s]+(?:os?\s+|as?\s+|um\s+|uma\s+)?([^.,;\n]{3,48})/i,
   );
   if (!match) return null;
   const candidate = match[1]
@@ -1215,7 +1215,7 @@ export function processCoachTurn(
   const looksLikeReferencePaste =
     (trimmed.includes("\n") && trimmed.length > 100) ||
     trimmed.length > 220 ||
-    /(function\s+\w+|const\s+\w+\s*=|import\s+.*from|=>\s*\{)/.test(trimmed);
+    /(function\s+\w+|const\s+\w+\s*=|import\s+[^\n]{1,120}\s+from|=>\s*\{)/.test(trimmed);
 
   if (looksLikeReferencePaste) {
     nextBuilder.selectedText = trimmed;

@@ -42,7 +42,7 @@ const FORBIDDEN_SVG_PATTERNS: readonly RegExp[] = [
   /vbscript\s*:/i,
   /data\s*:\s*text\/html/i,
   /(?:xlink:href|href)\s*=\s*["']\s*(?:https?:|\/\/)/i,
-  /url\s*\(\s*["']?\s*(?:https?:|\/\/)/i,
+  /url\s{0,8}\(\s{0,8}["']?\s{0,8}(?:https?:|\/\/)/i,
 ];
 
 function decodeBase64Utf8(base64: string): string | null {

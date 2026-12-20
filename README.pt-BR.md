@@ -7,39 +7,61 @@
   <img alt="Logotipo oficial do Orbit Actions" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
 </picture>
 
-[Identidade visual e geração dos ícones](docs/BRANDING.md)
+[English](README.md) · [Baixar v0.2.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
 
-[English](README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
+[![Release](https://img.shields.io/badge/release-v0.2.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0)
+![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
+![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
+[![Licença](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
+[![Windows CI](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=toliveiralima_orbit-actions&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=toliveiralima_orbit-actions)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=toliveiralima_orbit-actions&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=toliveiralima_orbit-actions)
 
-O Orbit Actions é um menu radial de código aberto para Windows 10 e 11 (x64). Pressione `Ctrl + Alt + Espaço` para abrir o menu. Na configuração padrão, Copiar fica no topo e Colar fica na parte inferior. Use `Esc` para cancelar.
+O Orbit Actions é um lançador radial gratuito, open source e **local-first** para Windows 10 e 11 (x64). Pressione `Ctrl + Alt + Espaço` (ou segure o botão do mouse configurado) para abrir um disco radial sólido exatamente sob o cursor — mantendo Copiar às 12h, Colar às 6h e suas ações frequentes sempre ao alcance.
 
-[Instalação e compilação](docs/INSTALLATION.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Como contribuir](CONTRIBUTING.md)
+[Instalação e compilação](docs/INSTALLATION.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Identidade visual](docs/BRANDING.md) · [Como contribuir](CONTRIBUTING.md)
+
+---
+
+## Capturas de Tela (`v0.2.0`)
+
+<p align="center">
+  <img src="docs/screenshots/radial-overlay-lunar.png" alt="Menu radial 380px do Orbit Actions no tema Lunar" width="49%">
+  <img src="docs/screenshots/ring-editor-lunar.png" alt="Editor Meus anéis com 8 posições no tema Lunar" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/appearance-alchemy.png" alt="Configurações de Aparência no tema dourado Alchemy com prévia ao vivo e simulador de bordas" width="49%">
+  <img src="docs/screenshots/library-recipes.png" alt="Pacotes de produtividade da Biblioteca com comparação lado a lado" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/assistant-studio.png" alt="Estúdio local offline do Assistente de prompts" width="76%">
+</p>
 
 ---
 
 ## Por que o Orbit Actions?
 
-Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus interrompe a concentração. O **Orbit Actions** abre um disco radial sólido e discreto exatamente sob o cursor, mantendo suas ações mais frequentes em direções fixas para preservar a memória muscular.
+Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus interrompe a concentração. O **Orbit Actions** abre um disco radial sólido e discreto exatamente sob o cursor, preservando memória muscular com direções fixas.
 
-- **100% gratuito e open source** — sem assinaturas, anúncios, recursos bloqueados ou telemetria.
-- **Offline e local-first** — sem dependência de nuvem; ícones SVG embutidos, estilos locais e configurações em `%APPDATA%\OrbitActions\config.json` funcionam totalmente offline.
-- **Leve no sistema** — construído com Tauri v2, Rust, React e WebView2 nativo do Windows.
+- **100% gratuito e open source** — sem assinaturas, anúncios, paywalls ou telemetria.
+- **Offline e local-first** — fontes `Geist` / `JetBrains Mono` empacotadas localmente, ícones SVG embutidos e persistência em `%APPDATA%\OrbitActions\config.json`.
+- **Leve no sistema** — construído com Tauri v2, Rust, React e WebView2 nativo do Windows, com orçamento de bundle verificado no CI (`entryCSS <= 25 KB`, `totalCSS <= 100 KB`).
 
 ---
 
-## Funcionalidades Reais (`v0.2.0-alpha.2`)
+## Funcionalidades (`v0.2.0`)
 
-- **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
-- **Janela de Configurações Desktop (`Configurações...`):** aberta sob demanda pela bandeja do sistema (`1120 × 760 px`) com cinco seções:
-  - **Meu anel:** prévia interativa de `360 × 360 px`, reordenação horária/anti-horária, alternância `4/6/8` posições, modal `Testar 380 px`, inspetor de ações (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), biblioteca local de ícones SVG e upload sanitizado de ícone personalizado.
-  - **Ativação:** escolha entre `Teclado`, `Mouse` ou `Ambos`, atalho global dinâmico (padrão `Ctrl + Alt + Espaço`), botão de mouse configurável (`right-hold`, `middle-click`, `xbutton1`, `xbutton2`), limiar (`120–600 ms`), tolerância de arraste (`4–32 px`), regras de cancelamento e área de teste segura.
-  - **Preferências:** temas **Lunar** (padrão) e **Alchemy**, modo independente **Silent**, **Reduzir movimento**, rótulos nos slots, opacidade (`0.1–1.0`), simulador de posicionamento adaptativo (`100%`, `125%`, `150%`), inicialização automática sincronizada com o Windows e **Onboarding** opcional em 4 etapas.
-  - **Sobre:** metadados verificados e logotipo oficial do Orbit Actions.
-  - **Desenvolvedor / Developer:** autoria, canais oficiais, links do projeto e alternância de idioma PT-BR/EN.
-- **Ativação e Restauração de Foco no Windows:** hook `WH_MOUSE_LL` exclusivo de mouse com replay `SendInput` (preservando cliques rápidos e arrastes nativos do botão direito), captura e restauração da janela ativa (`HWND`) antes de enviar atalhos de teclado.
-- **Integração Windows:** trava de instância única (`CreateMutexW`), binário GUI sem console, persistência atômica local em JSON e inicialização opcional por usuário (`HKCU\...\Run` com `--autostart` silencioso).
+- **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições com geometria adaptativa, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
+- **Hub Desktop de 5 Áreas (`pt-BR` / `en-US`):** janela aberta sob demanda pela bandeja:
+  - **Meus anéis:** prévia interativa de `360 × 360 px`, reordenação, `4/6/8` posições, modal seguro `Testar anel (380 px)`, inspetor completo (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), biblioteca local SVG e upload sanitizado.
+  - **Biblioteca:** 31 ações pesquisáveis, 11 pacotes (**Orbit Recipes**) com diff lado a lado e snapshots do anel.
+  - **Automações:** fluxos locais em múltiplas etapas, 8 modelos neutros, reordenação por arraste e simulação segura.
+  - **Assistente:** criação e revisão de prompts 100% offline, 25 modelos, 10 fluxos guiados, histórico/projetos locais e cópia manual para navegador (zero chaves de API, zero telemetria).
+  - **Configurações:** 13 subáreas (**Geral**, **Mouse e teclado**, **Gestos**, **Controle giratório**, **Aparência** com 5 temas: `Lunar`, `Alchemy`, `Claro`, `Sistema`, `Alto contraste`, **Acessibilidade** com escala real `100%`/`115%`/`130%`, **Integrações**, **Privacidade**, **Backup**, **Desempenho**, **Diagnóstico**, **Sobre** e **Desenvolvedor**).
+- **Orbit Quick (`Ctrl + K`):** busca rápida em ações, receitas, modelos, configurações e calculadora/conversor seguro sem `eval` (`src/core/safeCalc.ts`).
+- **Integração Nativa Windows:** hook `WH_MOUSE_LL` exclusivo de mouse com replay `SendInput`, restauração de foco (`HWND`), instância única (`CreateMutexW`), binário GUI sem console e `--autostart` silencioso opcional.
 
-### Sequência Ergonômica Padrão das 8 Ações (Sentido Horário a Partir de 12h)
+### Sequência Padrão das 8 Ações
 
 | Posição | Ação | Comportamento no Windows |
 | :--- | :--- | :--- |
@@ -47,22 +69,25 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 | **1h30** (`-45°`) | **Buscar** | Envia `Ctrl + F` no app ativo *(ou `Win + S` na Área de Trabalho)* |
 | **3h** (`0°`) | **Capturar** | Abre Captura de Tela (`ms-screenclip:` / `Win + Shift + S`) |
 | **4h30** (`45°`) | **Nova nota** | Abre o Bloco de Notas (`notepad.exe`) |
-| **6h** (`90°`) | **Colar** | Devolve o foco e envia `Ctrl + V` *(oposto direto de Copiar)* |
+| **6h** (`90°`) | **Colar** | Devolve o foco e envia `Ctrl + V` |
 | **7h30** (`135°`) | **Pasta** | Abre `%USERPROFILE%\Downloads` no Explorer |
 | **9h** (`180°`) | **Desfazer** | Devolve o foco e envia `Ctrl + Z` |
-| **10h30** (`225°`) | **Abrir link** | Valida URL `http(s)`/`www` da área de transferência e abre no navegador *(fallback Google)* |
+| **10h30** (`225°`) | **Abrir link** | Valida URL `http(s)`/`www` da área de transferência e abre no navegador |
 
 ---
 
-## Requisitos, Instalação e Limitações
+## Download e Instalação (`v0.2.0`)
 
-- **Sistema suportado:** Windows 10 (1803+) ou Windows 11 (64 bits) com WebView2 Runtime. *(Outros sistemas operacionais ainda não são suportados nem testados.)*
-- **Guias técnicos:** [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md) e [docs/RELEASE.md](docs/RELEASE.md).
-- **Limitações atuais (`v0.2.0-alpha.2`):** suporte exclusivo ao Windows (`x86_64`); a maior parte da interface permanece em `pt-BR` (a página Desenvolvedor também oferece `en-US`); binários alpha ainda não possuem assinatura digital (o Windows SmartScreen pode exibir aviso de editor desconhecido); instalador `.msi` omitido enquanto houver sufixo `-alpha.x`; validação interativa ao vivo na sessão real do Windows registrada em [docs/TESTING.md](docs/TESTING.md).
+Baixe os instaladores Windows x64 na [página da release v0.2.0](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.2.0):
 
-## Licença e Créditos
+- `Orbit.Actions_0.2.0_x64-setup.exe` (instalador **NSIS**)
+- `Orbit.Actions_0.2.0_x64_en-US.msi` (instalador **WiX MSI**)
+- `SHA256SUMS.txt` (checksums SHA-256 para verificação)
 
+Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen *(candidatura à **SignPath Foundation** já enviada para assinatura gratuita)* e compilação a partir do código-fonte.
+
+## Segurança, Privacidade e Licença
+
+- **Local-first e menor privilégio:** zero telemetria, zero keylogger, comandos diretos sem shell (`custom-command` bloqueia interpretadores e metacaracteres), SVGs sanitizados, ações do GitHub Actions fixadas por SHA completo, **SonarCloud Security Rating A (`0` issues)** e revisões automáticas **CodeRabbit**.
 - **Licença:** **Apache License 2.0** ([LICENSE](LICENSE) | [NOTICE](NOTICE) | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-- **Autor e mantenedor:** **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)).
-- **Portfólio:** [toliveiralima.pages.dev](https://toliveiralima.pages.dev/) · **E-mail:** [toliveiralima.dev@outlook.com](mailto:toliveiralima.dev@outlook.com) · [LinkedIn](https://www.linkedin.com/in/thiagooliveiralima94/).
-- **Projeto:** [Código-fonte](https://github.com/toliveiralima/orbit-actions) · [Reportar problemas](https://github.com/toliveiralima/orbit-actions/issues) · [Identidade visual](docs/BRANDING.md).
+- **Autor:** **Thiago Oliveira Lima** ([@toliveiralima](https://github.com/toliveiralima)) · [toliveiralima.pages.dev](https://toliveiralima.pages.dev/) · [toliveiralima.dev@outlook.com](mailto:toliveiralima.dev@outlook.com) · [LinkedIn](https://www.linkedin.com/in/thiagooliveiralima94/).

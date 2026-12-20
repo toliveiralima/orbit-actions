@@ -237,7 +237,10 @@ export function validateActionConfig(
     }
 
     case "custom-command": {
-      const cleanedTarget = target.trim().replace(/^"+|"+$/g, "").trim();
+      let cleanedTarget = target.trim();
+      while (cleanedTarget.startsWith('"')) cleanedTarget = cleanedTarget.slice(1);
+      while (cleanedTarget.endsWith('"')) cleanedTarget = cleanedTarget.slice(0, -1);
+      cleanedTarget = cleanedTarget.trim();
       const baseName = cleanedTarget.split(/[\\/]/).pop()?.toLowerCase() ?? "";
       if (!cleanedTarget) {
         issues.push({

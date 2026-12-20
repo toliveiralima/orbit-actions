@@ -437,9 +437,9 @@ export function generateUuidV4(): string {
 export function hexToRgb(hex: string): { r: number; g: number; b: number; rgbString: string } | null {
   const clean = hex.trim().replace(/^#/, "");
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
   return { r, g, b, rgbString: `rgb(${r}, ${g}, ${b})` };
 }
 
