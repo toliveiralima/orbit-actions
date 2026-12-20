@@ -362,6 +362,7 @@ fn show_radial_at(app: &AppHandle, cursor_x: f64, cursor_y: f64) -> Result<(), S
     }
 
     LAST_SHOWN_MS.store(now_epoch_ms(), Ordering::SeqCst);
+    mouse_hold::set_overlay_active(true);
     let _ = window.set_always_on_top(true);
     window.show().map_err(|e| e.to_string())?;
     let _ = window.set_focus();
@@ -396,6 +397,7 @@ fn toggle_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
         .ok_or_else(|| "Radial window not found".to_string())?;
 
     if window.is_visible().unwrap_or(false) {
+        mouse_hold::set_overlay_active(false);
         window.hide().map_err(|e| e.to_string())
     } else {
         show_radial_at_cursor(app)
@@ -404,7 +406,13 @@ fn toggle_radial_at_cursor(app: &AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn hide_overlay(window: tauri::WebviewWindow) -> Result<(), String> {
+    mouse_hold::set_overlay_active(false);
     window.hide().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_dial_wheel_enabled(enabled: bool) {
+    mouse_hold::set_dial_wheel_enabled(enabled);
 }
 
 #[tauri::command]
@@ -420,6 +428,7 @@ fn execute_ring_action(app: AppHandle, action: actions::CustomActionRequest) -> 
         let _guard = guard;
         std::thread::sleep(std::time::Duration::from_millis(110));
         if let Some(window) = app.get_webview_window("radial") {
+            mouse_hold::set_overlay_active(false);
             let _ = window.hide();
         }
         if let Err(err) = actions::perform_ring_action(&action_clone) {
@@ -634,6 +643,7 @@ pub fn run() {
                         && elapsed >= BLUR_GRACE_MS
                     {
                         let _ = window.hide();
+                        mouse_hold::set_overlay_active(false);
                     }
                 }
             }
@@ -756,6 +766,16 @@ pub fn run() {
             let open_app = app.handle().clone();
             let move_app = app.handle().clone();
             let release_app = app.handle().clone();
+            let wheel_app = app.handle().clone();
+            mouse_hold::set_dial_wheel_callback(move |delta| {
+                let handle = wheel_app.clone();
+                let _ = wheel_app.run_on_main_thread(move || {
+                    if let Some(window) = handle.get_webview_window("radial") {
+                        let _ = window
+                            .emit("orbit://dial-wheel", serde_json::json!({ "delta": delta }));
+                    }
+                });
+            });
             mouse_hold::start_right_hold_listener(
                 move |x, y| {
                     let handle = open_app.clone();
@@ -809,6 +829,7 @@ pub fn run() {
             clear_workspace_state,
             set_activation_suspended,
             set_excluded_apps,
+            set_dial_wheel_enabled,
             get_foreground_process,
             open_orbit_search
         ])

@@ -47,6 +47,8 @@ impl MoveThrottle {
 
 static MOUSE_ENABLED: AtomicBool = AtomicBool::new(true);
 static SUSPENDED: AtomicBool = AtomicBool::new(false);
+static OVERLAY_ACTIVE: AtomicBool = AtomicBool::new(false);
+static WHEEL_INTERCEPT_ENABLED: AtomicBool = AtomicBool::new(true);
 static EXCLUDED_APPS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static MOUSE_BUTTON_MODE: AtomicU8 = AtomicU8::new(BUTTON_RIGHT_HOLD);
 static HOLD_THRESHOLD_MS: AtomicU64 = AtomicU64::new(240);
@@ -58,6 +60,34 @@ pub fn set_suspended(suspended: bool) {
 
 pub fn is_suspended() -> bool {
     SUSPENDED.load(Ordering::SeqCst)
+}
+
+pub fn set_overlay_active(active: bool) {
+    OVERLAY_ACTIVE.store(active, Ordering::SeqCst);
+}
+
+pub fn is_overlay_active() -> bool {
+    OVERLAY_ACTIVE.load(Ordering::SeqCst)
+}
+
+pub fn set_dial_wheel_enabled(enabled: bool) {
+    WHEEL_INTERCEPT_ENABLED.store(enabled, Ordering::SeqCst);
+}
+
+pub fn is_dial_wheel_enabled() -> bool {
+    WHEEL_INTERCEPT_ENABLED.load(Ordering::SeqCst)
+}
+
+/// Extracts signed vertical scroll delta from Win32 `MSLLHOOKSTRUCT.mouseData` high word.
+/// Positive values indicate scrolling up (away from user); negative values indicate scrolling down.
+pub fn extract_wheel_delta(mouse_data: u32) -> i16 {
+    ((mouse_data >> 16) as u16) as i16
+}
+
+/// Strict safety gate for Orbit Dial: wheel events are intercepted ONLY while the radial overlay
+/// is actively visible, the feature is enabled, and activation is not suspended.
+pub fn should_intercept_wheel(overlay_active: bool, wheel_enabled: bool, suspended: bool) -> bool {
+    overlay_active && wheel_enabled && !suspended
 }
 
 pub fn set_excluded_apps(apps: Vec<String>) {
@@ -151,13 +181,15 @@ mod win {
         CallNextHookEx, DispatchMessageW, GetCursorPos, GetForegroundWindow, GetMessageW,
         GetWindowThreadProcessId, PostThreadMessageW, SetWindowsHookExW, TranslateMessage,
         UnhookWindowsHookEx, MSG, MSLLHOOKSTRUCT, WH_MOUSE_LL, WM_MBUTTONDOWN, WM_MBUTTONUP,
-        WM_MOUSEMOVE, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_XBUTTONDOWN, WM_XBUTTONUP,
+        WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_QUIT, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_XBUTTONDOWN,
+        WM_XBUTTONUP,
     };
 
     use super::{
-        within_drag_tolerance, MoveThrottle, BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD,
-        BUTTON_XBUTTON1, BUTTON_XBUTTON2, DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE,
-        MOUSE_ENABLED, MOVE_THROTTLE_MS, SUSPENDED,
+        extract_wheel_delta, should_intercept_wheel, within_drag_tolerance, MoveThrottle,
+        BUTTON_MIDDLE_CLICK, BUTTON_RIGHT_HOLD, BUTTON_XBUTTON1, BUTTON_XBUTTON2,
+        DRAG_TOLERANCE_PX, HOLD_THRESHOLD_MS, MOUSE_BUTTON_MODE, MOUSE_ENABLED, MOVE_THROTTLE_MS,
+        OVERLAY_ACTIVE, SUSPENDED, WHEEL_INTERCEPT_ENABLED,
     };
 
     const LLMHF_INJECTED: u32 = 0x01;
@@ -167,10 +199,13 @@ mod win {
         Start { gen_id: u64, x: i32, y: i32 },
         OpenImmediate { x: i32, y: i32 },
         Move { x: i32, y: i32 },
+        Wheel { delta: i32 },
         ReplayDown,
         ReplayClick,
         Release { x: i32, y: i32 },
     }
+
+    type WheelCallback = Box<dyn Fn(i32) + Send + Sync + 'static>;
 
     static IS_DOWN: AtomicBool = AtomicBool::new(false);
     static OPENED_BY_HOLD: AtomicBool = AtomicBool::new(false);
@@ -180,6 +215,14 @@ mod win {
     static DOWN_Y: AtomicI32 = AtomicI32::new(0);
     static HOOK_THREAD_ID: AtomicU32 = AtomicU32::new(0);
     static WORKER_TX: OnceLock<mpsc::Sender<WorkerMsg>> = OnceLock::new();
+    static DIAL_WHEEL_CB: OnceLock<WheelCallback> = OnceLock::new();
+
+    pub fn set_dial_wheel_callback<F>(cb: F)
+    where
+        F: Fn(i32) + Send + Sync + 'static,
+    {
+        let _ = DIAL_WHEEL_CB.set(Box::new(cb));
+    }
 
     pub fn stop_right_hold_listener() {
         let tid = HOOK_THREAD_ID.swap(0, Ordering::SeqCst);
@@ -282,12 +325,28 @@ mod win {
         if n_code >= 0 && l_param != 0 {
             let info = &*(l_param as *const MSLLHOOKSTRUCT);
             if (info.flags & LLMHF_INJECTED) == 0 && info.dwExtraInfo != ORBIT_INJECTED_TAG {
+                let msg = w_param as u32;
+                if msg == WM_MOUSEWHEEL {
+                    let active = OVERLAY_ACTIVE.load(Ordering::SeqCst);
+                    let enabled = WHEEL_INTERCEPT_ENABLED.load(Ordering::SeqCst);
+                    let suspended = SUSPENDED.load(Ordering::SeqCst);
+                    if should_intercept_wheel(active, enabled, suspended) {
+                        let delta = extract_wheel_delta(info.mouseData) as i32;
+                        if delta != 0 {
+                            if let Some(tx) = WORKER_TX.get() {
+                                let _ = tx.send(WorkerMsg::Wheel { delta });
+                            }
+                        }
+                        return 1;
+                    }
+                    return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
+                }
+
                 if !MOUSE_ENABLED.load(Ordering::SeqCst) || SUSPENDED.load(Ordering::SeqCst) {
                     return CallNextHookEx(std::ptr::null_mut(), n_code, w_param, l_param);
                 }
 
                 let mode = MOUSE_BUTTON_MODE.load(Ordering::SeqCst);
-                let msg = w_param as u32;
 
                 if msg == WM_MOUSEMOVE {
                     if IS_DOWN.load(Ordering::SeqCst) && !PASSTHROUGH_DRAG.load(Ordering::SeqCst) {
@@ -477,6 +536,11 @@ mod win {
                                 on_hold_move(x as f64, y as f64);
                             }
                         }
+                        WorkerMsg::Wheel { delta } => {
+                            if let Some(cb) = DIAL_WHEEL_CB.get() {
+                                cb(delta);
+                            }
+                        }
                         WorkerMsg::ReplayDown => {
                             move_throttle.reset();
                             pending = None;
@@ -543,6 +607,12 @@ mod win {
         None
     }
 
+    pub fn set_dial_wheel_callback<F>(_cb: F)
+    where
+        F: Fn(i32) + Send + Sync + 'static,
+    {
+    }
+
     pub fn start_right_hold_listener<FOpen, FMove, FRelease>(
         _on_hold_open: FOpen,
         _on_hold_move: FMove,
@@ -557,8 +627,8 @@ mod win {
 }
 
 pub use win::{
-    current_cursor_pos, get_foreground_process_name, is_holding, start_right_hold_listener,
-    stop_right_hold_listener,
+    current_cursor_pos, get_foreground_process_name, is_holding, set_dial_wheel_callback,
+    start_right_hold_listener, stop_right_hold_listener,
 };
 
 #[cfg(test)]
@@ -638,5 +708,32 @@ mod tests {
         assert!(super::is_suspended());
         super::set_suspended(false);
         assert!(!super::is_suspended());
+    }
+
+    #[test]
+    fn wheel_delta_and_intercept_gate_behave_safely() {
+        assert_eq!(super::extract_wheel_delta(120u32 << 16), 120);
+        assert_eq!(
+            super::extract_wheel_delta((-120i16 as u16 as u32) << 16),
+            -120
+        );
+        assert_eq!(super::extract_wheel_delta(0), 0);
+
+        // Strictly intercepts ONLY when overlay is visible, enabled, and not suspended
+        assert!(super::should_intercept_wheel(true, true, false));
+        assert!(!super::should_intercept_wheel(false, true, false));
+        assert!(!super::should_intercept_wheel(true, false, false));
+        assert!(!super::should_intercept_wheel(true, true, true));
+
+        super::set_overlay_active(false);
+        assert!(!super::is_overlay_active());
+        super::set_overlay_active(true);
+        assert!(super::is_overlay_active());
+        super::set_overlay_active(false);
+
+        super::set_dial_wheel_enabled(false);
+        assert!(!super::is_dial_wheel_enabled());
+        super::set_dial_wheel_enabled(true);
+        assert!(super::is_dial_wheel_enabled());
     }
 }
