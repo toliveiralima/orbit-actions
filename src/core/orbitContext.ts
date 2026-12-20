@@ -27,7 +27,18 @@ const URL_RE = /^(https?:\/\/|www\.)\S+$/i;
 const NUMBER_EXPR_RE = /^[\d\s.,+\-*/()%]+$/;
 const WINDOWS_FILE_RE = /^([a-zA-Z]:\\|%[A-Z0-9_]+%\\).+\.[a-zA-Z0-9]{1,8}$/;
 const WINDOWS_FOLDER_RE = /^([a-zA-Z]:\\|%[A-Z0-9_]+%\\)[^.]+$/;
-const CODE_HINTS_RE = /(function\s+\w+|const\s+\w+\s*=|fn\s+\w+\(|import\s+[^\n]{1,120}\s+from|=>\s*\{|<\w+[^>]*>)/;
+const CODE_DECL_RE = /\b(?:function\s+\w|const\s+\w+\s*=|fn\s+\w+\()/;
+const HTML_TAG_RE = /<[a-zA-Z]\w*(?:\s[^<>]{0,80})?>/;
+
+function hasCodeHints(text: string): boolean {
+  if (CODE_DECL_RE.test(text) || text.includes("=> {") || HTML_TAG_RE.test(text)) {
+    return true;
+  }
+  return text.split("\n").some((line) => {
+    const trimmed = line.trim();
+    return trimmed.startsWith("import ") && trimmed.includes(" from ");
+  });
+}
 
 /**
  * Deterministic Orbit Context classifier (V5.0 Section 12).
@@ -100,7 +111,7 @@ export function evaluateOrbitContext(rawInput: string): OrbitContextEvaluation {
     };
   }
 
-  if (CODE_HINTS_RE.test(input)) {
+  if (hasCodeHints(input)) {
     return {
       kind: "code",
       labelPt: "Trecho de código",
