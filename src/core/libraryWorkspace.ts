@@ -272,7 +272,9 @@ export function computeRecipeDiff(
 
     const normalizeTarget = (type: RingActionConfig["type"], value: string): string => {
       const lowered = value.trim().toLowerCase();
-      return type === "keyboard-shortcut" ? lowered.replace(/\s*\+\s*/g, "+") : lowered;
+      return type === "keyboard-shortcut"
+        ? lowered.split("+").map((part) => part.trim()).join("+")
+        : lowered;
     };
 
     const isSame =

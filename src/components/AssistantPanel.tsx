@@ -317,7 +317,8 @@ export function AssistantPanel({
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "orbit-prompt";
+        .replace(/^-+/, "")
+        .replace(/-+$/, "") || "orbit-prompt";
     const fileBody = format === "md" ? `# ${title}\n\n${content}\n` : `${content}\n`;
     const blob = new Blob([fileBody], {
       type: format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",

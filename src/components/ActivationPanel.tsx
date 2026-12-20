@@ -470,11 +470,20 @@ export function ActivationPanel({
 
         <div
           className="test-pad"
+          role="button"
+          tabIndex={0}
+          aria-label="Área de teste para segurar o botão direito do mouse"
           data-holding={holding}
           onContextMenu={(e) => e.preventDefault()}
           onMouseDown={handleTestPointerDown}
           onMouseMove={handleTestPointerMove}
           onMouseUp={handleTestPointerUp}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              setTestFeedback("Ativação por teclado confirmada na área de teste.");
+            }
+          }}
           onMouseLeave={() => {
             if (holding) {
               clearHoldTimers();

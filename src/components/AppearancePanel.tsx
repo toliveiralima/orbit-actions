@@ -481,11 +481,27 @@ export function AppearancePanel({
 
           <div
             className="screen-sim-stage"
+            role="button"
+            tabIndex={0}
+            aria-label={l(
+              "Tela simulada 1920 por 1080; clique ou use as teclas para mover o cursor",
+              "Simulated 1920 by 1080 screen; click or press keys to move the cursor",
+            )}
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const x = Math.round(((e.clientX - rect.left) / rect.width) * 1920);
               const y = Math.round(((e.clientY - rect.top) / rect.height) * 1080);
               setSimCursor({ x, y });
+            }}
+            onKeyDown={(e) => {
+              const step = e.shiftKey ? 120 : 40;
+              if (e.key === "ArrowLeft") setSimCursor((p) => ({ ...p, x: Math.max(0, p.x - step) }));
+              else if (e.key === "ArrowRight") setSimCursor((p) => ({ ...p, x: Math.min(1920, p.x + step) }));
+              else if (e.key === "ArrowUp") setSimCursor((p) => ({ ...p, y: Math.max(0, p.y - step) }));
+              else if (e.key === "ArrowDown") setSimCursor((p) => ({ ...p, y: Math.min(1080, p.y + step) }));
+              else if (e.key === "Enter" || e.key === " ") setSimCursor({ x: 960, y: 540 });
+              else return;
+              e.preventDefault();
             }}
           >
             <div className="screen-sim-grid" />

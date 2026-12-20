@@ -27,7 +27,7 @@ const URL_RE = /^(https?:\/\/|www\.)\S+$/i;
 const NUMBER_EXPR_RE = /^[\d\s.,+\-*/()%]+$/;
 const WINDOWS_FILE_RE = /^([a-zA-Z]:\\|%[A-Z0-9_]+%\\).+\.[a-zA-Z0-9]{1,8}$/;
 const WINDOWS_FOLDER_RE = /^([a-zA-Z]:\\|%[A-Z0-9_]+%\\)[^.]+$/;
-const CODE_HINTS_RE = /(function\s+\w+|const\s+\w+\s*=|fn\s+\w+\(|import\s+.*from|=>\s*\{|<\w+[^>]*>)/;
+const CODE_HINTS_RE = /(function\s+\w+|const\s+\w+\s*=|fn\s+\w+\(|import\s+[^\n]{1,120}\s+from|=>\s*\{|<\w+[^>]*>)/;
 
 /**
  * Deterministic Orbit Context classifier (V5.0 Section 12).

@@ -197,7 +197,7 @@ export function RingEditor({
   };
 
   const handleSwapDrop = (targetIndex: number, transferRaw?: string) => {
-    const parsed = transferRaw && transferRaw !== "" ? Number(transferRaw) : NaN;
+    const parsed = transferRaw && transferRaw !== "" ? Number(transferRaw) : Number.NaN;
     const fromIndex =
       draggedIndex !== null ? draggedIndex : Number.isInteger(parsed) ? parsed : null;
     if (fromIndex === null) {

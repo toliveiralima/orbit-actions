@@ -978,7 +978,7 @@ export function AutomationsPanel({
                       onDrop={(e) => {
                         e.preventDefault();
                         const raw = e.dataTransfer.getData("text/plain");
-                        const parsed = raw !== "" ? Number(raw) : NaN;
+                        const parsed = raw !== "" ? Number(raw) : Number.NaN;
                         const from =
                           draggedStepIdx !== null
                             ? draggedStepIdx

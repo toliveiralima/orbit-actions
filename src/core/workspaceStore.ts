@@ -613,18 +613,23 @@ function stripLegacyProviderFields(raw: Record<string, unknown>): {
 }
 
 function isLegacyDeveloperGithubUrl(raw: string): boolean {
-  const normalized = raw
-    .trim()
-    .replace(/^http:\/\//i, "https://")
-    .replace(/^https:\/\/www\./i, "https://")
-    .replace(/\/+$/, "")
-    .toLowerCase();
-  const profileBase = DEVELOPER_LINK_URLS.github
-    .trim()
-    .replace(/^http:\/\//i, "https://")
-    .replace(/^https:\/\/www\./i, "https://")
-    .replace(/\/+$/, "")
-    .toLowerCase();
+  const trimTrailingSlashes = (value: string): string => {
+    let end = value.length;
+    while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+    return value.slice(0, end);
+  };
+  const normalized = trimTrailingSlashes(
+    raw
+      .trim()
+      .replace(/^http:\/\//i, "https://")
+      .replace(/^https:\/\/www\./i, "https://"),
+  ).toLowerCase();
+  const profileBase = trimTrailingSlashes(
+    DEVELOPER_LINK_URLS.github
+      .trim()
+      .replace(/^http:\/\//i, "https://")
+      .replace(/^https:\/\/www\./i, "https://"),
+  ).toLowerCase();
   if (!normalized || !profileBase) return false;
   return normalized === profileBase || normalized.startsWith(`${profileBase}/`);
 }

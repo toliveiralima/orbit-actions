@@ -535,6 +535,7 @@ export function RadialMenu({
   return (
     <div
       className={`orbit-backdrop ${isEditor ? "orbit-backdrop--editor" : ""}`}
+      role="presentation"
       style={{ opacity: resolvedOpacity }}
       onMouseMove={(e) => {
         if (isEditor || confirmedIndexRef.current !== null) return;
@@ -676,7 +677,7 @@ export function RadialMenu({
                   ? (e) => {
                       e.preventDefault();
                       const raw = e.dataTransfer.getData("text/plain");
-                      const parsed = raw !== "" ? Number(raw) : NaN;
+                      const parsed = raw !== "" ? Number(raw) : Number.NaN;
                       const from =
                         editorDraggedIndex !== null
                           ? editorDraggedIndex
