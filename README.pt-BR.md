@@ -23,8 +23,11 @@ O Orbit Actions é um lançador radial gratuito, open source e **local-first** p
 
 ---
 
-## Capturas de Tela (`v0.2.0`)
+## Capturas e Demonstração (`v0.2.0`)
 
+<p align="center">
+  <img src="docs/screenshots/orbit-radial-demo.gif" alt="Demonstração animada do menu radial do Orbit Actions percorrendo os 8 slots, Assistente contextual e Orbit Dial" width="420">
+</p>
 <p align="center">
   <img src="docs/screenshots/radial-overlay-lunar.png" alt="Menu radial 380px do Orbit Actions no tema Lunar" width="49%">
   <img src="docs/screenshots/ring-editor-lunar.png" alt="Editor Meus anéis com 8 posições no tema Lunar" width="49%">
