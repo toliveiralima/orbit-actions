@@ -53,8 +53,8 @@ jobs:
           cargo clippy --all-targets -- -D warnings
           cargo test
 
-      - name: Build Windows NSIS installer
-        run: npx tauri build --bundles nsis
+      - name: Build Windows NSIS and MSI installers
+        run: npx tauri build --bundles nsis,msi
 
       - name: Verify embedded Windows icons
         run: node scripts/check-windows-icons.mjs
@@ -63,13 +63,19 @@ jobs:
         shell: pwsh
         run: |
           $nsisDir = "src-tauri\target\release\bundle\nsis"
+          $msiDir = "src-tauri\target\release\bundle\msi"
+          $outDir = "src-tauri\target\release\bundle"
           $setup = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem $msiDir -Filter "*.msi" | Select-Object -First 1
           $exe = Get-Item "src-tauri\target\release\orbit-actions.exe"
-          $hSetup = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
-          $hExe = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
-          "$hSetup *$($setup.Name)`r`n$hExe *orbit-actions.exe" | Set-Content -Path "$nsisDir\SHA256SUMS.txt" -Encoding Ascii
+          $lines = @(
+            "$((Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()) *$($setup.Name)"
+            "$((Get-FileHash $msi.FullName -Algorithm SHA256).Hash.ToLower()) *$($msi.Name)"
+            "$((Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()) *orbit-actions.exe"
+          )
+          $lines -join "`r`n" | Set-Content -Path "$outDir\SHA256SUMS.txt" -Encoding Ascii
 
-      - name: Create Draft Prerelease
+      - name: Create Draft Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,10 +86,13 @@ jobs:
         run: |
           $tag = if ($env:EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_TAG } else { $env:REF_NAME }
           $nsisDir = "src-tauri\target\release\bundle\nsis"
+          $msiDir = "src-tauri\target\release\bundle\msi"
+          $outDir = "src-tauri\target\release\bundle"
           $setup = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
-          gh release create $tag $setup.FullName "$nsisDir\SHA256SUMS.txt" `
+          $msi = Get-ChildItem $msiDir -Filter "*.msi" | Select-Object -First 1
+          gh release create $tag $setup.FullName $msi.FullName "$outDir\SHA256SUMS.txt" `
             --repo "$env:REPO" `
             --draft `
             --prerelease `
-            --title "Orbit Actions $tag (Windows Alpha)" `
-            --notes "Unsigned Windows alpha pre-release built via GitHub Actions. Verify SHA256SUMS.txt before executing."
+            --title "Orbit Actions $tag (Windows)" `
+            --notes "Unsigned Windows release draft (NSIS + MSI) built via GitHub Actions. Verify SHA256SUMS.txt before executing."

@@ -4,6 +4,19 @@ All notable changes to **Orbit Actions** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-20
+
+### Added
+- Full 5-area Settings Hub workspace (My Rings, Library, Automations, Assistant, Settings) with bilingual `pt-BR`/`en-US` UI, 4/6/8 radial slot geometry scaling, Orbit Quick (`Ctrl+K`), and safe offline prompt tools.
+- Functional `115%` / `130%` text scaling (`--text-scale`), unique `id` attributes across all 44 form fields, and `scripts/check-bundle-budget.mjs` enforcing `entryCSS <= 25 KB`.
+- CodeRabbit Open Source, SonarCloud (`toliveiralima_orbit-actions`, Security `0 / A`, Quality Gate `OK`), `.github/FUNDING.yml`, and submitted SignPath Foundation application.
+- Windows `.msi` (WiX) installer bundling enabled alongside NSIS in `release-draft.yml` now that the version uses numeric SemVer (`0.2.0`).
+
+### Fixed
+- Resolved all 7 SonarCloud Security findings (`githubactions:S7630`, `githubactions:S7637` pinned SHAs, and `typescript:S2245` using `crypto.getRandomValues`).
+- Passed full `pt-BR` visual audit (`1280×720` and `1366×768`) with `0` console errors/warnings/DevTools issues, including unclipped Appearance live preview, aligned 6 px sliders, high-contrast button/disabled states, singularization, and non-truncated labels.
+- Passed live Windows manual checklist (items 1–8 in `docs/TESTING.md`).
+
 ## [0.2.0-alpha.2] - 2026-12-17
 
 ### Added

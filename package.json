@@ -1,7 +1,7 @@
 {
   "name": "orbit-actions",
   "private": true,
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "description": "A free and open-source Windows radial action launcher designed to streamline workflows, reduce unnecessary clicks, and improve everyday productivity.",
   "author": "Thiago Oliveira Lima",
