@@ -1,8 +1,9 @@
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: ["Windows CI"]
+    types: [completed]
 
 permissions:
   pull-requests: write
@@ -10,43 +11,74 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Enable auto-merge for safe Dependabot updates
+      - name: Auto-merge verified safe Dependabot PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
           REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           node - <<'EOF'
           const { execFileSync } = require("child_process");
-          const title = process.env.PR_TITLE || "";
           const repo = process.env.REPO || "";
-          const prNumber = process.env.PR_NUMBER || "";
+          const headSha = process.env.HEAD_SHA || "";
+          const headBranch = process.env.HEAD_BRANCH || "";
 
-          // Match single-package Dependabot SemVer bumps: "from X.Y.Z to A.B.C"
-          const match = title.match(/\bfrom\s+v?(\d+)\.(\d+)\.(\d+)\s+to\s+v?(\d+)\.(\d+)\.(\d+)\b/i);
-          if (!match) {
-            console.log(`Skipping auto-merge (non-single SemVer bump): ${title}`);
+          if (!repo || !headSha || !headBranch.startsWith("dependabot/")) {
+            console.log(`Skipping (not a dependabot branch): ${headBranch}`);
             process.exit(0);
           }
 
-          const [, oldMaj, oldMin, , newMaj, newMin] = match.map(Number);
-          const isSameMajor = oldMaj === newMaj;
-          const isSafePre1 = oldMaj === 0 && oldMin === newMin; // 0.x: patch only
-          const isSafeStable = oldMaj >= 1 && isSameMajor;     // >=1.x: minor/patch
-
-          if (!isSafePre1 && !isSafeStable) {
-            console.log(`Skipping auto-merge (potential breaking bump ${oldMaj}.${oldMin} -> ${newMaj}.${newMin}): ${title}`);
-            process.exit(0);
-          }
-
-          console.log(`Enabling auto-merge (waits for required CI checks) on PR #${prNumber}: ${title}`);
-          execFileSync(
+          const raw = execFileSync(
             "gh",
-            ["pr", "merge", prNumber, "--repo", repo, "--auto", "--merge"],
-            { stdio: "inherit" }
+            [
+              "api",
+              `repos/${repo}/commits/${headSha}/pulls`,
+              "--jq",
+              "[.[] | select(.state == \"open\")]",
+            ],
+            { encoding: "utf8" }
           );
+          const pulls = JSON.parse(raw || "[]");
+          if (pulls.length === 0) {
+            console.log("No open PR found for commit.");
+            process.exit(0);
+          }
+
+          const DEPENDABOT_USER_ID = 49699333;
+          for (const pr of pulls) {
+            const isDependabot =
+              pr.user?.id === DEPENDABOT_USER_ID &&
+              pr.user?.login === "dependabot[bot]" &&
+              pr.head?.repo?.full_name === repo;
+            if (!isDependabot) {
+              console.log(`Skipping PR #${pr.number} (author/origin check failed).`);
+              continue;
+            }
+
+            const title = pr.title || "";
+            const match = title.match(/\bfrom\s+v?(\d+)\.(\d+)\.(\d+)\s+to\s+v?(\d+)\.(\d+)\.(\d+)\b/i);
+            if (!match) {
+              console.log(`Skipping PR #${pr.number} (non-single SemVer bump): ${title}`);
+              continue;
+            }
+
+            const [, oldMaj, oldMin, , newMaj, newMin] = match.map(Number);
+            const isSafePre1 = oldMaj === 0 && oldMin === newMin;
+            const isSafeStable = oldMaj >= 1 && oldMaj === newMaj;
+            if (!isSafePre1 && !isSafeStable) {
+              console.log(`Skipping PR #${pr.number} (potential breaking bump): ${title}`);
+              continue;
+            }
+
+            console.log(`Enabling auto-merge on PR #${pr.number}: ${title}`);
+            execFileSync(
+              "gh",
+              ["pr", "merge", String(pr.number), "--repo", repo, "--auto", "--merge"],
+              { stdio: "inherit" }
+            );
+          }
           EOF
