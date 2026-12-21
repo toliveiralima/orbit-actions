@@ -21,11 +21,15 @@
 - **External JSON i18n catalogs:** `src/locales/pt-BR.json` and `src/locales/en-US.json` wired into `i18n.ts` (`SUPPORTED_LANGUAGES`, `TRANSLATION_CATALOGS`) with automated recursive key-parity tests in `tests/i18nAndTabs.test.ts` and contributor guidance in `CONTRIBUTING.md`.
 - Official `v0.3.0` release published (NSIS `2.52 MB` + MSI `3.51 MB` + `SHA256SUMS.txt`).
 
-## Current Cycle (`v0.4.0` — Resilience & v1.0.0 Preparation)
+## Released (`v0.4.0` — Resilience & v1.0.0 Preparation)
 
-- Local-only `OrbitErrorBoundary` wrapping both overlay and settings runtimes (zero telemetry, bilingual recovery actions).
+- Local-only `OrbitErrorBoundary` wrapping both overlay and settings runtimes (zero telemetry, bilingual recovery actions) + unit test `tests/errorBoundary.test.ts` (`85/85 PASS`).
 - Live `orbit://dial-wheel` consumer in `RadialOverlayRuntime` showing ephemeral Orbit Dial readout via `stepDialValue`.
 - Run `scripts/check-windows-icons.mjs` on every PR in `Windows CI` (previously release-draft only).
+- Official `v0.4.0` release published (NSIS `2,643,942` bytes + MSI `3,682,304` bytes + `SHA256SUMS.txt`).
+
+## Pending External
+
 - Integrate automated **SignPath Foundation** code signing in `release-draft.yml` once approved, eliminating SmartScreen unknown-publisher warnings.
 
 ## Later Stages (`v1.0.0`)

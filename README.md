@@ -7,9 +7,9 @@
   <img alt="Official Orbit Actions logo" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
 </picture>
 
-[Português (Brasil)](README.pt-BR.md) · [Download v0.3.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Português (Brasil)](README.pt-BR.md) · [Download v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-[![Release](https://img.shields.io/badge/release-v0.3.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0)
+[![Release](https://img.shields.io/badge/release-v0.4.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -23,7 +23,7 @@ Orbit Actions is a free, open-source, **local-first** radial action launcher for
 
 ---
 
-## Screenshots & Demo (`v0.3.0`)
+## Screenshots & Demo (`v0.4.0`)
 
 <p align="center">
   <img src="docs/screenshots/orbit-radial-demo.gif" alt="Animated demo of the Orbit Actions radial menu sweeping through all 8 slots, Contextual Assistant, and Orbit Dial" width="420">
@@ -52,7 +52,7 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 
 ---
 
-## Features (`v0.3.0`)
+## Features (`v0.4.0`)
 
 - **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly), configurable `4` (`90°`), `6` (`60°`), or `8` (`45°`) orbital positions with scaled slot geometry, non-destructive `slotArchive`, and full keyboard navigation (`Arrow` keys, `Home`, `End`, `1–8`, `Esc`).
 - **Unified 5-Area Settings Workspace (`pt-BR` / `en-US`):** on-demand Tauri window opened from the system tray:
@@ -80,12 +80,12 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 
 ---
 
-## Download & Installation (`v0.3.0`)
+## Download & Installation (`v0.4.0`)
 
-Grab the latest Windows x64 installers from the [v0.3.0 release page](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0):
+Grab the latest Windows x64 installers from the [v0.4.0 release page](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0):
 
-- `Orbit.Actions_0.3.0_x64-setup.exe` (**NSIS** installer)
-- `Orbit.Actions_0.3.0_x64_en-US.msi` (**WiX MSI** installer)
+- `Orbit.Actions_0.4.0_x64-setup.exe` (**NSIS** installer)
+- `Orbit.Actions_0.4.0_x64_en-US.msi` (**WiX MSI** installer)
 - `SHA256SUMS.txt` (SHA-256 verification checksums)
 
 See [docs/INSTALLATION.md](docs/INSTALLATION.md) for verification commands, SmartScreen notes (code signing application submitted to **SignPath Foundation**), and building from source. For architecture, testing, and release details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).

@@ -7,9 +7,9 @@
   <img alt="Logotipo oficial do Orbit Actions" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
 </picture>
 
-[English](README.md) · [Baixar v0.3.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
+[English](README.md) · [Baixar v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
 
-[![Release](https://img.shields.io/badge/release-v0.3.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0)
+[![Release](https://img.shields.io/badge/release-v0.4.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
 ![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![Licença](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -23,7 +23,7 @@ O Orbit Actions é um lançador radial gratuito, open source e **local-first** p
 
 ---
 
-## Capturas e Demonstração (`v0.3.0`)
+## Capturas e Demonstração (`v0.4.0`)
 
 <p align="center">
   <img src="docs/screenshots/orbit-radial-demo.gif" alt="Demonstração animada do menu radial do Orbit Actions percorrendo os 8 slots, Assistente contextual e Orbit Dial" width="420">
@@ -52,7 +52,7 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 ---
 
-## Funcionalidades (`v0.3.0`)
+## Funcionalidades (`v0.4.0`)
 
 - **Disco Radial Sólido e Opaco (`380 × 380 px`):** fundo fosco com **Centro Seguro de `148 px`** (cancela com segurança), layouts configuráveis de `4` (`90°`), `6` (`60°`) ou `8` (`45°`) posições com geometria adaptativa, preservação não destrutiva (`slotArchive`) e navegação completa por teclado (`Setas`, `Home`, `End`, `1–8`, `Esc`).
 - **Hub Desktop de 5 Áreas (`pt-BR` / `en-US`):** janela aberta sob demanda pela bandeja:
@@ -79,12 +79,12 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 ---
 
-## Download e Instalação (`v0.3.0`)
+## Download e Instalação (`v0.4.0`)
 
-Baixe os instaladores Windows x64 na [página da release v0.3.0](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.3.0):
+Baixe os instaladores Windows x64 na [página da release v0.4.0](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0):
 
-- `Orbit.Actions_0.3.0_x64-setup.exe` (instalador **NSIS**)
-- `Orbit.Actions_0.3.0_x64_en-US.msi` (instalador **WiX MSI**)
+- `Orbit.Actions_0.4.0_x64-setup.exe` (instalador **NSIS**)
+- `Orbit.Actions_0.4.0_x64_en-US.msi` (instalador **WiX MSI**)
 - `SHA256SUMS.txt` (checksums SHA-256 para verificação)
 
 Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen *(candidatura à **SignPath Foundation** já enviada para assinatura gratuita)* e compilação a partir do código-fonte.
