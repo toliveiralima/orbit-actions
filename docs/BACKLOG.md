@@ -1,6 +1,8 @@
 # Backlog Estratégico — Orbit Actions
 
-**Última atualização:** 2026-12-08  
+> **Nota de histórico (2026-12-20):** Este documento preserva o backlog da fase `v0.2.0-alpha.1` (`2026-12-08`). O estado atual oficial (**`v0.4.0`** publicada em release estável) está em [docs/STATUS.md](STATUS.md) e no [ROADMAP.md](../ROADMAP.md).
+
+**Última atualização:** 2026-12-08 (registro histórico)
 **Referência base:** `main` (`f519f3c`, `v0.2.0-alpha.1`)  
 **Fontes de estado oficial:** [docs/STATUS.md](STATUS.md) · [docs/DECISIONS.md](DECISIONS.md) · [docs/HANDOFF.md](HANDOFF.md)
 

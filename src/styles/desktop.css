@@ -251,34 +251,6 @@
   white-space: nowrap;
 }
 
-.orbit-status-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--orbit-surface);
-  border: 1px solid var(--orbit-border-subtle);
-}
-
-.orbit-status-heading {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--orbit-on-surface);
-}
-
-.orbit-status-detail {
-  font-size: 11.5px;
-  line-height: 16px;
-  color: var(--orbit-secondary);
-}
-
-.orbit-sidebar-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 /* Main Workspace */
 .orbit-workspace {
   display: flex;
@@ -372,6 +344,8 @@
   border: 1px solid var(--orbit-border);
   background: var(--orbit-bg);
   color: var(--orbit-on-surface);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .orbit-scroll-area {
@@ -593,11 +567,6 @@
   min-height: 32px;
   padding: 5px 12px;
   font-size: 12px;
-}
-
-.btn--block {
-  width: 100%;
-  justify-content: flex-start;
 }
 
 /* Segmented Controls */
@@ -1443,12 +1412,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.orbit-brand-logo {
-  display: block;
-  max-width: 100%;
-  height: auto;
 }
 
 .orbit-brand-image,
@@ -2486,53 +2449,6 @@
   user-select: none;
 }
 
-/* Workspace Monitor Schematic (Screen 18) */
-.monitor-schematic {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 18px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--orbit-border-subtle);
-  background: var(--orbit-bg);
-}
-
-.monitor-bezel {
-  width: 100%;
-  max-width: 340px;
-  aspect-ratio: 16 / 10;
-  padding: 8px;
-  border-radius: 10px;
-  border: 2px solid var(--orbit-border);
-  background: var(--orbit-sidebar);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.monitor-pane {
-  border-radius: 6px;
-  border: 1px solid var(--orbit-border);
-  background: var(--orbit-surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px;
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--orbit-on-surface);
-}
-
-.monitor-stand {
-  width: 72px;
-  height: 10px;
-  border-radius: 0 0 6px 6px;
-  background: var(--orbit-border);
-}
-
 /* AI Destination Cards (Screen 16) */
 .ai-dest-grid {
   display: grid;
@@ -2803,12 +2719,6 @@
 .orbit-footer-item[data-private-active="true"] {
   color: var(--orbit-success);
   background: rgba(52, 211, 153, 0.1);
-}
-
-.orbit-header-search-input {
-  min-width: 220px;
-  max-width: 280px;
-  min-height: 36px;
 }
 
 .orbit-floating-toast {
@@ -3100,13 +3010,6 @@
   top: 0;
 }
 
-.settings-hub-group-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--orbit-secondary);
-  padding: 8px 10px 4px;
-}
-
 .settings-hub-nav-btn {
   display: flex;
   align-items: center;
@@ -3150,34 +3053,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
-}
-
-.quick-intent-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--orbit-border-subtle);
-  background: var(--orbit-surface-elevated);
-  color: var(--orbit-on-surface);
-  font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--motion-state) ease-out, background-color var(--motion-state) ease-out;
-}
-
-.quick-intent-btn:hover {
-  border-color: var(--orbit-primary);
-  background: var(--orbit-surface-hover);
-}
-
-.quick-intent-btn[aria-pressed="true"] {
-  border-color: var(--orbit-primary);
-  background: var(--orbit-primary-tint);
 }
 
 /* Brand Exploration Lab */
@@ -3252,10 +3127,6 @@ html[data-left-handed="true"] .ring-editor-grid > * {
   .orbit-scroll-area {
     padding: 18px 18px 32px;
   }
-  .orbit-header-search-input {
-    min-width: 170px;
-    max-width: 220px;
-  }
   .auto-studio-grid,
   .settings-hub-grid {
     grid-template-columns: 1fr;
@@ -3267,9 +3138,6 @@ html[data-left-handed="true"] .ring-editor-grid > * {
   }
   .settings-hub-nav-btn {
     width: auto;
-  }
-  .settings-hub-group-label {
-    display: none;
   }
 }
 
@@ -4467,11 +4335,6 @@ html[data-left-handed="true"] .ring-editor-grid > * {
    Audit Pass 1 & 2 fixes (pt-BR 1280/1366, Appearance preview, Text Scale,
    High Contrast, and Workspace reduced-motion selectors moved from tokens.css)
    ========================================================================== */
-
-.orbit-kbd {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
 .item-row-sub--wrap {
   white-space: normal;

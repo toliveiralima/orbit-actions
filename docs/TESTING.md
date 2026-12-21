@@ -1,6 +1,19 @@
 # Testing & Verification
 
-## Branding & portfolio identity review · 2026-12-17
+## Current release verification · `v0.4.0` (2026-12-20)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Frontend unit tests & typecheck | PASS | `npm.cmd test` (`85/85 PASS`, incl. JSON i18n key parity and `OrbitErrorBoundary`) and `tsc --noEmit` |
+| Bundle budget | PASS | `npm.cmd run check:budget` (`entryJS 283.6 KB` / `90.2 KB` gzip, `entryCSS 24.1 KB` <= `25.0 KB`, `totalCSS 95.9 KB` <= `100.0 KB`) |
+| Rust & Windows CI (`verify-windows`) | PASS | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `33` Rust unit tests (`#[test]`), `node scripts/check-windows-icons.mjs` on every PR |
+| SonarCloud Quality Gate | PASS | `Quality Gate: OK`, Security `0 (A)`, Reliability `0 (A)`, Maintainability `0 (A)` |
+| Release artifacts (`v0.4.0`, run `50708169062`) | PASS | `Orbit.Actions_0.4.0_x64-setup.exe` (`2,643,942` bytes), `Orbit.Actions_0.4.0_x64_en-US.msi` (`3,682,304` bytes), `SHA256SUMS.txt` |
+| Physical Windows checklist (items 1–8) | PASS | Confirmed by maintainer on `v0.2.0-alpha.2-ptbr-audit` (`main` `d99b6e4`, section 4 below) |
+| Physical `Orbit Dial` (`WM_MOUSEWHEEL`) test on `v0.4.0` | NOT RUN | Automated Rust unit tests (`should_intercept_wheel`, `extract_wheel_delta`) PASS; live wheel verification pending |
+| Code signing (SignPath Foundation) | BLOCKED | Application submitted; awaiting external approval |
+
+## Historical branding & portfolio identity review · 2026-12-17
 
 The checks below apply to the branding, portfolio alignment, and Developer page update integrated on `main`. The numbered sections underneath describe the earlier `v0.2.0-alpha.1` release baseline.
 
