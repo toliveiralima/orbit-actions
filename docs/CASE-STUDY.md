@@ -2,7 +2,7 @@
 
 > **Author:** Thiago Oliveira Lima ([github.com/toliveiralima](https://github.com/toliveiralima))  
 > **Repository:** [github.com/toliveiralima/orbit-actions](https://github.com/toliveiralima/orbit-actions)  
-> **License:** Apache-2.0 · **Current Version:** `v0.2.0-alpha.1` (post-Phase 2 hardening on `main`)
+> **License:** Apache-2.0 · **Current Version:** `v0.4.0` (Windows x64, NSIS + MSI)
 
 ---
 
@@ -28,15 +28,17 @@ Everyday desktop workflows on Windows involve frequent context switches: reachin
 4. **Radial ergonomics (`radialGeometry.ts`, `RadialMenu.tsx`):** `classifyRadialPoint` distinguishes `safe-center` (`148 px` diameter — keeps menu open for click without accidental triggers), `outside-ring` (cancels/closes on release), and `4/6/8` clockwise sectors starting at 12 o'clock.
 
 ### 4. Verified Metrics & Testing (Real Measurements)
-- **Automated tests:** `50/50 PASS` (`23` frontend unit tests via `esbuild` + `node:test`, `27` Rust unit tests, `cargo clippy --all-targets -- -D warnings` with `0` warnings, `npm audit --omit=dev` with `0` vulnerabilities, Windows GitHub Actions CI in `PASS`).
-- **Measured footprint on Intel Celeron J4125 (4 cores) / 7.8 GB RAM / Windows 11 26H2 (`d347dec`, release `--autostart`):**
-  - Release GUI binary: `9.71 MB` (`10,178,560` bytes); NSIS installer (`v0.2.0-alpha.1`): `2.16 MB` (`2,265,789` bytes); frontend JS bundle: `338.72 kB` (`102.02 kB` gzip).
+- **Automated tests & quality gates:** `85/85 PASS` frontend unit tests (`esbuild` + `node:test`, including i18n JSON key parity and `OrbitErrorBoundary`), `33` Rust unit tests, `cargo clippy --all-targets -- -D warnings`, `scripts/check-windows-icons.mjs` on every PR, `npm run check:budget`, **SonarCloud `0 / 0 / 0`** (`Quality Gate: OK`, Security/Reliability/Maintainability Rating `A`), and **CodeRabbit** automated PR reviews.
+- **Latest `v0.4.0` release artifacts (GitHub Actions run `50708169062`, `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`):**
+  - Release GUI binary (`orbit-actions.exe`): **`9.48 MB`** (`9,936,384` bytes); NSIS installer: **`2.52 MB`** (`2,643,942` bytes); WiX MSI installer: **`3.51 MB`** (`3,682,304` bytes); frontend bundle: `entryJS 283.6 KB` (`90.2 KB` gzip), `entryCSS 24.1 KB` (limit `25.0 KB`).
+- **Accessibility, resilience & native features added since `v0.2.0`:** `30/30` `role="switch"` controls linked via `aria-labelledby`, unique `id` attributes across all form fields, functional `100%`/`115%`/`130%` text scaling, external JSON i18n catalogs (`pt-BR.json` / `en-US.json`), native **Orbit Dial** `WM_MOUSEWHEEL` interception gated by `should_intercept_wheel` (`orbit://dial-wheel`), and local-first `OrbitErrorBoundary`.
+- **Historical runtime footprint baseline on Intel Celeron J4125 (4 cores) / 7.8 GB RAM / Windows 11 26H2 (`d347dec`, release `--autostart`):**
   - Memory at rest (median across 3 runs): **`5.70 MB`** private memory for the native Rust process + **`~123.87 MB`** private memory across 6 `msedgewebview2.exe` subprocesses = **`~129.56 MB`** total private memory (`0` orphan processes after exit).
   - Warm startup to WebView2 ready: `1,422 – 1,936 ms` (cold: `4,901 ms`); idle CPU: `0.62% – 0.70%` (warm).
   - Full methodology and raw runs are documented in [docs/PERFORMANCE.md](PERFORMANCE.md).
 
 ### 5. Honest Limitations & Next Steps
-- **Unsigned binaries:** Windows SmartScreen warns about an unknown publisher until code signing (e.g., SignPath Foundation) is obtained.
+- **Unsigned binaries:** Windows SmartScreen warns about an unknown publisher until code signing is active (free OSS application submitted to **SignPath Foundation**, awaiting review).
 - **Windows-only scope:** macOS and Linux are intentionally deferred until Windows stability reaches beta/stable.
 - **Physical desktop verification:** automated tests verify geometry, security, persistence, and CI builds, while physical multi-monitor/DPI/fullscreen mouse testing requires interactive human sessions (`docs/TESTING.md`).
 
@@ -59,14 +61,15 @@ Fluxos diários no Windows exigem trocas constantes de janela, atalhos repetitiv
 4. **Ergonomia radial (`radialGeometry.ts`, `RadialMenu.tsx`):** `classifyRadialPoint` separa `safe-center`, `outside-ring` (fecha ao soltar fora do anel) e setores `4/6/8` em sentido horário a partir das 12h.
 
 ### 4. Evidências e Métricas Reais
-- **Testes automatizados:** `50/50 PASS` (`23` frontend + `27` Rust), `clippy` com `0` warnings, `npm audit` com `0` vulnerabilidades e `Windows CI` em `PASS`.
-- **Medições reais no Intel Celeron J4125 (4 núcleos) / 7,8 GB RAM / Windows 11 26H2 (`d347dec` release `--autostart`):**
-  - Binário GUI: `9.71 MB`; instalador NSIS (`v0.2.0-alpha.1`): `2.16 MB`; bundle JS: `338.72 kB` (`102.02 kB` gzip).
+- **Testes automatizados e quality gates:** `85/85 PASS` no frontend (incluindo paridade JSON i18n e `OrbitErrorBoundary`), `33` testes unitários Rust, `clippy -D warnings`, `scripts/check-windows-icons.mjs` em todo PR, `npm run check:budget`, **SonarCloud `0 / 0 / 0`** (`Quality Gate: OK`, rating `A`) e revisões **CodeRabbit**.
+- **Artefatos da release `v0.4.0` (run `50708169062`, `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`):**
+  - Binário GUI (`orbit-actions.exe`): **`9.48 MB`** (`9,936,384` bytes); NSIS: **`2.52 MB`** (`2,643,942` bytes); MSI: **`3.51 MB`** (`3,682,304` bytes); bundle: `entryJS 283.6 KB` (`90.2 KB` gzip), `entryCSS 24.1 KB` (limite `25.0 KB`).
+- **Baseline histórico de runtime no Intel Celeron J4125 (4 núcleos) / 7,8 GB RAM / Windows 11 26H2 (`d347dec` release `--autostart`):**
   - Memória privada em repouso (mediana de 3 execuções): **`5.70 MB`** (Rust) + **`~123.87 MB`** (`6` processos WebView2) = **`~129.56 MB`** totais (`0` processos órfãos após encerrar).
   - Inicialização quente até WebView2 pronto: `1,422 – 1,936 ms` (fria: `4,901 ms`); CPU em repouso: `0.62% – 0.70%`.
   - Metodologia completa em [docs/PERFORMANCE.md](PERFORMANCE.md).
 
 ### 5. Limitações Transparentes
-- Binários ainda sem assinatura digital (alerta SmartScreen).
+- Binários ainda sem assinatura digital (candidatura enviada à **SignPath Foundation**, aguardando aprovação).
 - Foco exclusivo em Windows 10/11 x64 nesta etapa.
 - Testes físicos multi-monitor, DPI variados e jogos em tela cheia exigem validação humana interativa ([docs/TESTING.md](TESTING.md)).
