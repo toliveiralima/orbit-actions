@@ -1,5 +1,7 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { OrbitErrorBoundary } from "./components/OrbitErrorBoundary";
 import { RadialMenu, type ReleaseEvent } from "./components/RadialMenu";
+import { stepDialValue } from "./core/dialModes";
 import {
   dispatchOrbitAction,
   hideNativeOverlay,
@@ -44,6 +46,8 @@ function RadialOverlayRuntime() {
   const [openToken, setOpenToken] = useState(0);
   const [pointerPos, setPointerPos] = useState<CursorPayload | null>(null);
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
+  const [dialValue, setDialValue] = useState<number | null>(null);
+  const dialTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.body.dataset.windowMode = "overlay";
@@ -104,7 +108,25 @@ function RadialOverlayRuntime() {
       onConfigUpdated: (updated) => {
         setConfig(updated);
       },
+      onDialWheel: ({ delta }) => {
+        setDialValue((prev) => stepDialValue(prev ?? 50, -delta, 5, 100));
+        if (dialTimerRef.current !== null) {
+          window.clearTimeout(dialTimerRef.current);
+        }
+        dialTimerRef.current = window.setTimeout(() => {
+          setDialValue(null);
+          dialTimerRef.current = null;
+        }, 1200);
+      },
     });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (dialTimerRef.current !== null) {
+        window.clearTimeout(dialTimerRef.current);
+      }
+    };
   }, []);
 
   const handleOverlayExecute = useCallback(
@@ -158,6 +180,29 @@ function RadialOverlayRuntime() {
           }
         }}
       />
+      {dialValue !== null && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: 10,
+            transform: "translateX(-50%)",
+            padding: "4px 10px",
+            borderRadius: 999,
+            border: "1px solid var(--orbit-primary)",
+            background: "var(--orbit-surface-elevated)",
+            color: "var(--orbit-on-bg)",
+            fontFamily: "var(--font-mono)",
+            fontSize: 11,
+            fontWeight: 600,
+            pointerEvents: "none",
+          }}
+        >
+          Orbit Dial · {dialValue}%
+        </div>
+      )}
     </main>
   );
 }
@@ -166,29 +211,35 @@ export function App() {
   const windowMode = useMemo(() => resolveInitialWindowMode(), []);
 
   if (windowMode === "overlay") {
-    return <RadialOverlayRuntime />;
+    return (
+      <OrbitErrorBoundary mode="overlay" onRecover={() => void hideNativeOverlay()}>
+        <RadialOverlayRuntime />
+      </OrbitErrorBoundary>
+    );
   }
 
   return (
-    <Suspense
-      fallback={
-        <div
-          style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "var(--orbit-bg)",
-            color: "var(--orbit-secondary)",
-            fontFamily: "var(--font-ui)",
-            fontSize: 13,
-          }}
-        >
-          Orbit Actions...
-        </div>
-      }
-    >
-      <SettingsWorkspaceApp />
-    </Suspense>
+    <OrbitErrorBoundary mode="settings">
+      <Suspense
+        fallback={
+          <div
+            style={{
+              minHeight: "100vh",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "var(--orbit-bg)",
+              color: "var(--orbit-secondary)",
+              fontFamily: "var(--font-ui)",
+              fontSize: 13,
+            }}
+          >
+            Orbit Actions...
+          </div>
+        }
+      >
+        <SettingsWorkspaceApp />
+      </Suspense>
+    </OrbitErrorBoundary>
   );
 }
