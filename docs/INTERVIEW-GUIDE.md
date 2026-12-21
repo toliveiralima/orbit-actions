@@ -1,6 +1,6 @@
 # Guia de Estudo e Preparação para Entrevistas Técnicas — Orbit Actions
 
-**Base de código:** `main` (`v0.2.0-alpha.1` + hardening Fase 2)  
+**Base de código:** `main` (`v0.4.0`)  
 **Objetivo:** ajudar o mantenedor a explicar, depurar e modificar o **Orbit Actions** com clareza e honestidade técnica em entrevistas e candidaturas internacionais (PT-BR + inglês simples).
 
 > **Regra de honestidade:** explique apenas o que você realmente compreende e o que está verificado no repositório. Se utilizar IA como apoio à escrita ou implementação, respeite integralmente as políticas de divulgação de IA de cada programa ou organização.
@@ -25,13 +25,13 @@
   - **Electron** empacota um runtime Chromium inteiro + Node.js dentro de cada aplicativo, gerando instaladores grandes (~70–120 MB) e maior uso de memória.
   - **Tauri v2** usa o **Microsoft Edge WebView2** já presente no Windows 10/11 para renderizar a interface React e delega a integração nativa (hooks Win32, bandeja do sistema, persistência atômica, execução segura de ações) a um backend compilado em **Rust**.
   - **Trade-off honesto:** no Windows, o WebView2 ainda cria subprocessos do Edge para renderizar a UI, e a depuração de APIs Win32 em Rust exige cuidado com `unsafe` e compilação nativa (`VS C++ Build Tools`).
-- **Simple English:** *"We chose Tauri v2 over Electron because Tauri reuses Windows' built-in WebView2 instead of bundling Chromium. That gives us a ~2.2 MB NSIS installer while letting Rust handle native Win32 hooks, focus restoration, and strict action validation."*
+- **Simple English:** *"We chose Tauri v2 over Electron because Tauri reuses Windows' built-in WebView2 instead of bundling Chromium. That gives us a ~2.5 MB NSIS (~3.5 MB MSI) installer while letting Rust handle native Win32 hooks, focus restoration, and strict action validation."*
 
 ### 2.2. Como o Rust e o React se comunicam (IPC)?
 - **Onde ver:** `src-tauri/src/lib.rs` (`invoke_handler`), `src/core/platformAdapter.ts`, `src-tauri/capabilities/default.json`.
 - **Explicação técnica:**
-  - **Frontend → Backend (Commands):** o React chama `invoke("comando", payload)` via `@tauri-apps/api/core` (`execute_ring_action`, `load_config`, `save_config`, `reset_config`, `hide_overlay`, `open_settings`, `update_global_shortcut`, `get_autostart_enabled`, `set_autostart_enabled`).
-  - **Backend → Frontend (Events):** o Rust emite eventos unidirecionais (`orbit://opened`, `orbit://appearance`, `orbit://cursor-move`, `orbit://hold-released`, `orbit://config-updated`) que o `App.tsx` escuta via `subscribeNativeOverlayEvents`.
+  - **Frontend → Backend (Commands):** o React chama `invoke("comando", payload)` via `@tauri-apps/api/core` (`execute_ring_action`, `load_config`, `save_config`, `reset_config`, `hide_overlay`, `open_settings`, `update_global_shortcut`, `get_autostart_enabled`, `set_autostart_enabled`, `set_dial_wheel_enabled`, `open_developer_link`).
+  - **Backend → Frontend (Events):** o Rust emite eventos unidirecionais (`orbit://opened`, `orbit://appearance`, `orbit://cursor-move`, `orbit://hold-released`, `orbit://dial-wheel`, `orbit://active-app`, `orbit://config-updated`) que o frontend escuta via `platformAdapter.ts` (com proteção de `OrbitErrorBoundary` local-first no `App.tsx`).
   - **Fronteira de segurança:** o frontend **não** é tratado como fronteira confiável. `capabilities/default.json` concede apenas `core:default` e `core:event:default`, e toda entrada (URLs, comandos, caminhos, ícones SVG/Base64) é revalidada no Rust.
 - **Simple English:** *"React calls typed Rust commands using Tauri's `invoke` API, and Rust pushes native mouse and config events back to React via Tauri events. Capabilities are restricted to `core:default` and `core:event:default`, and every action is re-validated in Rust."*
 
@@ -80,6 +80,6 @@
 2. **Segurança (Rust):** abra `src-tauri/src/actions.rs` e leia `validate_and_split_custom_command`. Teste mentalmente o que acontece com `target = "C:\\Tools\\app.exe"` e `parameters = "--flag \"valor com espaço\""`, e confira o teste unitário `blocks_shell_interpreters_and_metacharacters_in_custom_commands`. Execute `cargo test` dentro de `src-tauri`.
 3. **IPC (Tauri):** siga o fluxo completo de clicar em "Salvar" nas Configurações: `App.tsx` (`handleUpdateConfig`) → `platformAdapter.ts` (`saveNativeConfig`) → `src-tauri/src/lib.rs` (`save_config`) → `config.rs` (`save_config_to_disk`) → evento `orbit://config-updated`.
 4. **Limitações honestas para citar em entrevista:**
-   - Binários Windows ainda não têm assinatura digital (SmartScreen avisa editor desconhecido).
+   - Binários Windows ainda não têm assinatura digital (candidatura enviada à **SignPath Foundation**, aguardando aprovação).
    - Suporte atual é focado exclusivamente em Windows 10/11 x64.
-   - Testes automatizados (`50/50`) cobrem regras puras, segurança e persistência, mas não substituem testes físicos em múltiplos monitores, jogos em tela cheia ou diferentes escalas de DPI.
+   - Testes automatizados (`85` frontend + `33` Rust + `SonarCloud 0 / 0 / 0`) cobrem regras puras, segurança, paridade de catálogos JSON (`pt-BR.json`/`en-US.json`), `OrbitErrorBoundary`, `should_intercept_wheel` do **Orbit Dial** (`WM_MOUSEWHEEL`) e persistência, mas não substituem testes físicos em múltiplos monitores, jogos em tela cheia ou diferentes escalas de DPI.

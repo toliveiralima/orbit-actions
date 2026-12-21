@@ -4,8 +4,9 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `v0.2.0-alpha.1` (`main`) | Security fixes reviewed |
-| `v0.1.0-alpha.1` | Superseded by `v0.2.0-alpha.1` |
+| `v0.4.0` (`main`) | Supported |
+| `v0.3.0` / `v0.2.0` | Superseded by `v0.4.0` |
+| `v0.2.0-alpha.*` / `v0.1.0-alpha.1` | Superseded (pre-release) |
 
 ## Security Architecture & Commitments
 
@@ -16,11 +17,11 @@
   - `custom-command` spawns executables directly (`std::process::Command`) without shell wrapping, rejecting shell interpreters (`cmd`, `powershell`, `pwsh`, `wscript`, `cscript`, `mshta`) and shell chaining metacharacters (`& | ; > < \` $ ^`).
   - `open-directory` validates safe Windows environment variable expansion and checks that the target directory exists.
   - Custom uploaded icons are restricted to validated local `data:image/*` URLs with static SVG sanitization (blocking `<script>`, inline `on*` handlers, `<foreignObject>`, and external URLs) and strict size bounds.
-- **Least privilege:** Tauri capabilities in `src-tauri/capabilities/default.json` are scoped strictly to `["radial", "settings"]` windows. Autostart uses `HKEY_CURRENT_USER` without elevated administrator privileges.
+- **Least privilege & supply-chain hardening:** Tauri capabilities in `src-tauri/capabilities/default.json` are scoped strictly to `["radial", "settings"]` windows (`core:default`, `core:event:default`). Autostart uses `HKEY_CURRENT_USER` without elevated administrator privileges. Client-side IDs in `generateUuidV4` use `crypto.randomUUID` / `crypto.getRandomValues` (no `Math.random()`). GitHub Actions workflows pin third-party actions to full commit SHAs, and **SonarCloud** reports **Security Rating A** (`0` open security issues).
 
 ## Unsigned Binaries & SmartScreen Notice
 
-Pre-release / alpha Windows binaries do not currently carry a commercial or foundation code-signing certificate. Windows SmartScreen may display an unrecognized publisher warning on first download. Always verify the `SHA256SUMS.txt` checksum published with any release and never disable Windows security protections globally.
+Windows release binaries do not yet carry a code-signing certificate (a free open-source application has been submitted to **SignPath Foundation** and is awaiting review). Windows SmartScreen may display an unrecognized publisher warning on first download. Always verify the `SHA256SUMS.txt` checksum published with any release and never disable Windows security protections globally.
 
 ## Reporting a Vulnerability
 
