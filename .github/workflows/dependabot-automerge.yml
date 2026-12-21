@@ -1,0 +1,52 @@
+name: Dependabot Auto-Merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge for safe Dependabot updates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          REPO: ${{ github.repository }}
+        run: |
+          node - <<'EOF'
+          const { execFileSync } = require("child_process");
+          const title = process.env.PR_TITLE || "";
+          const repo = process.env.REPO || "";
+          const prNumber = process.env.PR_NUMBER || "";
+
+          // Match single-package Dependabot SemVer bumps: "from X.Y.Z to A.B.C"
+          const match = title.match(/\bfrom\s+v?(\d+)\.(\d+)\.(\d+)\s+to\s+v?(\d+)\.(\d+)\.(\d+)\b/i);
+          if (!match) {
+            console.log(`Skipping auto-merge (non-single SemVer bump): ${title}`);
+            process.exit(0);
+          }
+
+          const [, oldMaj, oldMin, , newMaj, newMin] = match.map(Number);
+          const isSameMajor = oldMaj === newMaj;
+          const isSafePre1 = oldMaj === 0 && oldMin === newMin; // 0.x: patch only
+          const isSafeStable = oldMaj >= 1 && isSameMajor;     // >=1.x: minor/patch
+
+          if (!isSafePre1 && !isSafeStable) {
+            console.log(`Skipping auto-merge (potential breaking bump ${oldMaj}.${oldMin} -> ${newMaj}.${newMin}): ${title}`);
+            process.exit(0);
+          }
+
+          console.log(`Enabling auto-merge (waits for required CI checks) on PR #${prNumber}: ${title}`);
+          execFileSync(
+            "gh",
+            ["pr", "merge", prNumber, "--repo", repo, "--auto", "--merge"],
+            { stdio: "inherit" }
+          );
+          EOF

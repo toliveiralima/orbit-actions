@@ -55,3 +55,9 @@ test-results/
 
 # Protege novos pacotes externos de referência adicionados no futuro
 docs/design/references/*.zip
+
+# Sobras locais de export do AI Studio (não utilizadas no build)
+.aistudio/
+bun.lock
+metadata.json
+public/assets/aistudio/
