@@ -63,6 +63,9 @@ jobs:
       - name: Build Windows NSIS installer
         run: npx tauri build --bundles nsis
 
+      - name: Verify embedded Windows icons
+        run: node scripts/check-windows-icons.mjs
+
       - name: Verify NSIS install and uninstall
         timeout-minutes: 5
         shell: pwsh
