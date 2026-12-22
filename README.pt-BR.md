@@ -87,7 +87,7 @@ Baixe os instaladores Windows x64 na [página da release v0.4.0](https://github.
 - `Orbit.Actions_0.4.0_x64_en-US.msi` (instalador **WiX MSI**)
 - `SHA256SUMS.txt` (checksums SHA-256 para verificação)
 
-Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen *(candidatura à **SignPath Foundation** já enviada para assinatura gratuita)* e compilação a partir do código-fonte.
+Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen (os instaladores Windows da versão 0.4.0 não têm assinatura digital) e compilação a partir do código-fonte.
 
 ## Segurança, Privacidade e Licença
 

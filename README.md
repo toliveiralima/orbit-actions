@@ -88,7 +88,7 @@ Grab the latest Windows x64 installers from the [v0.4.0 release page](https://gi
 - `Orbit.Actions_0.4.0_x64_en-US.msi` (**WiX MSI** installer)
 - `SHA256SUMS.txt` (SHA-256 verification checksums)
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for verification commands, SmartScreen notes (code signing application submitted to **SignPath Foundation**), and building from source. For architecture, testing, and release details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for verification commands, SmartScreen notes (the v0.4.0 Windows installers are unsigned), and building from source. For architecture, testing, and release details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).
 
 ## System Requirements
 
