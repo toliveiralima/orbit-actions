@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Auto-merge verified safe Dependabot PRs
@@ -53,7 +53,11 @@ jobs:
             const isDependabot =
               pr.user?.id === DEPENDABOT_USER_ID &&
               pr.user?.login === "dependabot[bot]" &&
-              pr.head?.repo?.full_name === repo;
+              pr.head?.repo?.full_name === repo &&
+              pr.head?.sha === headSha &&
+              pr.head?.ref === headBranch &&
+              pr.base?.ref === "main" &&
+              !pr.draft;
             if (!isDependabot) {
               console.log(`Skipping PR #${pr.number} (author/origin check failed).`);
               continue;
@@ -67,7 +71,7 @@ jobs:
             }
 
             const [, oldMaj, oldMin, , newMaj, newMin] = match.map(Number);
-            const isSafePre1 = oldMaj === 0 && oldMin === newMin;
+            const isSafePre1 = oldMaj === 0 && newMaj === 0 && oldMin === newMin;
             const isSafeStable = oldMaj >= 1 && oldMaj === newMaj;
             if (!isSafePre1 && !isSafeStable) {
               console.log(`Skipping PR #${pr.number} (potential breaking bump): ${title}`);
@@ -77,7 +81,7 @@ jobs:
             console.log(`Enabling auto-merge on PR #${pr.number}: ${title}`);
             execFileSync(
               "gh",
-              ["pr", "merge", String(pr.number), "--repo", repo, "--auto", "--merge"],
+              ["pr", "merge", String(pr.number), "--repo", repo, "--auto", "--merge", "--match-head-commit", headSha],
               { stdio: "inherit" }
             );
           }
