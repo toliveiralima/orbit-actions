@@ -121,6 +121,12 @@ pub fn parse_shortcut_chord(shortcut: &str) -> Result<(Vec<u16>, u16), String> {
     const VK_DELETE: u16 = 0x2E;
     const VK_LWIN: u16 = 0x5B;
     const VK_APPS: u16 = 0x5D;
+    const VK_VOLUME_MUTE: u16 = 0xAD;
+    const VK_VOLUME_DOWN: u16 = 0xAE;
+    const VK_VOLUME_UP: u16 = 0xAF;
+    const VK_MEDIA_NEXT_TRACK: u16 = 0xB0;
+    const VK_MEDIA_PREV_TRACK: u16 = 0xB1;
+    const VK_MEDIA_PLAY_PAUSE: u16 = 0xB3;
     const VK_OEM_PLUS: u16 = 0xBB;
     const VK_OEM_COMMA: u16 = 0xBC;
     const VK_OEM_MINUS: u16 = 0xBD;
@@ -184,6 +190,12 @@ pub fn parse_shortcut_chord(shortcut: &str) -> Result<(Vec<u16>, u16), String> {
                     "right" | "arrowright" => VK_RIGHT,
                     "down" | "arrowdown" => VK_DOWN,
                     "menu" | "contextmenu" => VK_APPS,
+                    "volumemute" | "audiovolumemute" | "mute" => VK_VOLUME_MUTE,
+                    "volumedown" | "audiovolumedown" => VK_VOLUME_DOWN,
+                    "volumeup" | "audiovolumeup" => VK_VOLUME_UP,
+                    "medianexttrack" | "medianext" => VK_MEDIA_NEXT_TRACK,
+                    "mediaprevtrack" | "mediaprev" => VK_MEDIA_PREV_TRACK,
+                    "mediaplaypause" | "playpause" => VK_MEDIA_PLAY_PAUSE,
                     "plus" | "=" => VK_OEM_PLUS,
                     "minus" | "-" => VK_OEM_MINUS,
                     "," => VK_OEM_COMMA,
@@ -886,5 +898,13 @@ mod tests {
             enabled: true,
         };
         assert!(validate_ring_action(&blocked_cmd).is_err());
+    }
+
+    #[test]
+    fn parses_media_and_volume_virtual_keys() {
+        assert_eq!(parse_shortcut_chord("VolumeMute"), Ok((vec![], 0xAD)));
+        assert_eq!(parse_shortcut_chord("VolumeDown"), Ok((vec![], 0xAE)));
+        assert_eq!(parse_shortcut_chord("VolumeUp"), Ok((vec![], 0xAF)));
+        assert_eq!(parse_shortcut_chord("MediaPlayPause"), Ok((vec![], 0xB3)));
     }
 }

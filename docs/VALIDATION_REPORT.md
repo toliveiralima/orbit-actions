@@ -1,5 +1,9 @@
 # Saturnus Actio — Validation Report (`v0.5.1`)
 
+### Executores Win32 Adicionais de Automação — 24/12/2026 (`feat/win32-automation-executors`)
+- **Frontend:** `npm run lint` `PASS`; `npm test` `PASS`; `npm run build` `PASS`; `npm run check:budget` `PASS` (`entryJS=285.9 KB` / `89.9 KB` gzip, `entryCSS=23.6 KB`, `totalJS=769.8 KB`, `totalCSS=95.4 KB`).
+- **Backend Rust (`src-tauri/`):** `cargo fmt --check` `PASS`; `cargo test --locked -j 2` **35/35 PASS** (inclui `parses_media_and_volume_virtual_keys`); `cargo clippy --locked --all-targets -j 2 -- -D warnings` `PASS`.
+
 ### Release Oficial `v0.5.1` Publicada — 24/12/2026 (`main` @ `59e93bc`)
 - **Validação & Publicação:** aprovada pelo mantenedor e publicada oficialmente (`isDraft: false`, `isPrerelease: false`, `publishedAt: 2026-12-24T09:07:54Z`) em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1`.
 
