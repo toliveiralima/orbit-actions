@@ -1,55 +1,26 @@
 # Changelog
 
-## [Unreleased] — Native Automations & Overlay Dwell (2026-12-24)
-
-- Connected `accessibility.dwellActivation` and `language` synchronization to `RadialOverlayRuntime` (`src/App.tsx`, `src/core/overlayPrefs.ts`) via `loadNativeWorkspaceJson()`.
-- Implemented `runNativeAutomationFlow` (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`) to execute native-capable steps (`open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay`, `insert-text`) with immediate `AbortController` cancellation and explicit reporting for unsupported step types.
-- Added 5 unit tests in `tests/automationRunner.test.ts` (`112/112` frontend tests passing).
-
-## [Unreleased] — Saturnus Actio Integration & Native Validation (2026-12-24)
-
-- Integrated the revised `Saturnus Actio` snapshot on `feature/saturnus-actio-rebranding` with preserved official `package-lock.json` and `src-tauri/Cargo.lock`.
-- Added Rust unit test `clear_workspace_json_handles_missing_and_io_error` in `src-tauri/src/config.rs` covering existing file removal, `NotFound` tolerance, and real I/O error propagation.
-- Verified locally on Windows 11 (`Node v22.24.0`, `Rust 1.100.1`): `npm ci` PASS, `npm run lint` PASS, `npm test` 107/107 PASS, `npm run build` PASS, `npm run check:budget` PASS, `cargo fmt --check` PASS, `cargo check --locked` PASS, `cargo test --locked` 34/34 PASS, and `cargo clippy --locked --all-targets -- -D warnings` PASS.
-
-## [Unreleased] — Local review 2026-12-24
-
-- Restore official npm and Cargo lockfiles; enforce locked Rust checks in CI.
-- Protect reset markers from storage failures and prevent legacy private histories from being copied into new storage.
-- Reject malformed backup structures and report persistence/reset failures honestly.
-- Build manual draft releases from their exact existing tag.
-- Add six regression tests; native Windows validation remains pending.
-
 All notable changes to **Saturnus Actio** *(formerly Orbit Actions)* will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — Saturnus Actio Rebranding
+## [0.5.0] - 2026-12-24 (Draft Prerelease)
 
 ### Added
 - 15 static, mask-free SVG brand variants in `src/assets/brand/saturnus/` plus vector `public/favicon.svg` and theme-aware `SaturnusMark` / `SaturnusLogo` React components (`src/components/SaturnusLogo.tsx`).
-- Canonical `--saturnus-*` palette tokens in `src/styles/tokens.css` (`#000000`, `#121212`, `#7B50F7`, `#A78BFA`, `#C4B5FD`, `#D9A441`, `#F8FAFC`, `#111827`).
 - Non-destructive, idempotent legacy migration helper (`src/core/legacyMigration.ts`) migrating `orbit_actions_*` keys to `saturnus_actio_*` with automatic backup while keeping legacy keys intact for safe rollback.
+- Native overlay preference sync (`src/core/overlayPrefs.ts`, `src/App.tsx`) connecting `accessibility.dwellActivation` and `language` to `RadialOverlayRuntime` via `loadNativeWorkspaceJson()`.
+- Native automation step runner (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`) executing `open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay`, and `insert-text` sequentially with immediate `AbortController` cancellation and explicit `skipped-unsupported` reporting.
+- Regression tests in `tests/saturnusBrandAndMigration.test.ts`, `tests/automationRunner.test.ts`, and `clear_workspace_json_handles_missing_and_io_error` in `src-tauri/src/config.rs`.
 - Documentation: `docs/REBRANDING.md`, `docs/MIGRATION.md`, `docs/QA_REPORT.md`, and updated `docs/BRANDING.md` / `docs/DESIGN_SYSTEM.md`.
-- Unit tests in `tests/saturnusBrandAndMigration.test.ts` validating all 15 SVGs, vector favicon, design tokens, locales, and migration behavior.
 
 ### Changed
-- Standardized user-facing naming across `src/`, `src/locales/pt-BR.json`, `src/locales/en-US.json`, `index.html`, `src-tauri/tauri.conf.json` (`productName` and radial title), `src-tauri/src/lib.rs` (tray tooltips and settings window title), and `src-tauri/capabilities/default.json`: `Saturnus Actio`, `Saturnus Ring`, `Saturnus Quick`, `Saturnus Recipes`, `Saturnus Assistant`, `Saturnus Private`, `Saturnus Context`.
-- Backup export default filename changed to `saturnus-actio-backup.json` while emitting both `saturnusBackupVersion: 2` and `orbitBackupVersion: 2` for compatibility with legacy imports.
-- Added subtle concentric orbital hairline guide inside `OrbitArcFeedback` (automatically hidden in Silent mode).
-- Consolidated active brand consumers (`AboutPanel`, `DeveloperPanel`, `SafeCenter`, `OnboardingFlow`, `SettingsShell`) to import `SaturnusLogo`/`SaturnusMark` directly (`OrbitBrandLogo.tsx` and `OrbitBrandMark.tsx` retained as `@deprecated` compatibility wrappers).
-- Aligned `pt-BR` naming across `src/locales/pt-BR.json`, `SettingsHubPanel.tsx`, `OrbitSearchModal.tsx`, `README.pt-BR.md`, `AGENTS.md`, `DESIGN.md`, `ROADMAP.md`, `.agents/skills/orbit-*/SKILL.md`, and core `docs/` files.
+- Standardized user-facing naming across `src/`, `src/locales/pt-BR.json`, `src/locales/en-US.json`, `index.html`, `src-tauri/tauri.conf.json`, `src-tauri/src/lib.rs`, and `src-tauri/capabilities/default.json` while preserving `io.github.toliveiralima.orbit-actions`, `orbit-actions.exe`, and `%APPDATA%\OrbitActions\`.
+- Enforced locked Rust checks in CI and verified `release-draft.yml` tag/version parity, bundle budget check, and 1:1 `SHA256SUMS.txt` asset coverage.
 
 ### Fixed
-- Aligned `src-tauri/tauri.conf.json` `beforeDevCommand` to `"npm.cmd run dev:tauri"` (`http://localhost:1420`) while keeping `npm run dev` on port `3000`.
-- Removed the last stale `"provedor local"` / `"local provider"` subtitle from `OrbitSearchModal.tsx` (`Settings → Integrations`).
-- Updated stale `v0.2.0-alpha.1` example tag in `.github/workflows/release-draft.yml` to `v0.4.0` and fallback message in `Abrir_Orbit_Actions.bat` to `[Saturnus Actio]`.
-- Added consolidation regression assertions in `tests/saturnusBrandAndMigration.test.ts` (`95/95 PASS`).
-- Fixed legacy migration re-import after authorized factory reset via persistent suppression marker (`saturnus_actio_migration_state_v1`), preserved corrupted payloads in `*_recovery`, added structural validation (`isValidOrbitConfigCandidate` / `isValidWorkspaceCandidate`), and reported explicit states (`reset`, `invalid-current`, `invalid-legacy`, `storage-unavailable`).
-- Closed a `Saturnus Private` persistence leak across all 9 native `saveNativeWorkspaceJson` call sites by routing web, native, export, and import preview paths through `sanitizeWorkspaceForPersistence()` / `serializeWorkspaceForPersistence()`, serialized native workspace writes/resets with revision guards, and validated imported backup config via `parseOrbitConfig`.
-- Fixed `.github/workflows/release-draft.yml` to verify bundle budget, enforce tag/version parity, and attach `orbit-actions.exe` so `SHA256SUMS.txt` matches release assets 1:1; replaced `taskkill /F` in `Abrir_Orbit_Actions.bat` with a safe `tasklist` check.
-- Forced `NODE_ENV=production` during `vite build` in `vite.config.ts` so dev environments never ship React development bundles (`entryJS`: `496.3 KB` → `283.2 KB`, `−42.9%`; `totalJS`: `1105.6 KB` → `759.4 KB`, `−31.3%`).
-- Refreshed all 5 static PNG screenshots in `docs/screenshots/` via headless Chromium web preview (labeled accordingly in `README.md` / `README.pt-BR.md`) and expanded `tests/saturnusBrandAndMigration.test.ts` (`100/100 PASS`).
+- Protected reset markers from storage failures, prevented legacy private histories from being copied into new storage, and closed `Saturnus Private` persistence leaks across all native `saveNativeWorkspaceJson` call sites.
+- Forced `NODE_ENV=production` during `vite build` in `vite.config.ts` and replaced `taskkill /F` in `Abrir_Orbit_Actions.bat` with a safe `tasklist` check.
 
 
 ## [0.4.0] - 2026-12-20
