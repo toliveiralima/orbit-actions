@@ -1,4 +1,7 @@
-# Saturnus Actio — Validation Report (`v0.4.0` Estabilização P0/P1)
+# Saturnus Actio — Validation Report (`v0.5.0` Draft Prerelease)
+
+### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
+- **Paridade `0.5.0`:** `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` e `src-tauri/Cargo.lock` atualizados; validação física no Windows permanece `NOT RUN` até teste do instalador gerado no draft.
 
 ### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
 | Check | Comando | Estado | Resultado |

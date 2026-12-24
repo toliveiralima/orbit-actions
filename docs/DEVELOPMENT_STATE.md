@@ -1,5 +1,9 @@
 # Estado de Desenvolvimento — Saturnus Actio (`DEVELOPMENT_STATE.md`)
 
+### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
+- **Versão alvo:** `0.5.0` (draft prerelease Windows, preservando `v0.4.0`).
+- **Checks locais pré-PR:** `npm run lint`, `npm test`, `npm run build`, `npm run check:budget` e `cargo check --locked -j 2` executados em `release/v0.5.0`.
+
 ### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
 - **Overlay nativo (`src/App.tsx`, `src/core/overlayPrefs.ts`):** `dwellActivation` e `language` sincronizados com `workspace.json` via `loadNativeWorkspaceJson()` e repassados ao `RadialMenu`.
 - **Automações nativas (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`):** execução sequencial real no runtime Tauri para `open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay` e `insert-text`, com cancelamento imediato (`AbortController`) e relatório explícito para etapas ainda sem executor nativo.

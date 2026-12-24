@@ -1,5 +1,10 @@
 # Status do Projeto — Saturnus Actio
 
+### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
+- **PR #45 integrado em `main` (`a9fc387`):** `dwellActivation` no overlay nativo e executor nativo de automações aprovados pelo `Windows CI` (run `51520224809`) e `SonarCloud`.
+- **Versão `0.5.0`:** manifestos (`package.json`, `package-lock.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`) e paridade de versão em `tests/saturnusBrandAndMigration.test.ts` atualizados sem sobrescrever a tag/release `v0.4.0`.
+- **Objetivo:** gerar artefatos Windows (`NSIS`, `MSI`, `orbit-actions.exe`, `SHA256SUMS.txt`) como **draft prerelease** para validação física em Windows 10/11 antes de qualquer publicação definitiva.
+
 ### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
 - **PR #44 integrado em `main`:** rebranding **Saturnus Actio**, correções P0/P1 e testes Rust validados pelo `Windows CI` (run `51517652835`).
 - **Dwell Activation no overlay nativo (`src/core/overlayPrefs.ts`, `src/App.tsx`):** `RadialOverlayRuntime` agora sincroniza `language` e `accessibility.dwellActivation` via `parseOverlayWorkspacePrefs` + `loadNativeWorkspaceJson()` e repassa `dwellActivation` ao `RadialMenu`.
