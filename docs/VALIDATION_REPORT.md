@@ -1,5 +1,14 @@
 # Saturnus Actio — Validation Report (`v0.4.0` Estabilização P0/P1)
 
+### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
+| Check | Comando | Estado | Resultado |
+|---|---|---|---|
+| TypeScript / Lint | `npm run lint` | `PASS` | `0` erros |
+| Testes unitários & regressão (Frontend) | `npm test` | `PASS` | `112 / 112` aprovados (`+5` em `tests/automationRunner.test.ts`) |
+| Build de produção (Frontend) | `npm run build` | `PASS` | `1.82s`, `41` chunks |
+| Orçamento de bundle | `npm run check:budget` | `PASS` | `entryJS=285.8 KB` (`89.9 KB` gzip), `entryCSS=23.6 KB`, `totalJS=767.7 KB`, `totalCSS=95.4 KB` |
+| Teste físico interativo Windows 10/11 | Dwell no overlay real, execução nativa de fluxos, mouse hold, `WM_MOUSEWHEEL` | `NOT RUN` | Pendente de sessão interativa do mantenedor |
+
 ### Integração local Windows & Validação Rust/Frontend — 24/12/2026 (`feature/saturnus-actio-rebranding`)
 | Check | Comando | Estado | Resultado |
 |---|---|---|---|

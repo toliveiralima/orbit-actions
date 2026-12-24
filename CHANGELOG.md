@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Native Automations & Overlay Dwell (2026-12-24)
+
+- Connected `accessibility.dwellActivation` and `language` synchronization to `RadialOverlayRuntime` (`src/App.tsx`, `src/core/overlayPrefs.ts`) via `loadNativeWorkspaceJson()`.
+- Implemented `runNativeAutomationFlow` (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`) to execute native-capable steps (`open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay`, `insert-text`) with immediate `AbortController` cancellation and explicit reporting for unsupported step types.
+- Added 5 unit tests in `tests/automationRunner.test.ts` (`112/112` frontend tests passing).
+
 ## [Unreleased] — Saturnus Actio Integration & Native Validation (2026-12-24)
 
 - Integrated the revised `Saturnus Actio` snapshot on `feature/saturnus-actio-rebranding` with preserved official `package-lock.json` and `src-tauri/Cargo.lock`.

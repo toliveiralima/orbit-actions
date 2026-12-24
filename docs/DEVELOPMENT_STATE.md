@@ -1,5 +1,10 @@
 # Estado de Desenvolvimento — Saturnus Actio (`DEVELOPMENT_STATE.md`)
 
+### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
+- **Overlay nativo (`src/App.tsx`, `src/core/overlayPrefs.ts`):** `dwellActivation` e `language` sincronizados com `workspace.json` via `loadNativeWorkspaceJson()` e repassados ao `RadialMenu`.
+- **Automações nativas (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`):** execução sequencial real no runtime Tauri para `open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay` e `insert-text`, com cancelamento imediato (`AbortController`) e relatório explícito para etapas ainda sem executor nativo.
+- **Checks locais:** `npm run lint` `PASS`; `npm test` **112/112 PASS**; `npm run build` `PASS` (`1.82s`); `npm run check:budget` `PASS` (`entryJS=285.8 KB` / `89.9 KB` gzip, `entryCSS=23.6 KB`, `totalJS=767.7 KB`, `totalCSS=95.4 KB`).
+
 ### Integração local Windows & Validação Rust/Frontend — 24/12/2026 (`feature/saturnus-actio-rebranding`)
 - **Frontend (Windows 11 / Node `v22.24.0`):** `npm ci` `PASS`; `npm run lint` `PASS`; `npm test` **107/107 PASS**; `npm run build` `PASS` (`1.82s`); `npm run check:budget` `PASS` (`entryJS=285.4 KB` / `89.8 KB` gzip, `entryCSS=23.6 KB`, `41` chunks, `totalJS=762.5 KB`, `totalCSS=95.4 KB`).
 - **Backend Rust (`src-tauri/`, Rust `1.100.1`):** `cargo fmt --check` `PASS`; `cargo check --locked -j 2` `PASS`; `cargo test --locked -j 2` **34/34 PASS** (incluindo novo teste `clear_workspace_json_handles_missing_and_io_error` em `src-tauri/src/config.rs`); `cargo clippy --locked --all-targets -j 2 -- -D warnings` `PASS`.

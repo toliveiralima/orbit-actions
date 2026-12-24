@@ -4,11 +4,16 @@ import { RadialMenu, type ReleaseEvent } from "./components/RadialMenu";
 import { stepDialValue } from "./core/dialModes";
 import { STORAGE_KEYS } from "./core/legacyMigration";
 import {
+  parseOverlayWorkspacePrefs,
+  type OverlayWorkspacePrefs,
+} from "./core/overlayPrefs";
+import {
   dispatchOrbitAction,
   hideNativeOverlay,
   isTauriRuntime,
   loadInitialConfig,
   loadNativeConfig,
+  loadNativeWorkspaceJson,
   openNativeSettings,
   subscribeNativeOverlayEvents,
   type CursorPayload,
@@ -17,23 +22,16 @@ import type { OrbitConfigV1, RingActionConfig } from "./core/types";
 import type { OrbitActionId } from "./data/defaultActions";
 import { LanguageProvider } from "./locales/LanguageContext";
 
-type OverlayLanguage = "pt-BR" | "en-US";
-
-function resolveOverlayLanguage(): OverlayLanguage {
+function resolveOverlayPrefs(): OverlayWorkspacePrefs {
   if (typeof window !== "undefined") {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEYS.workspaceCurrent);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { language?: unknown };
-        if (parsed.language === "en-US" || parsed.language === "pt-BR") {
-          return parsed.language;
-        }
-      }
+      return parseOverlayWorkspacePrefs(raw);
     } catch {
-      // Ignore storage/parse errors in lightweight overlay bootstrap
+      // Ignore storage errors in lightweight overlay bootstrap
     }
   }
-  return "pt-BR";
+  return parseOverlayWorkspacePrefs(null);
 }
 
 // Lazy-load the entire settings workspace so the always-resident radial overlay
@@ -69,19 +67,29 @@ function RadialOverlayRuntime() {
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
   const [dialValue, setDialValue] = useState<number | null>(null);
   const dialTimerRef = useRef<number | null>(null);
-  const [overlayLanguage, setOverlayLanguage] = useState<OverlayLanguage>(() =>
-    resolveOverlayLanguage(),
+  const [overlayPrefs, setOverlayPrefs] = useState<OverlayWorkspacePrefs>(() =>
+    resolveOverlayPrefs(),
   );
 
   useEffect(() => {
     document.body.dataset.windowMode = "overlay";
     document.documentElement.dataset.theme = config.appearance.theme;
     document.documentElement.dataset.reducedMotion = String(config.appearance.reducedMotion);
-    document.documentElement.lang = overlayLanguage;
-  }, [config.appearance.theme, config.appearance.reducedMotion, overlayLanguage]);
+    document.documentElement.lang = overlayPrefs.language;
+  }, [config.appearance.theme, config.appearance.reducedMotion, overlayPrefs.language]);
 
   useEffect(() => {
-    setOverlayLanguage(resolveOverlayLanguage());
+    setOverlayPrefs(resolveOverlayPrefs());
+    if (!isTauriRuntime()) return;
+    let active = true;
+    void loadNativeWorkspaceJson().then((raw) => {
+      if (active && raw) {
+        setOverlayPrefs(parseOverlayWorkspacePrefs(raw));
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [openToken]);
 
   useEffect(() => {
@@ -183,7 +191,7 @@ function RadialOverlayRuntime() {
   );
 
   return (
-    <LanguageProvider language={overlayLanguage}>
+    <LanguageProvider language={overlayPrefs.language}>
       <main
         data-theme={config.appearance.theme}
         data-reduced-motion={String(config.appearance.reducedMotion)}
@@ -196,6 +204,7 @@ function RadialOverlayRuntime() {
           showLabels={config.appearance.showLabels}
           opacity={config.appearance.opacity}
           reducedMotion={config.appearance.reducedMotion}
+          dwellActivation={overlayPrefs.dwellActivation}
           cancelOnOutsideRelease={config.activation.cancelOnOutsideClick}
           openToken={openToken}
           pointerPos={pointerPos}

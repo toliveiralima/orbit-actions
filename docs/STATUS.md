@@ -1,5 +1,11 @@
 # Status do Projeto — Saturnus Actio
 
+### Evolução Nativa: Dwell Activation & Executor de Automações — 24/12/2026 (`feat/native-automations-and-overlay-dwell`)
+- **PR #44 integrado em `main`:** rebranding **Saturnus Actio**, correções P0/P1 e testes Rust validados pelo `Windows CI` (run `51517652835`).
+- **Dwell Activation no overlay nativo (`src/core/overlayPrefs.ts`, `src/App.tsx`):** `RadialOverlayRuntime` agora sincroniza `language` e `accessibility.dwellActivation` via `parseOverlayWorkspacePrefs` + `loadNativeWorkspaceJson()` e repassa `dwellActivation` ao `RadialMenu`.
+- **Executor nativo de Automações (`src/core/automationRunner.ts`, `src/components/AutomationsPanel.tsx`):** etapas nativas (`open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay`, `insert-text`) agora executam sequencialmente no host Tauri com cancelamento imediato via `AbortController` (`Interromper`), enquanto etapas sem executor nativo são reportadas como `skipped-unsupported` sem simular sucesso.
+- **Validação local:** `npm run lint` PASS; `npm test` **112/112 PASS** (+5 testes em `tests/automationRunner.test.ts`); `npm run build` PASS (`1.82s`, `41` chunks); `npm run check:budget` PASS (`entryJS=285.8 KB` / `89.9 KB` gzip, `entryCSS=23.6 KB`, `totalJS=767.7 KB`, `totalCSS=95.4 KB`).
+
 ### Integração local Windows & Validação Rust/Frontend — 24/12/2026 (`feature/saturnus-actio-rebranding`)
 - **Frontend (`D:\Dev\Trabalho\orbit-actions`, Node `v22.24.0`):** `npm ci` PASS; `npm run lint` (`tsc --noEmit`) PASS; `npm test` **107/107 PASS**; `npm run build` PASS (`1.82s`); `npm run check:budget` PASS (`entryJS=285.4 KB` / `89.8 KB` gzip, `entryCSS=23.6 KB`, `41` chunks, `totalJS=762.5 KB`, `totalCSS=95.4 KB`).
 - **Backend Rust (`src-tauri/`, Rust `1.100.1`):** `cargo fmt --check` PASS; `cargo check --locked -j 2` PASS; `cargo test --locked -j 2` **34/34 PASS** (adicionado teste de regressão `clear_workspace_json_handles_missing_and_io_error` em `src-tauri/src/config.rs`); `cargo clippy --locked --all-targets -j 2 -- -D warnings` PASS (`0` warnings).
