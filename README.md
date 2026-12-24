@@ -4,9 +4,9 @@
 
 <img alt="Saturnus Actio horizontal logo" src="src/assets/brand/saturnus/saturnus-actio-logo-horizontal.svg" width="320">
 
-[Português (Brasil)](README.pt-BR.md) · [Latest Release v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Rebranding](docs/REBRANDING.md) · [Migration](docs/MIGRATION.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Português (Brasil)](README.pt-BR.md) · [Latest Release v0.5.1 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1) · [Rebranding](docs/REBRANDING.md) · [Migration](docs/MIGRATION.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-[![Release](https://img.shields.io/badge/release-v0.4.0-7B50F7?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
+[![Release](https://img.shields.io/badge/release-v0.5.1-7B50F7?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -80,15 +80,16 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 
 ---
 
-## Download & Installation (`v0.4.0`)
+## Download & Installation (`v0.5.1`)
 
-Grab the latest Windows x64 installers from the [v0.4.0 release page](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0):
+Grab the latest Windows x64 installers from the [v0.5.1 release page](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1):
 
-- `Orbit.Actions_0.4.0_x64-setup.exe` (**NSIS** installer)
-- `Orbit.Actions_0.4.0_x64_en-US.msi` (**WiX MSI** installer)
+- `Saturnus.Actio_0.5.1_x64-setup.exe` (**NSIS** installer)
+- `Saturnus.Actio_0.5.1_x64_en-US.msi` (**WiX MSI** installer)
+- `orbit-actions.exe` (portable Windows executable)
 - `SHA256SUMS.txt` (SHA-256 verification checksums)
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md) for verification commands, SmartScreen notes (the v0.4.0 Windows installers are unsigned), and building from source. For architecture, testing, and release details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).
+See [docs/INSTALLATION.md](docs/INSTALLATION.md) for verification commands, SmartScreen notes (the v0.5.1 Windows installers are unsigned), and building from source. For architecture, testing, and release details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TESTING.md](docs/TESTING.md), and [docs/RELEASE.md](docs/RELEASE.md).
 
 ## System Requirements
 

@@ -1,5 +1,10 @@
 # Status do Projeto — Saturnus Actio
 
+### Release Oficial `v0.5.1` Publicada — 24/12/2026 (`main` @ `59e93bc`)
+- **Publicação oficial (`isDraft: false`, `isPrerelease: false`, `publishedAt: 2026-12-24T09:07:54Z`):** `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1` após validação pelo mantenedor.
+- **Artefatos publicados:** `Saturnus.Actio_0.5.1_x64-setup.exe` (`2,468,316` bytes), `Saturnus.Actio_0.5.1_x64_en-US.msi` (`3,510,272` bytes), `orbit-actions.exe` (`9,788,928` bytes), `SHA256SUMS.txt` (`289` bytes).
+- **Pendências externas:** retorno da SignPath Foundation e confirmação jurídica da marca **Saturnus Actio**.
+
 ### Draft Prerelease `v0.5.1` Gerada — 24/12/2026 (`main` @ `2f2f8ed`)
 - **PR #46 (`ef80859`) e PR #47 (`2f2f8ed`) integrados em `main`:** versão `0.5.1` com correção CRLF (`\r?$`) em `.github/workflows/release-draft.yml` aprovada pelo `Windows CI` (run `51523022003`, `4m58s`).
 - **`Windows Draft Release` (`v0.5.1`, run `51523861423`):** `PASS` (`5m34s`, `isDraft: true`, `isPrerelease: true`).

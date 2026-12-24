@@ -1,4 +1,7 @@
-# Saturnus Actio — Validation Report (`v0.5.1` Draft Prerelease)
+# Saturnus Actio — Validation Report (`v0.5.1`)
+
+### Release Oficial `v0.5.1` Publicada — 24/12/2026 (`main` @ `59e93bc`)
+- **Validação & Publicação:** aprovada pelo mantenedor e publicada oficialmente (`isDraft: false`, `isPrerelease: false`, `publishedAt: 2026-12-24T09:07:54Z`) em `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1`.
 
 ### Draft Prerelease `v0.5.1` — 24/12/2026 (`main` @ `2f2f8ed`)
 | Check | Comando / Workflow | Estado | Resultado |
