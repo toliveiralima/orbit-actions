@@ -324,7 +324,7 @@ export function PreferencesPanel({
               <div className="toggle-copy">
                 <span className="toggle-title">Iniciar com o Windows</span>
                 <span className="toggle-desc">
-                  Inicia o Orbit Actions silenciosamente na bandeja do sistema ao entrar no Windows
+                  Inicia o Saturnus Actio silenciosamente na bandeja do sistema ao entrar no Windows
                   via API de auto-start do Tauri (<span className="mono-tabular">--autostart</span>).
                 </span>
               </div>

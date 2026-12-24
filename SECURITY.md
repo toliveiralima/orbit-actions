@@ -10,7 +10,7 @@
 
 ## Security Architecture & Commitments
 
-- **Local-first & offline:** Orbit Actions performs zero telemetry, zero analytics, zero cloud sync, and zero external network requests during normal operation.
+- **Local-first & offline:** Saturnus Actio *(formerly Orbit Actions)* performs zero telemetry, zero analytics, zero cloud sync, and zero external network requests during normal operation.
 - **No keylogging:** the global activation hook (`WH_MOUSE_LL` in `src-tauri/src/mouse_hold.rs`) inspects mouse button and cursor coordinates only and ignores injected events (`LLMHF_INJECTED`). Keyboard hooks are never used for indiscriminate capture.
 - **Strict URL, Icon & Command Validation:**
   - `open-url` strictly permits validated `http://` and `https://` targets (`www.` upgraded to `https://`).

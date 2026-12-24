@@ -2,12 +2,12 @@
 name: orbit-release
 description: >-
   Use this skill when preparing builds, Windows installers, checksums, release notes,
-  dependency license audits, or authorized GitHub releases for Orbit Actions.
+  dependency license audits, or authorized GitHub releases for Saturnus Actio.
 ---
 
 # Orbit Release
 
-Skill para empacotar, validar instaladores reais e preparar lançamentos seguros e gratuitos do Orbit Actions.
+Skill para empacotar, validar instaladores reais e preparar lançamentos seguros e gratuitos do Saturnus Actio.
 
 ## Quando usar
 - Ao preparar um build distribuível, instalador, notas de versão ou verificação pré-release.

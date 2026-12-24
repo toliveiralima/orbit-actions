@@ -49,8 +49,8 @@ export function PerformanceDiagnosticsTab({
             <h2 className="panel-title">{l("Desempenho e leveza", "Performance & lightness")}</h2>
             <p className="panel-desc">
               {l(
-                "O Orbit Actions evita blur pesado, animações contínuas em repouso e telemetria. Otimizado para notebooks modestos (ex.: 4 núcleos / 8 GB de RAM).",
-                "Orbit Actions avoids heavy blur, idle loop animations, and telemetry. Optimized for modest notebooks (e.g., 4 cores / 8 GB RAM).",
+                "O Saturnus Actio evita blur pesado, animações contínuas em repouso e telemetria. Otimizado para notebooks modestos (ex.: 4 núcleos / 8 GB de RAM).",
+                "Saturnus Actio avoids heavy blur, idle loop animations, and telemetry. Optimized for modest notebooks (e.g., 4 cores / 8 GB RAM).",
               )}
             </p>
           </div>
@@ -291,7 +291,7 @@ export function PerformanceDiagnosticsTab({
           <span className="notice-title">{l("Estado de privacidade", "Privacy state")}</span>
           <span>
             {workspace.privacy.privateMode
-              ? l("Modo privado (Orbit Private) ATIVO.", "Private mode (Orbit Private) ACTIVE.")
+              ? l("Modo privado (Saturnus Private) ATIVO.", "Private mode (Saturnus Private) ACTIVE.")
               : l(
                   "Modo padrão · histórico de área de transferência e prompts desligados até ativação explícita.",
                   "Default mode · clipboard and prompt histories stay off until explicitly enabled.",

@@ -7,7 +7,7 @@ import type {
   SettingsSection,
 } from "../core/types";
 import { useLanguage } from "../locales/LanguageContext";
-import { OrbitBrandMark } from "./OrbitBrandMark";
+import { SaturnusMark } from "./SaturnusLogo";
 import { RadialMenu } from "./RadialMenu";
 
 interface OnboardingFlowProps {
@@ -138,14 +138,14 @@ export function OnboardingFlow({
 
         {step === 1 && (
           <div className="form-stack" style={{ alignItems: "center", textAlign: "center" }}>
-            <OrbitBrandMark size={68} />
+            <SaturnusMark size={68} decorative />
             <div>
               <h2 className="panel-title" id="onboarding-title" style={{ fontSize: 22 }}>
-                {l("Experimente o Orbit Actions", "Try Orbit Actions")}
+                {l("Experimente o Saturnus Actio", "Try Saturnus Actio")}
               </h2>
               <p className="panel-desc">
                 {l(
-                  "Your actions. Within reach. Acesse ações, atalhos, prompts e automações em qualquer lugar do Windows sem tirar a mão do fluxo.",
+                  "Suas ações. Ao seu alcance. Acesse ações, atalhos, prompts e automações em qualquer lugar do Windows sem tirar a mão do fluxo.",
                   "Your actions. Within reach. Access actions, shortcuts, prompts, and automations anywhere on Windows without breaking focus.",
                 )}
               </p>

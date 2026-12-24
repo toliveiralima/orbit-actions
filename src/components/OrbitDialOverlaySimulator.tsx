@@ -41,8 +41,8 @@ export function OrbitDialOverlaySimulator({
     onModeChange?.(nextId);
     onFeedback?.(
       l(
-        `Orbit Dial · modo alterado para ${spec.labelPt}.`,
-        `Orbit Dial · mode switched to ${spec.labelEn}.`,
+        `Saturnus Ring · modo alterado para ${spec.labelPt}.`,
+        `Saturnus Ring · mode switched to ${spec.labelEn}.`,
       ),
     );
   };
@@ -159,7 +159,7 @@ export function OrbitDialOverlaySimulator({
         >
           − {dialConfig.stepSize}
         </button>
-        <div className="segmented" role="group" aria-label={l("Modo rápido do Orbit Dial", "Quick Orbit Dial mode")}>
+        <div className="segmented" role="group" aria-label={l("Modo rápido do Saturnus Ring", "Quick Saturnus Ring mode")}>
           {quickModes.map((id) => {
             const spec = DIAL_MODE_SPECS.find((m) => m.id === id);
             if (!spec) return null;

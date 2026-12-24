@@ -7,7 +7,7 @@ description: >-
 
 # Orbit Quality
 
-Skill para assegurar qualidade técnica, segurança, privacidade, acessibilidade, desempenho e fidelidade visual do Orbit Actions.
+Skill para assegurar qualidade técnica, segurança, privacidade, acessibilidade, desempenho e fidelidade visual do Saturnus Actio.
 
 ## Quando usar
 - Antes de concluir qualquer entrega relevante, integração nativa ou preparação de release.

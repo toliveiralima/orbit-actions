@@ -389,7 +389,7 @@ export function PromptChatStudio({
                       <span className="coach-msg-author">
                         {msg.role === "user"
                           ? l("Você", "You")
-                          : l("Assistente Orbit", "Orbit Assistant")}
+                          : l("Saturnus Assistant", "Saturnus Assistant")}
                       </span>
                       {msg.timestamp && (
                         <>
@@ -700,8 +700,8 @@ export function PromptChatStudio({
               </span>
               <p className="panel-desc" style={{ marginTop: 2 }}>
                 {l(
-                  "Ao enviar uma ideia à esquerda, o Orbit monta automaticamente estes 4 blocos prontos para editar e copiar:",
-                  "When you send an idea on the left, Orbit automatically builds these 4 ready-to-edit sections:",
+                  "Ao enviar uma ideia à esquerda, o Saturnus monta automaticamente estes 4 blocos prontos para editar e copiar:",
+                  "When you send an idea on the left, Saturnus automatically builds these 4 ready-to-edit sections:",
                 )}
               </p>
             </div>

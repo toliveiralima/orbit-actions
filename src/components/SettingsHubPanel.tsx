@@ -77,7 +77,7 @@ const SETTINGS_SUBAREAS: readonly SubAreaMeta[] = [
   { id: "general", labelPt: "Geral", labelEn: "General", keywords: "idioma windows onboarding clipboard area transferencia ferramentas calculadora" },
   { id: "controls", labelPt: "Mouse e teclado", labelEn: "Mouse & keyboard", keywords: "atalho global clique segurar botao perfis perfil troca automatica" },
   { id: "gestures", labelPt: "Gestos", labelEn: "Gestures", keywords: "direcoes gesto arrastar treinar" },
-  { id: "dial", labelPt: "Controle giratório", labelEn: "Orbit Dial", keywords: "dial roda volume zoom abas brilho" },
+  { id: "dial", labelPt: "Saturnus Ring", labelEn: "Saturnus Ring", keywords: "dial saturnus ring controle giratorio roda volume zoom abas brilho" },
   { id: "appearance", labelPt: "Aparência", labelEn: "Appearance", keywords: "tema lunar alchemy claro contraste tamanho anel marca saturno brand lab" },
   { id: "accessibility", labelPt: "Acessibilidade", labelEn: "Accessibility", keywords: "wcag contraste canhoto dwell permanencia escala texto movimento reduzido learn" },
   { id: "integrations", labelPt: "Integrações", labelEn: "Integrations", keywords: "ia chatgpt gemini claude copilot perplexity aistudio navegador" },

@@ -281,8 +281,8 @@ export function AssistantPanel({
         name: title,
         category,
         description: l(
-          "Modelo salvo a partir do Assistente Orbit.",
-          "Template saved from Orbit Assistant.",
+          "Modelo salvo a partir do Saturnus Assistant.",
+          "Template saved from Saturnus Assistant.",
         ),
         template: content,
       },
@@ -439,7 +439,7 @@ export function AssistantPanel({
     const clean = message.trim();
     if (!clean) return;
 
-    // 100% offline zero-API Orbit Prompt Architect (no external calls, no local LLM endpoints)
+    // 100% offline zero-API Saturnus Prompt Architect (no external calls, no local LLM endpoints)
     if (activePromptText.trim()) {
       setPromptVersionHistory((prev) => [...prev.slice(-11), activePromptText]);
       setPromptRedoHistory([]);
@@ -485,7 +485,7 @@ export function AssistantPanel({
     <div className="form-stack">
       <div className="assistant-toolbar-row">
         <OrbitTabs
-          ariaLabel={l("Áreas do Assistente Orbit", "Orbit Assistant areas")}
+          ariaLabel={l("Áreas do Saturnus Assistant", "Saturnus Assistant areas")}
           activeId={tab}
           onSelect={setTab}
           items={[
@@ -641,7 +641,7 @@ export function AssistantPanel({
             onCopyText={copyText}
             onOpenInAiBrowser={handleOpenInAiBrowser}
             onEditInBuilder={(text) => {
-              loadExistingPromptIntoChat(text, "Orbit Context");
+              loadExistingPromptIntoChat(text, "Saturnus Context");
             }}
             onOpenTemplates={() => setTab("templates")}
           />

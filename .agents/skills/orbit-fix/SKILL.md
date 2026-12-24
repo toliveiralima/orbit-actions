@@ -2,7 +2,7 @@
 name: orbit-fix
 description: >-
   Use this skill when investigating bugs, regressions, build errors, or native
-  desktop issues in Orbit Actions using root-cause analysis and regression testing.
+  desktop issues in Saturnus Actio using root-cause analysis and regression testing.
 ---
 
 # Orbit Fix

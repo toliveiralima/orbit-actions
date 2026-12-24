@@ -168,7 +168,7 @@ export function AccessibilityTab({
 
         <div className="toggle-row">
           <div className="toggle-copy">
-            <span className="toggle-title" id="accessibility-tab-toggle-4">{l("Dicas contextuais discretas (Orbit Learn)", "Subtle contextual hints (Orbit Learn)")}</span>
+            <span className="toggle-title" id="accessibility-tab-toggle-4">{l("Dicas contextuais discretas (Saturnus Learn)", "Subtle contextual hints (Saturnus Learn)")}</span>
             <span className="toggle-desc">
               {l(
                 "Exibe lembretes curtos de atalhos (1–8, Esc, digitar para buscar) sob o anel sem pop-ups invasivos.",
@@ -337,8 +337,8 @@ export function AccessibilityTab({
           <span className="notice-title">{l("Operação completa por teclado", "Full keyboard operation")}</span>
           <span>
             {l(
-              "Use Tab/Shift+Tab para navegar, Setas ou 1–8 no anel, Ctrl+K para Orbit Quick e Esc para cancelar sem risco.",
-              "Use Tab/Shift+Tab to navigate, Arrows or 1–8 in the ring, Ctrl+K for Orbit Quick, and Esc to cancel safely.",
+              "Use Tab/Shift+Tab para navegar, Setas ou 1–8 no anel, Ctrl+K para Saturnus Quick e Esc para cancelar sem risco.",
+              "Use Tab/Shift+Tab to navigate, Arrows or 1–8 in the ring, Ctrl+K for Saturnus Quick, and Esc to cancel safely.",
             )}
           </span>
         </div>

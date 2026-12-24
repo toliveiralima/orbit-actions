@@ -45,10 +45,10 @@ export function PrivacyTab({
       },
       nextPrivate
         ? l(
-            "Orbit Private ativado: históricos, estatísticas e envios externos suspensos.",
-            "Orbit Private enabled: histories, insights, and external sharing suspended.",
+            "Saturnus Private ativado: históricos, estatísticas e envios externos suspensos.",
+            "Saturnus Private enabled: histories, insights, and external sharing suspended.",
           )
-        : l("Orbit Private desativado.", "Orbit Private disabled."),
+        : l("Saturnus Private desativado.", "Saturnus Private disabled."),
     );
   };
 
@@ -86,15 +86,15 @@ export function PrivacyTab({
         </div>
       )}
 
-      {/* V5.0 Section 14: Orbit Private Master Switch */}
+      {/* Saturnus Private Master Switch */}
       <section
         className="panel form-stack"
-        aria-label={l("Orbit Private — Modo privado", "Orbit Private mode")}
+        aria-label={l("Saturnus Private — Modo privado", "Saturnus Private mode")}
       >
         <div className="toggle-row" style={{ paddingTop: 0, paddingBottom: 0 }}>
           <div className="toggle-copy">
             <span className="toggle-title" id="privacy-tab-toggle-1">
-              {l("Orbit Private (Modo privado)", "Orbit Private mode")}
+              {l("Saturnus Private (Modo privado)", "Saturnus Private mode")}
             </span>
             <span className="toggle-desc">
               {l(
@@ -121,8 +121,8 @@ export function PrivacyTab({
           </span>
           <span>
             {l(
-              "O Orbit Private controla exclusivamente os buffers, históricos e integrações internas do Orbit Actions. Ele não apaga nem controla o histórico próprio do Windows ou de aplicativos externos.",
-              "Orbit Private governs only Orbit Actions' internal buffers, histories, and handoffs. It cannot erase or control Windows clipboard history or external apps.",
+              "O Saturnus Private controla exclusivamente os buffers, históricos e integrações internas do Saturnus Actio. Ele não apaga nem controla o histórico próprio do Windows ou de aplicativos externos.",
+              "Saturnus Private governs only Saturnus Actio's internal buffers, histories, and handoffs. It cannot erase or control Windows clipboard history or external apps.",
             )}
           </span>
         </div>
@@ -286,8 +286,8 @@ export function PrivacyTab({
               <h2 className="panel-title">{l("Aplicativos excluídos", "Excluded applications")}</h2>
               <p className="panel-desc">
                 {l(
-                  "Apps onde o Orbit Actions não intercepta gestos nem ativa menus (ex.: cofres de senha ou jogos).",
-                  "Apps where Orbit Actions never intercepts gestures or opens menus (e.g. password managers or games).",
+                  "Apps onde o Saturnus Actio não intercepta gestos nem ativa menus (ex.: cofres de senha ou jogos).",
+                  "Apps where Saturnus Actio never intercepts gestures or opens menus (e.g. password managers or games).",
                 )}
               </p>
             </div>

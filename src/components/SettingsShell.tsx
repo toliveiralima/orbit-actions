@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { DeveloperLanguage, PlatformCapabilities, SettingsSection } from "../core/types";
 import { useAppVersion } from "../core/useAppVersion";
 import { getTranslations, type AppLanguage } from "../locales/i18n";
-import { OrbitBrandMark } from "./OrbitBrandMark";
+import { SaturnusMark } from "./SaturnusLogo";
 
 export type PrimaryV5Section = "ring" | "library" | "automations" | "assistant" | "settings";
 export type TabTransitionDirection = "initial" | "forward" | "backward";
@@ -218,13 +218,13 @@ export function SettingsShell({
     <div className="orbit-shell" data-collapsed={sidebarCollapsed ? "true" : "false"}>
       <aside
         className="orbit-sidebar"
-        aria-label={language === "en-US" ? "Orbit Actions primary navigation" : "Navegação principal do Orbit Actions"}
+        aria-label={language === "en-US" ? "Saturnus Actio primary navigation" : "Navegação principal do Saturnus Actio"}
       >
         <div className="orbit-sidebar-top">
           <div className="orbit-brand-row">
-            <div className="orbit-brand" title="Orbit Actions">
-              <OrbitBrandMark size={sidebarCollapsed ? 28 : 30} />
-              {!sidebarCollapsed && <span className="orbit-brand-name">Orbit Actions</span>}
+            <div className="orbit-brand" title="Saturnus Actio">
+              <SaturnusMark size={28} decorative />
+              {!sidebarCollapsed && <span className="orbit-brand-name">Saturnus Actio</span>}
             </div>
             <button
               type="button"
@@ -301,19 +301,19 @@ export function SettingsShell({
               title={
                 privateMode
                   ? language === "en-US"
-                    ? "Orbit Private active — click to disable"
-                    : "Orbit Private ativo — clique para desativar"
+                    ? "Saturnus Private active — click to disable"
+                    : "Saturnus Private ativo — clique para desativar"
                   : language === "en-US"
-                    ? "Enable Orbit Private mode"
-                    : "Ativar modo Orbit Private"
+                    ? "Enable Saturnus Private mode"
+                    : "Ativar modo Saturnus Private"
               }
               aria-label={
                 privateMode
                   ? language === "en-US"
-                    ? "Orbit Private active"
+                    ? "Saturnus Private active"
                     : "Modo privado ativo"
                   : language === "en-US"
-                    ? "Orbit Private off"
+                    ? "Saturnus Private off"
                     : "Modo privado"
               }
               onClick={onTogglePrivateMode}
@@ -353,7 +353,7 @@ export function SettingsShell({
             }
           >
             <span className="mono-tabular">
-              v{sidebarCollapsed ? (version ?? "0.2.0-alpha.2").split("-")[0] : (version ?? "0.2.0-alpha.2")}
+              v{sidebarCollapsed ? (version ?? "0.4.0").split("-")[0] : (version ?? "0.4.0")}
             </span>
             {!sidebarCollapsed && (
               <span>{capabilities.runtime === "tauri" ? "Windows" : "Web"}</span>
@@ -378,7 +378,7 @@ export function SettingsShell({
           >
             {privateMode && (
               <span className="orbit-private-indicator" role="status">
-                {language === "en-US" ? "Orbit Private" : "Modo privado"}
+                {language === "en-US" ? "Saturnus Private" : "Modo privado"}
               </span>
             )}
             {suspended && (
@@ -393,13 +393,13 @@ export function SettingsShell({
               onClick={onOpenSearch}
               aria-label={
                 language === "en-US"
-                  ? "Open Orbit Quick Search (Ctrl+K)"
-                  : "Abrir pesquisa universal Orbit Quick (Ctrl+K)"
+                  ? "Open Saturnus Quick Search (Ctrl+K)"
+                  : "Abrir pesquisa universal Saturnus Quick (Ctrl+K)"
               }
               title={
                 language === "en-US"
-                  ? "Orbit Quick Search (Ctrl+K)"
-                  : "Pesquisa universal Orbit Quick (Ctrl+K)"
+                  ? "Saturnus Quick Search (Ctrl+K)"
+                  : "Pesquisa universal Saturnus Quick (Ctrl+K)"
               }
             >
               <svg

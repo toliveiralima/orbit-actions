@@ -1,9 +1,9 @@
-# ORBIT ACTIONS — REGRAS PERMANENTES
+# SATURNUS ACTIO — REGRAS PERMANENTES
 
 ## Identidade e Propósito
-- **Produto:** **Orbit Actions** — aplicativo desktop de produtividade com menu radial flutuante para acesso rápido a ações, atalhos, comandos e ferramentas.
+- **Produto:** **Saturnus Actio** *(evolução de Orbit Actions; IDs internos `orbit-*` preservados por compatibilidade)* — aplicativo desktop de produtividade com menu radial flutuante para acesso rápido a ações, atalhos, comandos e ferramentas.
 - **Modelo:** 100% gratuito, open source, finalidade inicial não comercial (política estrita de **custo zero**).
-- **Assinatura visual:** planeta **Saturno** (minimalismo orbital, astronomia clássica, ocultismo discreto). Nunca usar "Arcana" como nome ou subtítulo.
+- **Assinatura visual:** planeta **Saturno** com anéis orbitais (minimalismo orbital, precisão geométrica). Nunca usar "Arcana" como nome ou subtítulo.
 - **Idioma:** comunicar-se em **português brasileiro**; manter documentação pública preparada para a comunidade internacional.
 
 ## Ordem de Prioridades

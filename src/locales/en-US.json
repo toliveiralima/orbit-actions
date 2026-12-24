@@ -23,7 +23,7 @@
     },
     "library": {
       "title": "Library",
-      "subtitle": "Search built-in actions, favorites, and productivity packages (Orbit Recipes)."
+      "subtitle": "Search built-in actions, favorites, and productivity packages (Saturnus Recipes)."
     },
     "automations": {
       "title": "Automations",
@@ -35,7 +35,7 @@
     },
     "controls": {
       "title": "Controls",
-      "subtitle": "Tune mouse and keyboard triggers, app profiles, directional gestures, and Orbit Dial."
+      "subtitle": "Tune mouse and keyboard triggers, app profiles, directional gestures, and Saturnus Ring."
     },
     "appearance": {
       "title": "Appearance",
@@ -46,12 +46,12 @@
       "subtitle": "General, controls, appearance, accessibility, integrations, privacy, backup, and diagnostics."
     },
     "about": {
-      "title": "About Orbit Actions",
+      "title": "About Saturnus Actio",
       "subtitle": "Installed version, Apache-2.0 license, architecture, and open source commitments."
     },
     "developer": {
       "title": "Developer",
-      "subtitle": "Authorship, official channels, and Orbit Actions project information."
+      "subtitle": "Authorship, official channels, and Saturnus Actio project information."
     }
   },
   "common": {

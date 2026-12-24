@@ -1,6 +1,6 @@
-# Contributing to Orbit Actions
+# Contributing to Saturnus Actio
 
-Thank you for your interest in **Orbit Actions**!
+Thank you for your interest in **Saturnus Actio** *(formerly Orbit Actions)*!
 
 ## Core Principles
 

@@ -1,23 +1,20 @@
-# Orbit Actions
+# Saturnus Actio
 
 > **Your actions. Within reach.**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="src/assets/brand/orbit-actions-transparent.png" width="360">
-  <img alt="Official Orbit Actions logo" src="src/assets/brand/orbit-actions-icon-transparent.png" width="96">
-</picture>
+<img alt="Saturnus Actio horizontal logo" src="src/assets/brand/saturnus/saturnus-actio-logo-horizontal.svg" width="320">
 
-[Português (Brasil)](README.pt-BR.md) · [Download v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Português (Brasil)](README.pt-BR.md) · [Latest Release v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Rebranding](docs/REBRANDING.md) · [Migration](docs/MIGRATION.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-[![Release](https://img.shields.io/badge/release-v0.4.0-A78BFA?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
+[![Release](https://img.shields.io/badge/release-v0.4.0-7B50F7?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![License](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
 [![Windows CI](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/toliveiralima/orbit-actions/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=toliveiralima_orbit-actions&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=toliveiralima_orbit-actions)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=toliveiralima_orbit-actions&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=toliveiralima_orbit-actions)
 
-Orbit Actions is a free, open-source, **local-first** radial action launcher for Windows 10 and 11 (x64). Press `Ctrl + Alt + Space` (or hold the configured mouse button) to open a solid radial dial right under your cursor — keeping Copy at 12 o'clock, Paste at 6 o'clock, and your favorite workflows within a short flick.
+**Saturnus Actio** *(formerly Orbit Actions)* is a free, open-source, **local-first** radial action launcher for Windows 10 and 11 (x64). Press `Ctrl + Alt + Space` (or hold the configured mouse button) to open a solid radial menu right under your cursor — keeping Copy at 12 o'clock, Paste at 6 o'clock, and your favorite workflows within a short flick.
+
+> **Identity & Compatibility Notice:** The repository URL, permanent Tauri identifier, and `%APPDATA%\OrbitActions\` path are intentionally preserved during the transition to protect existing users until a breaking release is approved. See [docs/MIGRATION.md](docs/MIGRATION.md).
 
 [Install or build from source](docs/INSTALLATION.md) · [Explore the architecture](docs/ARCHITECTURE.md) · [Brand assets](docs/BRANDING.md) · [Contribute](CONTRIBUTING.md)
 
@@ -26,10 +23,10 @@ Orbit Actions is a free, open-source, **local-first** radial action launcher for
 ## Screenshots & Demo (`v0.4.0`)
 
 <p align="center">
-  <img src="docs/screenshots/orbit-radial-demo.gif" alt="Animated demo of the Orbit Actions radial menu sweeping through all 8 slots, Contextual Assistant, and Orbit Dial" width="420">
+  <img src="docs/screenshots/orbit-radial-demo.gif" alt="Animated demo of the Saturnus Actio radial menu sweeping through all 8 slots, Contextual Assistant, and Saturnus Ring" width="420">
 </p>
 <p align="center">
-  <img src="docs/screenshots/radial-overlay-lunar.png" alt="Orbit Actions 380px radial menu overlay in Lunar theme" width="49%">
+  <img src="docs/screenshots/radial-overlay-lunar.png" alt="Saturnus Actio 380px radial menu overlay in Lunar theme" width="49%">
   <img src="docs/screenshots/ring-editor-lunar.png" alt="My Rings editor with 8 orbital slots in Lunar theme" width="49%">
 </p>
 <p align="center">
@@ -39,12 +36,15 @@ Orbit Actions is a free, open-source, **local-first** radial action launcher for
 <p align="center">
   <img src="docs/screenshots/assistant-studio.png" alt="Local offline Prompt Assistant Studio" width="76%">
 </p>
+<p align="center">
+  <sub><em>The 5 static PNG captures and the animated GIF demo above were refreshed in headless Chromium web preview (<code>Saturnus Actio v0.4.0</code>, simulated runtime — not native Windows captures).</em></sub>
+</p>
 
 ---
 
-## Why Orbit Actions?
+## Why Saturnus Actio?
 
-Switching windows, reaching for repetitive keyboard chords, or hunting through menus interrupts focus. **Orbit Actions** opens a solid, distraction-free radial menu centered right under your cursor so common actions stay within a short directional flick — while preserving spatial muscle memory.
+Switching windows, reaching for repetitive keyboard chords, or hunting through menus interrupts focus. **Saturnus Actio** opens a solid, distraction-free radial menu centered right under your cursor so common actions stay within a short directional flick — while preserving spatial muscle memory.
 
 - **100% free & open source** — no subscriptions, ads, paywalls, or telemetry.
 - **Offline & local-first** — zero cloud dependencies; bundled `Geist` / `JetBrains Mono` fonts, SVG icons, and `%APPDATA%\OrbitActions\config.json` storage work completely offline.
@@ -57,11 +57,11 @@ Switching windows, reaching for repetitive keyboard chords, or hunting through m
 - **Solid Opaque Radial Dial (`380 × 380 px`):** matte circular disc with `148 px` **Safe Center** (cancels cleanly), configurable `4` (`90°`), `6` (`60°`), or `8` (`45°`) orbital positions with scaled slot geometry, non-destructive `slotArchive`, and full keyboard navigation (`Arrow` keys, `Home`, `End`, `1–8`, `Esc`).
 - **Unified 5-Area Settings Workspace (`pt-BR` / `en-US`):** on-demand Tauri window opened from the system tray:
   - **My Rings (`Meus anéis`):** interactive `360 × 360 px` preview, slot reordering, `4/6/8` layout selector, safe `380 px` radial test modal, action inspector (`open-url`, `keyboard-shortcut`, `system-tool`, `open-directory`, `custom-command`, `global-search`, `empty`), local SVG icon picker, and sanitized custom icon upload.
-  - **Library (`Biblioteca`):** 31 searchable preset actions, 11 neutral **Orbit Recipes** with side-by-side diff preview, and ring snapshots.
+  - **Library (`Biblioteca`):** 31 searchable preset actions, 11 neutral **Saturnus Recipes** with side-by-side diff preview, and ring snapshots.
   - **Automations (`Automações`):** multi-step local workflow builder with 8 neutral templates, drag-and-drop ordering, and safe simulation.
   - **Assistant (`Assistente`):** 100% offline prompt builder, 25 templates, 10 guided flows, local history/projects, and manual copy-to-browser integration (zero API keys, zero telemetry).
-  - **Settings (`Configurações`):** 13 sub-sections covering **General**, **Mouse & Keyboard**, **Gestures**, **Orbit Dial**, **Appearance** (5 themes: `Lunar`, `Alchemy`, `Light`, `System`, `High contrast`), **Accessibility** (functional `100%`/`115%`/`130%` text scaling, reduced motion), **Integrations**, **Privacy**, **Backup**, **Performance**, **Diagnostics**, **About**, and **Developer**.
-- **Orbit Quick (`Ctrl + K`):** instant palette across actions, recipes, templates, settings, and a safe recursive-descent calculator/unit converter (`src/core/safeCalc.ts`, zero `eval`).
+  - **Settings (`Configurações`):** 13 sub-sections covering **General**, **Mouse & Keyboard**, **Gestures**, **Saturnus Ring**, **Appearance** (5 themes: `Lunar`, `Alchemy`, `Light`, `System`, `High contrast`), **Accessibility** (functional `100%`/`115%`/`130%` text scaling, reduced motion), **Integrations**, **Privacy**, **Backup**, **Performance**, **Diagnostics**, **About**, and **Developer**.
+- **Saturnus Quick (`Ctrl + K`):** instant palette across actions, recipes, templates, settings, and a safe recursive-descent calculator/unit converter (`src/core/safeCalc.ts`, zero `eval`).
 - **Native Windows Input & Focus Preservation:** mouse-only Win32 `WH_MOUSE_LL` hook with `SendInput` replay so quick right-clicks (`< 240 ms`) and right-drags (`> 10 px`) behave natively, plus foreground `HWND` capture & focus restoration before sending keyboard chords.
 - **System Integration:** single-instance guard (`CreateMutexW`), windowless GUI release binary, atomic local JSON persistence, and optional per-user Windows startup (`HKCU\...\Run` with silent `--autostart`).
 
@@ -108,7 +108,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 
 ## License
 
-Orbit Actions is licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)). Attribution notices are provided in [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Saturnus Actio *(formerly Orbit Actions)* is licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)). Attribution notices are provided in [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Developer
 

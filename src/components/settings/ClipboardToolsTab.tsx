@@ -26,7 +26,7 @@ export function ClipboardToolsTab({ workspace, onUpdateWorkspace }: ClipboardToo
   const [newSnipTitle, setNewSnipTitle] = useState("");
   const [newSnipContent, setNewSnipContent] = useState("");
   const [textWorkbench, setTextWorkbench] = useState(
-    "Orbit Actions   — produtividade   local-first.\n\nOrbit Actions   — produtividade   local-first.\nAtalhos rápidos no Windows.",
+    "Saturnus Actio   — produtividade   local-first.\n\nSaturnus Actio   — produtividade   local-first.\nAtalhos rápidos no Windows.",
   );
   const [clipNotice, setClipNotice] = useState<string | null>(null);
 
@@ -34,7 +34,7 @@ export function ClipboardToolsTab({ workspace, onUpdateWorkspace }: ClipboardToo
   const [calcExpr, setCalcExpr] = useState("(1920 - 380) / 2");
   const [unitExpr, setUnitExpr] = useState("10 km em mi");
   const [jsonInput, setJsonInput] = useState(
-    '{"produto":"Orbit Actions","custo":0,"offline":true}',
+    '{"produto":"Saturnus Actio","custo":0,"offline":true}',
   );
   const [uuidValue, setUuidValue] = useState(() => generateUuidV4());
   const [tsInput, setTsInput] = useState(() => String(Math.floor(Date.now() / 1000)));

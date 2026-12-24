@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.2.0-alpha.1)"
+        description: "Release tag (e.g. v0.4.0)"
         required: true
         type: string
   push:
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -46,12 +48,32 @@ jobs:
       - name: Build frontend & check TypeScript
         run: npm run build
 
+      - name: Verify frontend bundle budget
+        run: npm run check:budget
+
       - name: Verify Rust formatting, Clippy, and tests
         working-directory: src-tauri
         run: |
           cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+      - name: Verify tag matches package, Tauri, and Cargo versions
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ($env:EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_TAG } else { $env:REF_NAME }
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargoContent = Get-Content src-tauri/Cargo.toml -Raw
+          if ($pkgVersion -ne $tauriVersion) { throw "Version mismatch: package.json=$pkgVersion tauri.conf.json=$tauriVersion" }
+          if ($cargoContent -notmatch "(?m)^version = `"$pkgVersion`"$") { throw "Cargo.toml version does not match $pkgVersion" }
+          if ($tag -ne "v$pkgVersion") { throw "Release tag '$tag' does not match v$pkgVersion" }
+          Write-Host "PASS: tag $tag matches package.json, tauri.conf.json, and Cargo.toml ($pkgVersion)"
 
       - name: Build Windows NSIS and MSI installers
         run: npx tauri build --bundles nsis,msi
@@ -90,9 +112,11 @@ jobs:
           $outDir = "src-tauri\target\release\bundle"
           $setup = Get-ChildItem $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
           $msi = Get-ChildItem $msiDir -Filter "*.msi" | Select-Object -First 1
-          gh release create $tag $setup.FullName $msi.FullName "$outDir\SHA256SUMS.txt" `
+          $exe = Get-Item "src-tauri\target\release\orbit-actions.exe"
+          gh release create $tag $setup.FullName $msi.FullName $exe.FullName "$outDir\SHA256SUMS.txt" `
             --repo "$env:REPO" `
+            --verify-tag `
             --draft `
             --prerelease `
-            --title "Orbit Actions $tag (Windows)" `
-            --notes "Unsigned Windows release draft (NSIS + MSI) built via GitHub Actions. Verify SHA256SUMS.txt before executing."
+            --title "Saturnus Actio $tag (Windows)" `
+            --notes "Unsigned Windows release draft (NSIS + MSI + portable orbit-actions.exe) built via GitHub Actions. Verify SHA256SUMS.txt before executing."

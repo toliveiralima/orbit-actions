@@ -81,7 +81,15 @@ export function OrbitArcFeedback({
             stroke="var(--orbit-ornament)"
             strokeWidth="1"
             strokeDasharray="3 6"
-            strokeOpacity="0.58"
+            strokeOpacity="0.54"
+          />
+          <circle
+            cx={center}
+            cy={center}
+            r={safeCenterRadius + 6}
+            stroke="var(--orbit-border-subtle)"
+            strokeWidth="1"
+            strokeOpacity="0.65"
           />
 
           {theme === "alchemy" && (

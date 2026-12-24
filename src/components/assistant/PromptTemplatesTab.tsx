@@ -63,7 +63,7 @@ export function PromptTemplatesTab({
     return renderPromptTemplate(
       selectedTemplate.template,
       tplVarValues,
-      getAutoSystemVariables({ projectName: "Orbit Actions" }),
+      getAutoSystemVariables({ projectName: "Saturnus Actio" }),
     );
   }, [selectedTemplate, tplVarValues]);
 

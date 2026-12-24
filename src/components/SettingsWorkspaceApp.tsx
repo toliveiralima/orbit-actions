@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "../styles/desktop.css";
 import { matchesKeyboardShortcutEvent } from "../core/actionValidation";
-import { createDefaultConfig } from "../core/configStore";
+import { createDefaultConfig, parseOrbitConfig } from "../core/configStore";
+import { isValidWorkspaceCandidate, parseJsonObject } from "../core/legacyMigration";
 import {
   applyRecipeToConfig,
   createRingSnapshot,
@@ -39,6 +40,7 @@ import {
   loadWorkspaceState,
   mergeWorkspaceState,
   saveWorkspaceState,
+  serializeWorkspaceForPersistence,
   type ExtendedTheme,
   type ImportPreviewResult,
   type OrbitWorkspaceState,
@@ -188,8 +190,12 @@ export function SettingsWorkspaceApp() {
   const [openToken, setOpenToken] = useState(0);
   const noticeTimerRef = useRef<number | null>(null);
   const revision = useRef(0);
+  const workspaceRevision = useRef(0);
   const writes = useRef(Promise.resolve());
+  const workspaceWrites = useRef(Promise.resolve());
   const saveTimerRef = useRef<number | null>(null);
+  const latestWorkspaceRef = useRef<OrbitWorkspaceState>(workspace);
+  latestWorkspaceRef.current = workspace;
 
   const lang = workspace.language;
   const effectiveTheme = useMemo(
@@ -231,8 +237,10 @@ export function SettingsWorkspaceApp() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     let active = true;
+    const configRevAtStart = revision.current;
+    const wsRevAtStart = workspaceRevision.current;
     void loadNativeConfig().then((loaded) => {
-      if (!active) return;
+      if (!active || revision.current !== configRevAtStart) return;
       setConfig(loaded);
       if (
         !isAutostartUrl() &&
@@ -243,11 +251,13 @@ export function SettingsWorkspaceApp() {
       }
     });
     void loadNativeWorkspaceJson().then((raw) => {
-      if (!active || !raw) return;
+      if (!active || !raw || workspaceRevision.current !== wsRevAtStart) return;
       try {
-        const parsed = JSON.parse(raw) as Partial<OrbitWorkspaceState>;
-        if (parsed && typeof parsed === "object") {
-          setWorkspace((prev) => mergeWorkspaceState(prev, parsed));
+        const parsed = parseJsonObject(raw);
+        if (parsed && isValidWorkspaceCandidate(parsed)) {
+          const merged = mergeWorkspaceState(latestWorkspaceRef.current, parsed as Partial<OrbitWorkspaceState>);
+          latestWorkspaceRef.current = merged;
+          setWorkspace(merged);
         }
       } catch {
         // Ignore malformed native workspace JSON safely
@@ -297,27 +307,70 @@ export function SettingsWorkspaceApp() {
     [],
   );
 
-  const handleUpdateWorkspace = useCallback(
-    (next: OrbitWorkspaceState, notice?: string, undoAction?: () => void) => {
+  const persistWorkspace = useCallback(
+    (
+      next: OrbitWorkspaceState,
+      options?: {
+        notice?: string;
+        undoAction?: () => void;
+        reportSuccess?: boolean;
+      },
+    ): Promise<boolean> => {
+      latestWorkspaceRef.current = next;
       setWorkspace(next);
-      const ok = saveWorkspaceState(next);
-      if (isTauriRuntime()) {
-        void saveNativeWorkspaceJson(JSON.stringify(next));
-      }
-      if (ok) {
-        flashNotice(
-          notice,
-          undoAction
-            ? { label: tx(next.language, "Desfazer", "Undo"), onClick: undoAction }
-            : null,
-        );
-      } else {
+      const localOk = saveWorkspaceState(next);
+      const wsVersion = ++workspaceRevision.current;
+
+      const reportFailure = () => {
+        if (wsVersion !== workspaceRevision.current) return;
         flashNotice(
           tx(next.language, "Falha ao gravar dados locais.", "Failed to persist local data."),
         );
+      };
+
+      if (isTauriRuntime()) {
+        const sanitizedPayload = serializeWorkspaceForPersistence(next);
+        const operation = workspaceWrites.current.then(async () => {
+          if (wsVersion !== workspaceRevision.current) return false;
+          const nativeOk = await saveNativeWorkspaceJson(sanitizedPayload);
+          if (!nativeOk) {
+            reportFailure();
+          } else if (options?.reportSuccess !== false && options?.notice && wsVersion === workspaceRevision.current) {
+            flashNotice(
+              options.notice,
+              options.undoAction
+                ? { label: tx(next.language, "Desfazer", "Undo"), onClick: options.undoAction }
+                : null,
+            );
+          }
+          return nativeOk && wsVersion === workspaceRevision.current;
+        });
+        workspaceWrites.current = operation.then(() => undefined);
+        return operation;
       }
+
+      if (localOk) {
+        if (options?.reportSuccess !== false && options?.notice) {
+          flashNotice(
+            options.notice,
+            options.undoAction
+              ? { label: tx(next.language, "Desfazer", "Undo"), onClick: options.undoAction }
+              : null,
+          );
+        }
+      } else {
+        reportFailure();
+      }
+      return Promise.resolve(localOk);
     },
     [flashNotice],
+  );
+
+  const handleUpdateWorkspace = useCallback(
+    (next: OrbitWorkspaceState, notice?: string, undoAction?: () => void) => {
+      persistWorkspace(next, { notice, undoAction });
+    },
+    [persistWorkspace],
   );
 
   const handleTogglePrivateMode = useCallback(() => {
@@ -333,37 +386,35 @@ export function SettingsWorkspaceApp() {
       nextPrivate
         ? tx(
             lang,
-            "Modo privado (Orbit Private) ativado.",
-            "Private mode (Orbit Private) enabled.",
+            "Modo privado (Saturnus Private) ativado.",
+            "Private mode (Saturnus Private) enabled.",
           )
         : tx(lang, "Modo privado desativado.", "Private mode disabled."),
     );
   }, [workspace, lang, handleUpdateWorkspace]);
 
   const persistConfig = useCallback(
-    (next: OrbitConfigV1, notice?: string) => {
+    (next: OrbitConfigV1, notice?: string, extraWorkspace?: OrbitWorkspaceState, undoAction?: () => void) => {
       setConfig(next);
-      setWorkspace((prevWs) => {
-        const updatedWs: OrbitWorkspaceState = {
-          ...prevWs,
-          profiles: prevWs.profiles.map((p) =>
-            p.id === prevWs.activeProfileId
-              ? { ...p, slotCount: next.slotCount, slots: next.slots }
-              : p,
-          ),
-        };
-        saveWorkspaceState(updatedWs);
-        if (isTauriRuntime()) {
-          void saveNativeWorkspaceJson(JSON.stringify(updatedWs));
-        }
-        return updatedWs;
-      });
+      const baseWs = extraWorkspace ?? latestWorkspaceRef.current;
+      const updatedWs: OrbitWorkspaceState = {
+        ...baseWs,
+        profiles: baseWs.profiles.map((p) =>
+          p.id === baseWs.activeProfileId
+            ? { ...p, slotCount: next.slotCount, slots: next.slots }
+            : p,
+        ),
+      };
+      const workspaceSaved = persistWorkspace(updatedWs, { reportSuccess: false });
 
       const version = ++revision.current;
       setSaveNotice(null);
-      const report = (ok: boolean) => {
+      const report = async (configOk: boolean) => {
+        const workspaceOk = await workspaceSaved;
         if (version !== revision.current) return;
-        if (ok) flashNotice(notice);
+        if (configOk && workspaceOk) flashNotice(notice, undoAction
+          ? { label: tx(lang, "Desfazer", "Undo"), onClick: undoAction }
+          : null);
         else {
           if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
           setSaveNotice(
@@ -380,14 +431,14 @@ export function SettingsWorkspaceApp() {
         saveTimerRef.current = window.setTimeout(() => {
           saveTimerRef.current = null;
           writes.current = writes.current.then(async () => {
-            if (version === revision.current) report(await saveNativeConfig(next));
+            if (version === revision.current) await report(await saveNativeConfig(next));
           });
         }, 120);
       } else {
-        report(persistDemoConfig(next));
+        void report(persistDemoConfig(next));
       }
     },
-    [flashNotice, lang],
+    [flashNotice, lang, persistWorkspace],
   );
 
   const handleUpdateConfig = useCallback(
@@ -465,16 +516,11 @@ export function SettingsWorkspaceApp() {
         ...workspace,
         ringSnapshots: prependRingSnapshot(workspace.ringSnapshots, snapshot),
       };
-      setWorkspace(nextWorkspace);
-      saveWorkspaceState(nextWorkspace);
-      if (isTauriRuntime()) {
-        void saveNativeWorkspaceJson(JSON.stringify(nextWorkspace));
-      }
 
       const nextConfig = applyRecipeToConfig(previousConfig, recipe, lang);
       setUndoStack((prev) => [...prev.slice(-19), previousConfig]);
       setRedoStack([]);
-      persistConfig(nextConfig);
+      persistConfig(nextConfig, undefined, nextWorkspace);
       flashNotice(
         tx(
           lang,
@@ -528,18 +574,18 @@ export function SettingsWorkspaceApp() {
         {
           label: tx(lang, "Desfazer", "Undo"),
           onClick: () => {
-            setWorkspace((prev) => {
-              const restored = { ...prev, customLibraryActions: previousList };
-              saveWorkspaceState(restored);
-              if (isTauriRuntime()) void saveNativeWorkspaceJson(JSON.stringify(restored));
-              return restored;
+            const restored: OrbitWorkspaceState = {
+              ...latestWorkspaceRef.current,
+              customLibraryActions: previousList,
+            };
+            persistWorkspace(restored, {
+              notice: tx(lang, "Comando restaurado.", "Command restored."),
             });
-            flashNotice(tx(lang, "Comando restaurado.", "Command restored."));
           },
         },
       );
     },
-    [workspace, lang, handleUpdateWorkspace, flashNotice],
+    [workspace, lang, handleUpdateWorkspace, persistWorkspace, flashNotice],
   );
 
   const handleSaveSnapshot = useCallback(
@@ -585,11 +631,6 @@ export function SettingsWorkspaceApp() {
         ...workspace,
         ringSnapshots: prependRingSnapshot(workspace.ringSnapshots, safetySnapshot),
       };
-      setWorkspace(nextWorkspace);
-      saveWorkspaceState(nextWorkspace);
-      if (isTauriRuntime()) {
-        void saveNativeWorkspaceJson(JSON.stringify(nextWorkspace));
-      }
 
       const restoredConfig: OrbitConfigV1 = {
         ...previousConfig,
@@ -598,7 +639,7 @@ export function SettingsWorkspaceApp() {
       };
       setUndoStack((prev) => [...prev.slice(-19), previousConfig]);
       setRedoStack([]);
-      persistConfig(restoredConfig);
+      persistConfig(restoredConfig, undefined, nextWorkspace);
       flashNotice(
         tx(
           lang,
@@ -631,37 +672,64 @@ export function SettingsWorkspaceApp() {
         {
           label: tx(lang, "Desfazer", "Undo"),
           onClick: () => {
-            setWorkspace((prev) => {
-              const restored = { ...prev, ringSnapshots: previousSnapshots };
-              saveWorkspaceState(restored);
-              if (isTauriRuntime()) void saveNativeWorkspaceJson(JSON.stringify(restored));
-              return restored;
+            const restored: OrbitWorkspaceState = {
+              ...latestWorkspaceRef.current,
+              ringSnapshots: previousSnapshots,
+            };
+            persistWorkspace(restored, {
+              notice: tx(lang, "Snapshot restaurado.", "Snapshot restored."),
             });
-            flashNotice(tx(lang, "Snapshot restaurado.", "Snapshot restored."));
           },
         },
       );
     },
-    [workspace, lang, handleUpdateWorkspace, flashNotice],
+    [workspace, lang, handleUpdateWorkspace, persistWorkspace, flashNotice],
   );
 
   const handleResetDefaults = useCallback(async () => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
     ++revision.current;
-    clearWorkspaceState();
-    await clearNativeWorkspaceJson();
+    ++workspaceRevision.current;
+    await Promise.all([writes.current, workspaceWrites.current]);
+
+    const nativeClearOk = await clearNativeWorkspaceJson();
+    if (isTauriRuntime() && !nativeClearOk) {
+      flashNotice(
+        tx(
+          lang,
+          "Falha ao limpar os dados persistidos no Windows. Nenhuma alteração local foi aplicada.",
+          "Failed to clear persisted Windows data. No local reset was applied.",
+        ),
+      );
+      return;
+    }
+
+    const localClearOk = clearWorkspaceState();
+    if (!localClearOk) {
+      flashNotice(tx(lang,
+        "Falha ao limpar o armazenamento local. A redefinição pode estar incompleta; tente novamente.",
+        "Failed to clear local storage. Reset may be incomplete; please retry."));
+      return;
+    }
+
     const freshWs = createInitialWorkspaceState();
+    latestWorkspaceRef.current = freshWs;
     setWorkspace(freshWs);
     setUndoStack([]);
     setRedoStack([]);
     setRecipeUndoSnapshot(null);
 
     if (isTauriRuntime()) {
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
-      }
-      await writes.current;
       const fresh = await resetNativeConfig();
+      if (!fresh) {
+        flashNotice(tx(lang,
+          "Dados de trabalho limpos, mas a restauração das configurações do Windows falhou.",
+          "Workspace cleared, but resetting Windows settings failed."));
+        return;
+      }
       setConfig(fresh);
       flashNotice(
         tx(lang, "Configurações restauradas para os padrões neutros.", "Settings restored to neutral defaults."),
@@ -669,7 +737,12 @@ export function SettingsWorkspaceApp() {
       return;
     }
 
-    clearDemoConfig();
+    if (!clearDemoConfig()) {
+      flashNotice(tx(lang,
+        "Dados de trabalho limpos, mas a restauração das configurações falhou.",
+        "Workspace cleared, but resetting settings failed."));
+      return;
+    }
     const fresh = createDefaultConfig();
     setConfig(fresh);
     flashNotice(
@@ -704,48 +777,27 @@ export function SettingsWorkspaceApp() {
         };
       }
 
-      setWorkspace(nextWorkspace);
-      saveWorkspaceState(nextWorkspace);
-      if (isTauriRuntime()) {
-        void saveNativeWorkspaceJson(JSON.stringify(nextWorkspace));
-      }
-
+      const notice = tx(lang, "Backup importado com snapshot de segurança.", "Backup imported with safety snapshot.");
+      const undoAction = () => {
+        persistConfig(
+          previousConfig,
+          tx(lang, "Importação de backup desfeita.", "Backup import undone."),
+          previousWorkspace,
+        );
+      };
       if (preview.parsedConfig && typeof preview.parsedConfig === "object") {
-        const nextConfig = {
-          ...createDefaultConfig(),
-          ...(preview.parsedConfig as Partial<OrbitConfigV1>),
-        };
+        const nextConfig = parseOrbitConfig(JSON.stringify(preview.parsedConfig));
         setUndoStack((prev) => [...prev.slice(-19), previousConfig]);
         setRedoStack([]);
-        persistConfig(nextConfig);
+        persistConfig(nextConfig, notice, nextWorkspace, undoAction);
+      } else {
+        void persistWorkspace(nextWorkspace, { notice, undoAction });
       }
-
-      flashNotice(
-        tx(
-          lang,
-          "Backup importado com snapshot de segurança.",
-          "Backup imported with safety snapshot.",
-        ),
-        {
-          label: tx(lang, "Desfazer", "Undo"),
-          onClick: () => {
-            setWorkspace(previousWorkspace);
-            saveWorkspaceState(previousWorkspace);
-            if (isTauriRuntime()) {
-              void saveNativeWorkspaceJson(JSON.stringify(previousWorkspace));
-            }
-            persistConfig(
-              previousConfig,
-              tx(lang, "Importação de backup desfeita.", "Backup import undone."),
-            );
-          },
-        },
-      );
     },
-    [config, workspace, activeProfile, lang, persistConfig, flashNotice],
+    [config, workspace, activeProfile, lang, persistConfig, persistWorkspace, flashNotice],
   );
 
-  // Global keyboard shortcuts: Escape, Ctrl+K (Orbit Quick), Ctrl+Z/Y (Undo/Redo), Ring Shortcut
+  // Global keyboard shortcuts: Escape, Ctrl+K (Saturnus Quick), Ctrl+Z/Y (Undo/Redo), Ring Shortcut
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -830,7 +882,7 @@ export function SettingsWorkspaceApp() {
     handleRedo,
   ]);
 
-  // Listen to native config updates, Orbit Quick triggers, and active-app auto-profile events
+  // Listen to native config updates, Saturnus Quick triggers, and active-app auto-profile events
   useEffect(() => {
     return subscribeNativeOverlayEvents({
       onOpened: () => undefined,
@@ -1057,31 +1109,15 @@ export function SettingsWorkspaceApp() {
                   const nextConfig = { ...config, slots: nextSlots };
                   setUndoStack((prev) => [...prev.slice(-19), previousConfig]);
                   setRedoStack([]);
-                  setConfig(nextConfig);
-                  setWorkspace((prevWs) => {
-                    const updatedWs: OrbitWorkspaceState = {
-                      ...prevWs,
-                      profiles: prevWs.profiles.map((p) =>
-                        p.id === prevWs.activeProfileId
-                          ? { ...p, slotCount: nextConfig.slotCount, slots: nextConfig.slots }
-                          : p,
-                      ),
-                      recentActionTargets: [
-                        targetId,
-                        ...prevWs.recentActionTargets.filter((t) => t !== targetId),
-                      ].slice(0, 12),
-                    };
-                    saveWorkspaceState(updatedWs);
-                    if (isTauriRuntime()) {
-                      void saveNativeWorkspaceJson(JSON.stringify(updatedWs));
-                    }
-                    return updatedWs;
-                  });
-                  if (isTauriRuntime()) {
-                    void saveNativeConfig(nextConfig);
-                  } else {
-                    persistDemoConfig(nextConfig);
-                  }
+                  const baseWs = latestWorkspaceRef.current;
+                  const updatedWs: OrbitWorkspaceState = {
+                    ...baseWs,
+                    recentActionTargets: [
+                      targetId,
+                      ...baseWs.recentActionTargets.filter((t) => t !== targetId),
+                    ].slice(0, 12),
+                  };
+                  persistConfig(nextConfig, undefined, updatedWs);
                   flashNotice(
                     tx(
                       lang,
@@ -1157,7 +1193,7 @@ export function SettingsWorkspaceApp() {
           </Suspense>
         </SettingsShell>
 
-        {/* Orbit Quick Floating Command Palette (Ctrl+K or type-to-search while radial is open) */}
+        {/* Saturnus Quick Floating Command Palette (Ctrl+K or type-to-search while radial is open) */}
         {showSearchModal && (
           <Suspense fallback={null}>
             <OrbitSearchModal
@@ -1228,8 +1264,8 @@ export function SettingsWorkspaceApp() {
                 flashNotice(
                   tx(
                     lang,
-                    `Simulação Orbit Quick · ${label} (${target}).`,
-                    `Orbit Quick simulation · ${label} (${target}).`,
+                    `Simulação Saturnus Quick · ${label} (${target}).`,
+                    `Saturnus Quick simulation · ${label} (${target}).`,
                   ),
                 );
               }}
@@ -1310,7 +1346,7 @@ export function SettingsWorkspaceApp() {
                       setOverlayModalFeedback(null);
                     }}
                   >
-                    {tx(lang, "Orbit Dial", "Orbit Dial")}
+                    {tx(lang, "Saturnus Ring", "Saturnus Ring")}
                   </button>
                 </div>
                 <p className="panel-desc">
@@ -1322,8 +1358,8 @@ export function SettingsWorkspaceApp() {
                       )
                     : tx(
                         lang,
-                        `Use setas, teclas 1–${overlayMode === "main" ? config.slotCount : 8} ou digite uma letra para abrir o Orbit Quick. Clique no centro seguro (Saturno) ou Esc para cancelar.${workspace.accessibility.dwellActivation ? ` Permanência ativa (${workspace.accessibility.dwellDelayMs} ms).` : ""}`,
-                        `Use arrows, keys 1–${overlayMode === "main" ? config.slotCount : 8}, or type a letter to open Orbit Quick. Click the Saturn safe center or Esc to cancel.${workspace.accessibility.dwellActivation ? ` Dwell active (${workspace.accessibility.dwellDelayMs} ms).` : ""}`,
+                        `Use setas, teclas 1–${overlayMode === "main" ? config.slotCount : 8} ou digite uma letra para abrir o Saturnus Quick. Clique no centro seguro (Saturno) ou Esc para cancelar.${workspace.accessibility.dwellActivation ? ` Permanência ativa (${workspace.accessibility.dwellDelayMs} ms).` : ""}`,
+                        `Use arrows, keys 1–${overlayMode === "main" ? config.slotCount : 8}, or type a letter to open Saturnus Quick. Click the Saturn safe center or Esc to cancel.${workspace.accessibility.dwellActivation ? ` Dwell active (${workspace.accessibility.dwellDelayMs} ms).` : ""}`,
                       )}
                 </p>
               </div>
@@ -1358,8 +1394,8 @@ export function SettingsWorkspaceApp() {
                     workspace.accessibility.learningHintsEnabled
                       ? tx(
                           lang,
-                          `Dica · 1–${overlayMode === "main" ? config.slotCount : 8} executa · letra abre Orbit Quick · Esc cancela`,
-                          `Tip · 1–${overlayMode === "main" ? config.slotCount : 8} runs · letter opens Orbit Quick · Esc cancels`,
+                          `Dica · 1–${overlayMode === "main" ? config.slotCount : 8} executa · letra abre Saturnus Quick · Esc cancela`,
+                          `Tip · 1–${overlayMode === "main" ? config.slotCount : 8} runs · letter opens Saturnus Quick · Esc cancels`,
                         )
                       : null
                   }

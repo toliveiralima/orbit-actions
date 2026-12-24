@@ -44,7 +44,7 @@ export function ControlsPanel({
           { id: "triggers", label: l("Mouse e Teclado", "Mouse & Keyboard") },
           { id: "profiles", label: l(`Perfis (${workspace.profiles.length})`, `Profiles (${workspace.profiles.length})`) },
           { id: "gestures", label: l("Gestos (8 direções)", "Gestures (8 directions)") },
-          { id: "dial", label: "Orbit Dial" },
+          { id: "dial", label: "Saturnus Ring" },
         ]}
       />
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Least-privilege capability for the Orbit Actions radial overlay and on-demand settings windows",
+  "description": "Least-privilege capability for the Saturnus Actio radial overlay and on-demand settings windows",
   "windows": ["radial", "settings"],
   "permissions": [
     "core:default",

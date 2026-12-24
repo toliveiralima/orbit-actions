@@ -40,7 +40,7 @@ export function SystemBackupTab({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "orbit-actions-backup.json";
+    a.download = "saturnus-actio-backup.json";
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -202,8 +202,8 @@ export function SystemBackupTab({
             {fileName
               ? l(`Arquivo carregado: ${fileName}`, `Loaded file: ${fileName}`)
               : l(
-                  "Arraste um arquivo orbit-actions-backup.json aqui ou cole o conteúdo abaixo.",
-                  "Drop an orbit-actions-backup.json file here or paste its contents below.",
+                  "Arraste um arquivo saturnus-actio-backup.json (ou orbit-actions-backup.json legado) aqui ou cole o conteúdo abaixo.",
+                  "Drop a saturnus-actio-backup.json file (or legacy orbit-actions-backup.json) here or paste its contents below.",
                 )}
           </span>
         </div>
@@ -216,8 +216,8 @@ export function SystemBackupTab({
             id="import-json-area"
             className="textarea textarea--mono"
             placeholder={l(
-              'Cole aqui o conteúdo de "orbit-actions-backup.json"...',
-              'Paste the contents of "orbit-actions-backup.json" here...',
+              'Cole aqui o conteúdo de "saturnus-actio-backup.json" ou backup legado...',
+              'Paste the contents of "saturnus-actio-backup.json" or legacy backup here...',
             )}
             value={importJsonText}
             onChange={(e) => {

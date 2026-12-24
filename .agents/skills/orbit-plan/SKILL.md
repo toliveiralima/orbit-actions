@@ -2,7 +2,7 @@
 name: orbit-plan
 description: >-
   Use this skill when understanding new user needs, scoping features, comparing
-  architectural options, or planning milestones for Orbit Actions before implementation.
+  architectural options, or planning milestones for Saturnus Actio before implementation.
 ---
 
 # Orbit Plan

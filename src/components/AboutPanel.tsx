@@ -1,6 +1,6 @@
 import { useAppVersion } from "../core/useAppVersion";
 import { useLanguage } from "../locales/LanguageContext";
-import { OrbitBrandLogo } from "./OrbitBrandLogo";
+import { SaturnusLogo } from "./SaturnusLogo";
 
 /**
  * AboutPanel — Displays exclusively verified repository metadata from package.json,
@@ -14,7 +14,7 @@ export function AboutPanel() {
     <div className="settings-two-col">
       <section className="panel" aria-label={l("Informações do aplicativo", "Application information")}>
         <div className="about-brand">
-          <OrbitBrandLogo height={68} />
+          <SaturnusLogo height={68} />
         </div>
 
         <div className="form-stack" style={{ gap: 10 }}>
@@ -42,8 +42,8 @@ export function AboutPanel() {
             <strong>Design System:</strong>
             <span>
               {l(
-                "Saturn Design System (Lunar, Alchemy, Claro, Alto contraste e modo Silent)",
-                "Saturn Design System (Lunar, Alchemy, Light, High contrast, and Silent mode)",
+                "Saturnus Design System (Lunar, Alchemy, Claro, Alto contraste e modo Silent)",
+                "Saturnus Design System (Lunar, Alchemy, Light, High contrast, and Silent mode)",
               )}
             </span>
           </div>
@@ -76,8 +76,8 @@ export function AboutPanel() {
         <h2 className="panel-title">{l("Identidade visual", "Visual identity")}</h2>
         <p className="panel-desc">
           {l(
-            "Logotipo oficial do Orbit Actions e recorte fiel do Saturno renderizados com transparência real na interface, no favicon, na bandeja, no executável e no instalador, preservando os arquivos originais do portfólio no repositório.",
-            "Official Orbit Actions logotype and faithful Saturn mark rendered with real transparency across the UI, favicon, system tray, executable, and installer.",
+            "Sistema de logotipos vetoriais Saturnus Actio (15 variantes SVG) com transparência real na interface, favicon, bandeja, executável e instalador — preservando compatibilidade com os ativos históricos Orbit Actions.",
+            "Saturnus Actio vector logo system (15 SVG variants) with true transparency across the UI, favicon, system tray, executable, and installer — preserving compatibility with historical Orbit Actions assets.",
           )}
         </p>
         <div className="form-stack" style={{ gap: 6 }}>

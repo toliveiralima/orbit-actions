@@ -1,50 +1,50 @@
-# Orbit Actions — Design System V2 (`DESIGN_SYSTEM.md`)
+# Design System — Saturnus Actio
 
-## 1. Filosofia Visual
-- **Precisão orbital e contenção:** superfícies sólidas foscas, bordas nítidas de `1 px`, hierarquia clara por contraste e espaçamento, zero `backdrop-filter` pesado (essencial para desempenho no Intel Celeron J4125 e WebView2).
-- **Um foco principal por tela:** ações primárias em violeta sólido (`#8B5CF6`); controles secundários em superfície elevada (`#202126`) com borda sutil (`#27282D`).
+Sistema de design focado em **clareza, leveza, contraste WCAG e identidade orbital discreta**, sem `backdrop-filter: blur` pesado e totalmente offline.
 
-## 2. Tokens Semânticos (`src/styles/tokens.css`)
-| Token | Valor (Tema Lunar) | Uso |
-|---|---|---|
-| `--orbit-bg` | `#08090B` | Fundo principal da janela |
-| `--orbit-surface` | `#0E0F12` | Painéis, barra lateral e cartões |
-| `--orbit-surface-elevated` | `#17181C` | Campos, etapas e blocos internos |
-| `--orbit-surface-hover` | `#202126` | Estado hover de controles |
-| `--orbit-surface-active` | `#282930` | Estado ativo/pressionado |
-| `--orbit-border-subtle` | `#27282D` | Divisórias e bordas padrão (1 px) |
-| `--orbit-border` | `#33343B` | Bordas de campos e superfícies destacadas |
-| `--orbit-primary` | `#8B5CF6` | Ação primária, seleção e acento Saturno |
-| `--orbit-accent` | `#B497FF` | Realce sutil, ícones ativos e arcos |
-| `--orbit-on-bg` | `#F5F5F7` | Texto primário |
-| `--orbit-secondary` | `#A1A1AA` | Texto secundário e metadados |
-| `--orbit-success` | `#34D399` | Estado pronto, confirmação e Orbit Private |
-| `--orbit-warning` | `#FBBF24` | Configuração necessária e alertas de privacidade |
-| `--orbit-error` | `#F87171` | Erros de validação e falhas |
+## 1. Design Tokens Semânticos (`src/styles/tokens.css`)
 
-### Temas Suportados
-1. **Lunar** (padrão grafite profundo + violeta).
-2. **Alchemy** (obsidiana + ouro fosco `#C5AA75`).
-3. **Claro** (superfícies claras nítidas `#F6F7F9` / `#FFFFFF` + `#6D28D9`).
-4. **Sistema** (acompanha `prefers-color-scheme`).
-5. **Alto contraste** (WCAG AAA, preto puro `#000000` + foco amarelo `#FDE047`).
+Os tokens canônicos `--saturnus-*` centralizam a paleta oficial e alimentam os aliases `--orbit-*` existentes (evitando quebrar temas ou componentes legados):
 
-## 3. Tipografia Local
-- **UI:** `Geist` (`public/fonts/geist-latin-wght-normal.woff2`) com fallback de sistema.
-- **Monoespaçada / Atalhos / Números:** `JetBrains Mono` (`public/fonts/jetbrains-mono-latin-wght-normal.woff2`) + `font-variant-numeric: tabular-nums`.
-- **Escala de Acessibilidade:** `html[data-text-scale="100"|"115"|"130"]` (`100%`, `115%`, `130%`).
+- **Deep Space:** `#000000` (`--saturnus-deep-space`)
+- **Lunar Surface:** `#121212` (`--saturnus-lunar-surface`)
+- **Saturn Violet:** `#7B50F7` (`--saturnus-violet`)
+- **Amethyst:** `#A78BFA` (`--saturnus-amethyst`)
+- **Lavender:** `#C4B5FD` (`--saturnus-lavender`)
+- **Alchemy Gold:** `#D9A441` (`--saturnus-alchemy-gold`)
+- **Light Surface:** `#F8FAFC` (`--saturnus-light-surface`)
+- **Primary Text Dark:** `#F8FAFC` (`--saturnus-text-dark`)
+- **Primary Text Light:** `#111827` (`--saturnus-text-light`)
 
-## 4. Laboratório de Exploração Visual da Marca (`BrandExplorationLab.tsx`)
-Localizado de forma isolada em **Configurações → Aparência → Exploração visual da marca (5 propostas)** sem substituir os assets oficiais:
-- **A — Classic:** Saturno minimalista refinado.
-- **B — Radial:** Saturno integrado à geometria do menu radial.
-- **C — Minimal:** símbolo orbital monocromático de alto rendimento em tamanhos pequenos.
-- **D — Signature:** monograma `O` com órbita inclinada.
-- **B + D — Híbrida (`Radial Signature`):** combina monograma orbital com arcos radiais externos.
+## 2. Temas Suportados
 
-Cada proposta é avaliada em: versão isolada, horizontal escura, horizontal clara, modo monocromático, barra lateral, centro radial, bandeja (`16 px`), ícone de aplicativo e tira exata de legibilidade em `16 / 24 / 32 / 48 / 64 / 128 / 256 px`.
+1. **Lunar (padrão):** preto profundo, superfícies foscas `#121212`, bordas `1px`, acento violeta/ametista.
+2. **Alchemy:** superfícies escuras aquecidas com acento dourado `#D9A441`.
+3. **Claro (`Light`):** fundo `#F8FAFC` e tipografia `#111827` com bordas suaves.
+4. **Sistema (`System`):** acompanha `prefers-color-scheme` automaticamente.
+5. **Alto contraste (`High Contrast`):** foco reforçado em `#C4B5FD`, bordas explícitas e contraste reforçado para acessibilidade.
+6. **Modo Silencioso (`Silent`):** toggle independente que remove guias ornamentais (incluindo o anel orbital interno no menu radial) e reduz movimento.
 
-## 5. Responsividade e Ergonomia
-- Validado sem overflow horizontal de `1280×720` (`scrollWidth === innerWidth`) até `1920×1080`.
-- `html[data-left-handed="true"]` adapta ergonomicamente o editor do anel para usuários canhotos.
-- Notificações de salvamento usam toast flutuante no canto inferior direito (`.orbit-floating-toast`), preservando a largura útil do cabeçalho contextual em telas compactas.
+## 3. Componentes de Marca (`src/components/SaturnusLogo.tsx`)
+
+- `<SaturnusMark variant="..." size={...} />` — renderiza o símbolo orbital vetorial em `theme`, `violet`, `alchemy`, `mono-white`, `mono-black`, `light`, `dark` ou `tray`.
+- `<SaturnusLogo variant="..." height={...} />` — logotipo horizontal com wordmark `Saturnus Actio` em `viewBox="0 0 320 64"` (uso direto em `AboutPanel` e `DeveloperPanel`).
+- `OrbitBrandLogo.tsx` e `OrbitBrandMark.tsx` permanecem apenas como wrappers `@deprecated` de compatibilidade apontando para `SaturnusLogo` / `SaturnusMark`.
+
+## 4. Menu Radial
+
+- Geometria opaca de `380 × 380 px` (overlay) e `360 × 360 px` (editor), com **Centro Seguro** de `148 px`.
+- Guia orbital concêntrica sutil (`safeCenterRadius + 6`) adicionada em `OrbitArcFeedback.tsx` (oculta automaticamente em modo `Silent`).
+- Suporte a `4`, `6` ou `8` posições com `aria-label` padronizado (`"Menu radial Saturnus Actio"` / `"Saturnus Actio radial menu"`).
+- Transições curtas (`200ms`) respeitando `prefers-reduced-motion` e `[data-reduced-motion="true"]`.
+
+## 5. Orçamento de CSS e Desempenho
+
+- Mantemos `entryCSS <= 25 KB`, `totalCSS <= 100 KB` e `entryJS <= 500 KB` (validados por `scripts/check-bundle-budget.mjs`).
+- Nenhum efeito de sombra pesada, blur em tempo real ou animação contínua em repouso.
+
+## 6. Tipografia e Acessibilidade
+
+- **Geist** para interface e **JetBrains Mono** para atalhos/valores numéricos (`tabular-nums`).
+- Escala de texto ajustável (`100%`, `115%`, `130%`) via `--text-scale`.
+- Navegação completa por teclado (`Tab`, `Shift+Tab`, `Setas`, `Home`, `End`, `1–8`, `Ctrl+K`, `Esc`) e switches `role="switch"` com `aria-labelledby`.

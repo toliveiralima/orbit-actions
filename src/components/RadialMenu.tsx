@@ -24,7 +24,10 @@ import type {
   RingSlotCount,
   SlotVisualState,
 } from "../core/types";
-import type { OrbitActionId } from "../data/defaultActions";
+import {
+  getLocalizedDefaultActionText,
+  type OrbitActionId,
+} from "../data/defaultActions";
 import { useLanguage } from "../locales/LanguageContext";
 import { ActionSlot } from "./ActionSlot";
 import { OrbitArcFeedback } from "./OrbitArcFeedback";
@@ -66,9 +69,9 @@ interface RadialMenuProps {
   onSelectSlot?: (index: number) => void;
   onEditAction?: (index: number) => void;
   onCancel: () => void;
-  /** Optional Orbit Quick callback triggered only when overlay is open and user types a letter inside Orbit UI. */
+  /** Optional Saturnus Quick callback triggered only when overlay is open and user types a letter inside Saturnus UI. */
   onQuickSearchType?: (initialChar: string) => void;
-  /** Optional subtle Orbit Learn hint shown under the ring when learningHintsEnabled is active. */
+  /** Optional subtle Saturnus Learn hint shown under the ring when learningHintsEnabled is active. */
   learningHint?: string | null;
   /** Accessibility dwell activation: triggers the hovered/focused slot after dwellDelayMs. */
   dwellActivation?: boolean;
@@ -402,7 +405,7 @@ export function RadialMenu({
     handleCancel,
   ]);
 
-  // Numeric quick-keys 1..8 and Orbit Quick type-to-search (letter) when overlay is focused
+  // Numeric quick-keys 1..8 and Saturnus Quick type-to-search (letter) when overlay is focused
   const handleRingKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (isEditor) return;
     const num = Number(e.key);
@@ -488,19 +491,25 @@ export function RadialMenu({
         ? "error"
         : "default";
 
-  let centerTitle = "Orbit Actions";
+  const activeLocalized = activeSlot
+    ? getLocalizedDefaultActionText(activeSlot.label, activeSlot.hint, language)
+    : null;
+  const activeDisplayLabel = activeLocalized?.label ?? activeSlot?.label ?? "";
+  const activeDisplayHint = activeLocalized?.hint ?? activeSlot?.hint ?? "";
+
+  let centerTitle = "Saturnus Actio";
   let centerHint = isEditor
-    ? l("Selecione uma posição", "Select a slot")
+    ? l("Escolha um slot", "Select a slot")
     : l("Solte ou clique", "Release or click");
 
   if (confirmedIndex !== null || isForcedConfirmed) {
-    centerTitle = activeSlot?.label ?? l("Executado", "Executed");
+    centerTitle = activeDisplayLabel || l("Executado", "Executed");
     centerHint = l("Confirmado", "Confirmed");
   } else if (pendingConfirmIndex !== null && activeSlot) {
-    centerTitle = l(`Confirmar ${activeSlot.label}?`, `Confirm ${activeSlot.label}?`);
+    centerTitle = l(`Confirmar ${activeDisplayLabel}?`, `Confirm ${activeDisplayLabel}?`);
     centerHint = l("Clique novamente para executar", "Click again to run");
   } else if (activeHasError && activeSlot) {
-    centerTitle = activeSlot.label || l("Ação com erro", "Action error");
+    centerTitle = activeDisplayLabel || l("Ação com erro", "Action error");
     centerHint =
       errorDetail ??
       activeSlotValidation.issues[0]?.message ??
@@ -515,20 +524,20 @@ export function RadialMenu({
         ? l("Clique para adicionar ação", "Click to assign action")
         : l("Posição sem ação", "Unassigned slot");
     } else if (!activeSlot.enabled) {
-      centerTitle = activeSlot.label;
+      centerTitle = activeDisplayLabel;
       centerHint = l("Ação indisponível", "Action unavailable");
     } else if (activeSlot.locked) {
-      centerTitle = activeSlot.label;
+      centerTitle = activeDisplayLabel;
       centerHint = l("Posição bloqueada", "Slot locked");
     } else {
-      centerTitle = activeSlot.label;
+      centerTitle = activeDisplayLabel;
       centerHint =
         dwellTargetIndex === activeIdx && dwellActivation && !isEditor
           ? l(
               `Permanência · ${resolvedDwellDelayMs} ms`,
               `Dwell · ${resolvedDwellDelayMs} ms`,
             )
-          : activeSlot.hint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
+          : activeDisplayHint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
     }
   }
 
@@ -579,7 +588,7 @@ export function RadialMenu({
                 `Prévia interativa do anel com ${slotCount} posições`,
                 `Interactive ring preview with ${slotCount} slots`,
               )
-            : l("Menu radial Orbit Actions", "Orbit Actions radial menu")
+            : l("Menu radial Saturnus Actio", "Saturnus Actio radial menu")
         }
         onKeyDown={handleRingKeyDown}
         onClick={(e) => {

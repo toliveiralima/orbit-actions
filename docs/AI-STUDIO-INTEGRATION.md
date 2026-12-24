@@ -1,6 +1,6 @@
 # Google AI Studio Integration Strategy
 
-This document defines how **Google AI Studio** may be used in future milestones to evolve the Orbit Actions **Settings UI** without compromising the native Tauri v2 desktop layer or `main` branch stability.
+This document defines how **Google AI Studio** may be used in future milestones to evolve the **Saturnus Actio** *(formerly Orbit Actions)* **Settings UI** without compromising the native Tauri v2 desktop layer or `main` branch stability.
 
 ## Scope Reserved for AI Studio UI Evolution
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "../../locales/LanguageContext";
+import { SaturnusLogo, SaturnusMark } from "../SaturnusLogo";
 
 export type BrandProposalId = "classic" | "radial" | "minimal" | "signature" | "radial-signature";
 
@@ -199,14 +200,75 @@ export function BrandExplorationLab() {
 
   return (
     <div className="form-stack">
+      <section className="panel form-stack" aria-label={l("Sistema oficial Saturnus Actio", "Official Saturnus Actio brand system")}>
+        <div className="panel-header" style={{ marginBottom: 4 }}>
+          <div>
+            <h2 className="panel-title">
+              {l("Identidade oficial · Saturnus Actio", "Official identity · Saturnus Actio")}
+            </h2>
+            <p className="panel-desc">
+              {l(
+                "15 variantes vetoriais SVG em src/assets/brand/saturnus/ com geometria orbital pura e transparência real (offline, sem rasterização obrigatória em runtime).",
+                "15 SVG vector variants in src/assets/brand/saturnus/ with pure orbital geometry and true transparency (offline, zero raster overhead at runtime).",
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="brand-surface-grid">
+          <div className="brand-surface-card brand-surface-card--dark">
+            <span className="meta-inline">{l("Escuro · Violeta (#7B50F7)", "Dark · Violet (#7B50F7)")}</span>
+            <SaturnusLogo variant="violet" height={34} />
+            <span style={{ fontSize: 11, color: "#A78BFA" }}>{l("Suas ações. Ao seu alcance.", "Your actions. Within reach.")}</span>
+          </div>
+          <div className="brand-surface-card brand-surface-card--dark">
+            <span className="meta-inline">{l("Escuro · Alchemy Gold (#D9A441)", "Dark · Alchemy Gold (#D9A441)")}</span>
+            <SaturnusLogo variant="alchemy" height={34} />
+            <span style={{ fontSize: 11, color: "#D9A441" }}>{l("Suas ações. Ao seu alcance.", "Your actions. Within reach.")}</span>
+          </div>
+          <div className="brand-surface-card brand-surface-card--light">
+            <span className="meta-inline" style={{ color: "#475569" }}>{l("Claro · #111827", "Light · #111827")}</span>
+            <SaturnusLogo variant="light" height={34} />
+            <span style={{ fontSize: 11, color: "#475569" }}>{l("Suas ações. Ao seu alcance.", "Your actions. Within reach.")}</span>
+          </div>
+          <div className="brand-surface-card brand-surface-card--dark">
+            <span className="meta-inline">{l("Mono branco · Bandeja", "Mono white · Tray")}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <SaturnusMark variant="mono-white" size={32} />
+              <SaturnusMark variant="tray" size={24} />
+              <SaturnusMark variant="tray" size={16} />
+              <span className="mono-tabular" style={{ fontSize: 11, color: "var(--orbit-secondary)", whiteSpace: "nowrap" }}>32 / 24 / 16px</span>
+            </div>
+          </div>
+          <div className="brand-surface-card brand-surface-card--light">
+            <span className="meta-inline" style={{ color: "#475569" }}>{l("Mono preto", "Mono black")}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <SaturnusMark variant="mono-black" size={32} />
+              <SaturnusMark variant="mono-black" size={24} />
+              <SaturnusMark variant="mono-black" size={16} />
+              <span className="mono-tabular" style={{ fontSize: 11, color: "#475569", whiteSpace: "nowrap" }}>32 / 24 / 16px</span>
+            </div>
+          </div>
+          <div className="brand-surface-card brand-surface-card--dark">
+            <span className="meta-inline">{l("Escala do símbolo oficial", "Official mark scale")}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <SaturnusMark variant="theme" size={16} />
+              <SaturnusMark variant="theme" size={24} />
+              <SaturnusMark variant="theme" size={32} />
+              <SaturnusMark variant="theme" size={48} />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div className="notice">
         <span className="notice-title">
           {l("Área separada de exploração visual", "Isolated visual exploration lab")}
         </span>
         <span>
           {l(
-            "Os assets oficiais do Orbit Actions permanecem intactos. Estas 5 propostas vetoriais (A–D e composição B+D) existem apenas para comparação em tamanhos reais antes de qualquer aprovação.",
-            "Official Orbit Actions brand assets remain unchanged. These 5 vector concepts (A–D plus B+D synthesis) are strictly for side-by-side legibility review prior to approval.",
+            "Os assets oficiais do Saturnus Actio permanecem intactos acima. Estas 5 propostas vetoriais (A–D e composição B+D) são mantidas apenas para comparação histórica.",
+            "Official Saturnus Actio brand assets remain intact above. These 5 vector concepts (A–D plus B+D synthesis) are kept strictly for historical comparison.",
           )}
         </span>
       </div>
@@ -260,7 +322,7 @@ export function BrandExplorationLab() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <BrandProposalMark proposal={selected} size={32} mono={mono} tone="dark" />
               <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>Orbit Actions</div>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>Saturnus Actio</div>
                 <div style={{ fontSize: 11, color: "#A1A1AA" }}>Your actions. Within reach.</div>
               </div>
             </div>
@@ -273,7 +335,7 @@ export function BrandExplorationLab() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <BrandProposalMark proposal={selected} size={32} mono={mono} tone="light" />
               <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>Orbit Actions</div>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>Saturnus Actio</div>
                 <div style={{ fontSize: 11, color: "#52525B" }}>Your actions. Within reach.</div>
               </div>
             </div>

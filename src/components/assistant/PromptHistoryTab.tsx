@@ -64,7 +64,7 @@ export function PromptHistoryTab({
       {isPrivate && (
         <div className="notice notice--warning" role="status">
           <span className="notice-title">
-            {l("Modo privado ativo (Orbit Private)", "Private mode active (Orbit Private)")}
+            {l("Modo privado ativo (Saturnus Private)", "Private mode active (Saturnus Private)")}
           </span>
           <span>
             {l(

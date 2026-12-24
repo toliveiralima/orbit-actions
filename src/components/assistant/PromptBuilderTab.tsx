@@ -195,8 +195,8 @@ export function PromptBuilderTab({
         name: title,
         category: newTplCategory,
         description: l(
-          "Modelo salvo a partir do Assistente Orbit.",
-          "Template saved from Orbit Assistant.",
+          "Modelo salvo a partir do Saturnus Assistant.",
+          "Template saved from Saturnus Assistant.",
         ),
         template: content,
       },

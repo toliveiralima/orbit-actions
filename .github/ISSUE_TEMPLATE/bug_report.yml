@@ -5,7 +5,7 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for reporting an issue in Orbit Actions. Please never include personal data, tokens, or secrets.
+      value: Thank you for reporting an issue in Saturnus Actio. Please never include personal data, tokens, or secrets.
   - type: input
     id: version
     attributes:

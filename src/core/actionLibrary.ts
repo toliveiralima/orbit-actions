@@ -33,7 +33,7 @@ export const library: readonly Entry[] = [
   ["Silenciar áudio", "Ctrl+Alt+M", "Áudio", "volume", "mudo mute som volume microfone"],
   ["Avançar página", "Alt+Right", "Navegação", "globe", "forward proximo"],
   ["Voltar página", "Alt+Left", "Navegação", "undo", "back anterior"],
-  ["Orbit Search", "Ctrl+K", "Orbit", "search", "paleta comandos busca rapida"],
+  ["Saturnus Quick", "Ctrl+K", "Orbit", "search", "saturnus quick orbit search paleta comandos busca rapida"],
 ];
 
 function normalize(value: string) {

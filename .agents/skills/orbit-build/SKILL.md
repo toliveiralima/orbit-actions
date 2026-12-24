@@ -2,7 +2,7 @@
 name: orbit-build
 description: >-
   Use this skill when implementing approved features, UI components, or native
-  desktop integrations for Orbit Actions following DESIGN.md and docs/DECISIONS.md.
+  desktop integrations for Saturnus Actio following DESIGN.md and docs/DECISIONS.md.
 ---
 
 # Orbit Build

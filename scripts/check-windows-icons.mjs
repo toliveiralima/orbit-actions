@@ -10,7 +10,7 @@ const count = ico.readUInt16LE(4);
 assert.ok(count > 1, "Expected multiple icon resolutions");
 for (const path of [
   "orbit-actions.exe",
-  `bundle/nsis/Orbit Actions_${metadata.version}_x64-setup.exe`,
+  `bundle/nsis/Saturnus Actio_${metadata.version}_x64-setup.exe`,
 ]) {
   const binary = readFileSync(`${release}/${path}`);
   for (let i = 0; i < count; i++) {
