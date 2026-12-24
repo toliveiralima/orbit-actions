@@ -4,9 +4,15 @@ import type { OrbitActionId } from "../data/defaultActions";
 import { DEVELOPER_LINK_URLS, type DeveloperLinkId } from "./developerLinks";
 import { formatShortcutForDisplay, toTauriGlobalShortcutAccelerator } from "./actionValidation";
 import { createDefaultConfig, parseOrbitConfig } from "./configStore";
+import {
+  isValidOrbitConfigCandidate,
+  clearMigratedStorage,
+  readWithLegacyMigration,
+  STORAGE_KEYS,
+} from "./legacyMigration";
 import type { OrbitConfigV1, OrbitTheme, PlatformCapabilities, RingActionConfig } from "./types";
 
-const WEB_DEMO_STORAGE_KEY = "orbit_actions_web_demo_config_v1";
+const WEB_DEMO_STORAGE_KEY = STORAGE_KEYS.configCurrent;
 
 export interface CursorPayload {
   x: number;
@@ -102,7 +108,7 @@ export async function getAutostartStatusFromTauri(
 }
 
 /**
- * Enables or disables launching Orbit Actions on Windows login via Tauri's auto-start API
+ * Enables or disables launching Saturnus Actio on Windows login via Tauri's auto-start API
  * (`plugin:autostart|enable` / `plugin:autostart|disable`), with fallback to `set_autostart_enabled`.
  */
 export async function setAutostartWithTauri(enabled: boolean): Promise<AutostartSyncResult> {
@@ -233,8 +239,13 @@ export function loadInitialConfig(): OrbitConfigV1 {
   }
 
   try {
-    const raw = window.localStorage.getItem(WEB_DEMO_STORAGE_KEY);
-    return parseOrbitConfig(raw);
+    const result = readWithLegacyMigration(window.localStorage, {
+      targetKey: WEB_DEMO_STORAGE_KEY,
+      legacyKey: STORAGE_KEYS.configLegacy,
+      recoveryKey: STORAGE_KEYS.configRecovery,
+      validate: isValidOrbitConfigCandidate,
+    });
+    return parseOrbitConfig(result.raw);
   } catch {
     return createDefaultConfig();
   }
@@ -266,17 +277,16 @@ export async function saveNativeConfig(config: OrbitConfigV1): Promise<boolean> 
   }
 }
 
-export async function resetNativeConfig(): Promise<OrbitConfigV1> {
+export async function resetNativeConfig(): Promise<OrbitConfigV1 | null> {
   if (!isTauriRuntime()) {
-    clearDemoConfig();
-    return createDefaultConfig();
+    return clearDemoConfig() ? createDefaultConfig() : null;
   }
 
   try {
     const raw = await invoke<unknown>("reset_config");
     return parseOrbitConfig(JSON.stringify(raw));
   } catch {
-    return createDefaultConfig();
+    return null;
   }
 }
 
@@ -311,12 +321,12 @@ export function persistDemoConfig(config: OrbitConfigV1): boolean {
   }
 }
 
-export function clearDemoConfig(): void {
-  if (isTauriRuntime()) return;
+export function clearDemoConfig(): boolean {
+  if (isTauriRuntime()) return false;
   try {
-    window.localStorage.removeItem(WEB_DEMO_STORAGE_KEY);
+    return clearMigratedStorage(window.localStorage, WEB_DEMO_STORAGE_KEY);
   } catch {
-    // Ignore storage restriction errors in sandboxed iframes
+    return false;
   }
 }
 
@@ -439,9 +449,14 @@ export async function saveNativeWorkspaceJson(rawJson: string): Promise<boolean>
 /**
  * Removes native workspace JSON on full local reset.
  */
-export async function clearNativeWorkspaceJson(): Promise<void> {
-  if (!isTauriRuntime()) return;
-  await invoke("clear_workspace_state").catch(() => undefined);
+export async function clearNativeWorkspaceJson(): Promise<boolean> {
+  if (!isTauriRuntime()) return true;
+  try {
+    await invoke("clear_workspace_state");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

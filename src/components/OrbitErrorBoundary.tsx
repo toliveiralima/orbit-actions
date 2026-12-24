@@ -13,7 +13,7 @@ interface OrbitErrorBoundaryState {
 export function getErrorBoundaryCopy(mode: "overlay" | "settings", isEnglish: boolean) {
   if (mode === "overlay") {
     return {
-      title: isEnglish ? "Orbit Actions paused" : "Orbit Actions pausado",
+      title: isEnglish ? "Saturnus Actio paused" : "Saturnus Actio pausado",
       action: isEnglish ? "Close overlay" : "Fechar menu",
     };
   }

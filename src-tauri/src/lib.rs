@@ -237,9 +237,9 @@ fn build_tray_tooltip(cfg: &config::OrbitConfig) -> String {
     };
 
     match cfg.activation.method.as_str() {
-        "mouse" => format!("Orbit Actions — {mouse_label}"),
-        "keyboard" => format!("Orbit Actions — {shortcut_label}"),
-        _ => format!("Orbit Actions — {mouse_label} ou {shortcut_label}"),
+        "mouse" => format!("Saturnus Actio — {mouse_label}"),
+        "keyboard" => format!("Saturnus Actio — {shortcut_label}"),
+        _ => format!("Saturnus Actio — {mouse_label} ou {shortcut_label}"),
     }
 }
 
@@ -301,7 +301,7 @@ fn open_settings_window(app: &AppHandle) -> Result<(), String> {
         "settings",
         WebviewUrl::App("index.html?view=settings".into()),
     )
-    .title("Orbit Actions — Configurações")
+    .title("Saturnus Actio — Configurações")
     .inner_size(1120.0, 760.0)
     .min_inner_size(820.0, 600.0)
     .resizable(true)
@@ -577,12 +577,12 @@ fn set_activation_suspended(app: AppHandle, suspended: bool) -> Result<(), Strin
             .lock()
             .map(|cfg| {
                 if suspended {
-                    "Orbit Actions — Ativação pausada".to_string()
+                    "Saturnus Actio — Ativação pausada".to_string()
                 } else {
                     build_tray_tooltip(&cfg)
                 }
             })
-            .unwrap_or_else(|_| "Orbit Actions".to_string());
+            .unwrap_or_else(|_| "Saturnus Actio".to_string());
         let _ = tray.set_tooltip(Some(tooltip));
     }
     Ok(())
@@ -834,7 +834,7 @@ pub fn run() {
             open_orbit_search
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Orbit Actions");
+        .expect("error while running Saturnus Actio");
 }
 
 #[cfg(test)]

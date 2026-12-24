@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { OrbitErrorBoundary } from "./components/OrbitErrorBoundary";
 import { RadialMenu, type ReleaseEvent } from "./components/RadialMenu";
 import { stepDialValue } from "./core/dialModes";
+import { STORAGE_KEYS } from "./core/legacyMigration";
 import {
   dispatchOrbitAction,
   hideNativeOverlay,
@@ -14,6 +15,26 @@ import {
 } from "./core/platformAdapter";
 import type { OrbitConfigV1, RingActionConfig } from "./core/types";
 import type { OrbitActionId } from "./data/defaultActions";
+import { LanguageProvider } from "./locales/LanguageContext";
+
+type OverlayLanguage = "pt-BR" | "en-US";
+
+function resolveOverlayLanguage(): OverlayLanguage {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.workspaceCurrent);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { language?: unknown };
+        if (parsed.language === "en-US" || parsed.language === "pt-BR") {
+          return parsed.language;
+        }
+      }
+    } catch {
+      // Ignore storage/parse errors in lightweight overlay bootstrap
+    }
+  }
+  return "pt-BR";
+}
 
 // Lazy-load the entire settings workspace so the always-resident radial overlay
 // window (?view=radial) stays ultra-lean on modest hardware (Intel Celeron J4125).
@@ -48,12 +69,20 @@ function RadialOverlayRuntime() {
   const [releaseEvent, setReleaseEvent] = useState<ReleaseEvent | null>(null);
   const [dialValue, setDialValue] = useState<number | null>(null);
   const dialTimerRef = useRef<number | null>(null);
+  const [overlayLanguage, setOverlayLanguage] = useState<OverlayLanguage>(() =>
+    resolveOverlayLanguage(),
+  );
 
   useEffect(() => {
     document.body.dataset.windowMode = "overlay";
     document.documentElement.dataset.theme = config.appearance.theme;
     document.documentElement.dataset.reducedMotion = String(config.appearance.reducedMotion);
-  }, [config.appearance.theme, config.appearance.reducedMotion]);
+    document.documentElement.lang = overlayLanguage;
+  }, [config.appearance.theme, config.appearance.reducedMotion, overlayLanguage]);
+
+  useEffect(() => {
+    setOverlayLanguage(resolveOverlayLanguage());
+  }, [openToken]);
 
   useEffect(() => {
     if (!isTauriRuntime()) return;
@@ -154,56 +183,58 @@ function RadialOverlayRuntime() {
   );
 
   return (
-    <main
-      data-theme={config.appearance.theme}
-      data-reduced-motion={String(config.appearance.reducedMotion)}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <RadialMenu
-        variant="overlay"
-        silent={config.appearance.silent}
-        theme={config.appearance.theme}
-        showLabels={config.appearance.showLabels}
-        opacity={config.appearance.opacity}
-        reducedMotion={config.appearance.reducedMotion}
-        cancelOnOutsideRelease={config.activation.cancelOnOutsideClick}
-        openToken={openToken}
-        pointerPos={pointerPos}
-        releaseEvent={releaseEvent}
-        slots={config.slots}
-        slotCount={config.slotCount}
-        onExecute={handleOverlayExecute}
-        onEditAction={() => void openNativeSettings()}
-        onCancel={() => {
-          if (config.activation.cancelOnSafeCenter) {
-            void hideNativeOverlay();
-          }
-        }}
-      />
-      {dialValue !== null && (
-        <div
-          role="status"
-          aria-live="polite"
-          style={{
-            position: "fixed",
-            left: "50%",
-            bottom: 10,
-            transform: "translateX(-50%)",
-            padding: "4px 10px",
-            borderRadius: 999,
-            border: "1px solid var(--orbit-primary)",
-            background: "var(--orbit-surface-elevated)",
-            color: "var(--orbit-on-bg)",
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            fontWeight: 600,
-            pointerEvents: "none",
+    <LanguageProvider language={overlayLanguage}>
+      <main
+        data-theme={config.appearance.theme}
+        data-reduced-motion={String(config.appearance.reducedMotion)}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <RadialMenu
+          variant="overlay"
+          silent={config.appearance.silent}
+          theme={config.appearance.theme}
+          showLabels={config.appearance.showLabels}
+          opacity={config.appearance.opacity}
+          reducedMotion={config.appearance.reducedMotion}
+          cancelOnOutsideRelease={config.activation.cancelOnOutsideClick}
+          openToken={openToken}
+          pointerPos={pointerPos}
+          releaseEvent={releaseEvent}
+          slots={config.slots}
+          slotCount={config.slotCount}
+          onExecute={handleOverlayExecute}
+          onEditAction={() => void openNativeSettings()}
+          onCancel={() => {
+            if (config.activation.cancelOnSafeCenter) {
+              void hideNativeOverlay();
+            }
           }}
-        >
-          Orbit Dial · {dialValue}%
-        </div>
-      )}
-    </main>
+        />
+        {dialValue !== null && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              position: "fixed",
+              left: "50%",
+              bottom: 10,
+              transform: "translateX(-50%)",
+              padding: "4px 10px",
+              borderRadius: 999,
+              border: "1px solid var(--orbit-primary)",
+              background: "var(--orbit-surface-elevated)",
+              color: "var(--orbit-on-bg)",
+              fontFamily: "var(--font-mono)",
+              fontSize: 11,
+              fontWeight: 600,
+              pointerEvents: "none",
+            }}
+          >
+            Saturnus Ring · {dialValue}%
+          </div>
+        )}
+      </main>
+    </LanguageProvider>
   );
 }
 
@@ -234,7 +265,7 @@ export function App() {
               fontSize: 13,
             }}
           >
-            Orbit Actions...
+            Saturnus Actio...
           </div>
         }
       >

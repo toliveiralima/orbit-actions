@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" fill="none" role="img" aria-label="Saturnus Actio Dark">
+  <title>Saturnus Actio</title>
+  <rect width="320" height="64" rx="12" fill="#000000" />
+  <g transform="translate(8 0) rotate(-22 32 32)">
+    <path d="M 4.50 32 A 27.5 5.4 0 0 1 14.49 27.84" stroke="#A78BFA" stroke-width="4.2" stroke-linecap="round" opacity="0.72" />
+    <path d="M 49.51 27.84 A 27.5 5.4 0 0 1 59.50 32" stroke="#A78BFA" stroke-width="4.2" stroke-linecap="round" opacity="0.72" />
+    <path d="M 17.20 32.35 A 14.8 14.8 0 1 1 46.80 32.35 A 27.5 5.4 0 0 1 17.20 32.35 Z" fill="#F8FAFC" />
+    <path d="M 20.32 41.09 A 27.5 5.4 0 0 0 43.68 41.09 A 14.8 14.8 0 0 1 20.32 41.09 Z" fill="#C4B5FD" />
+    <path d="M 4.50 32 A 27.5 5.4 0 0 0 59.50 32" stroke="#7B50F7" stroke-width="4.2" stroke-linecap="round" />
+  </g>
+  <text x="84" y="40" fill="#F8FAFC" font-family="Geist, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="27" font-weight="600" letter-spacing="-0.5">Saturnus <tspan fill="#A78BFA" font-weight="400" letter-spacing="-0.3">Actio</tspan></text>
+</svg>

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { RadialSlotMetrics } from "../core/radialGeometry";
 import type { RingActionConfig, SlotVisualState } from "../core/types";
+import { getLocalizedDefaultActionText } from "../data/defaultActions";
 import { useLanguage } from "../locales/LanguageContext";
 import { ActionIcon } from "./ActionIcon";
 
@@ -84,14 +85,15 @@ export function ActionSlot({
   const lastPointerTypeRef = useRef<string | undefined>(undefined);
   const isActive = visualState === "hover" || visualState === "selected";
   const isConfirmed = visualState === "confirmed";
+  const localizedText = getLocalizedDefaultActionText(action.label, action.hint, language);
   const displayLabel =
     action.type === "empty"
       ? l("Livre", "Empty")
-      : action.label || l("Sem nome", "Unnamed");
+      : localizedText.label || l("Sem nome", "Unnamed");
   const stateSuffix = getStateSuffix(visualState, language);
   const ariaDesc = [
     `${clockLabel}: ${displayLabel}`,
-    action.hint,
+    localizedText.hint,
     stateSuffix,
     dwellActive
       ? l(

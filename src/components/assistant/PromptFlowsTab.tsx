@@ -14,8 +14,8 @@ export function PromptFlowsTab({ flows, onSetFlows, onCopyText }: PromptFlowsTab
   const [activeFlowId, setActiveFlowId] = useState<string>(flows[0].id);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [flowVars, setFlowVars] = useState<Record<string, string>>({
-    objetivo: "Orbit Actions",
-    nome_projeto: "Orbit Actions",
+    objetivo: "Saturnus Actio",
+    nome_projeto: "Saturnus Actio",
     publico: "Usuários de Windows focados em produtividade",
     contexto: "Aplicativo desktop local-first gratuito e open source",
   });

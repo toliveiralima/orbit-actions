@@ -643,10 +643,11 @@ pub fn save_workspace_json_to_path(path: &Path, payload: &str) -> Result<(), Str
 }
 
 pub fn clear_workspace_json_at_path(path: &Path) -> Result<(), String> {
-    if path.exists() {
-        fs::remove_file(path).map_err(|e| format!("Failed to clear workspace file: {e}"))?;
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("Failed to clear workspace file: {e}")),
     }
-    Ok(())
 }
 
 pub fn load_workspace_json_from_disk() -> Option<String> {
@@ -832,6 +833,30 @@ mod tests {
 
         clear_workspace_json_at_path(&file).expect("clear workspace");
         assert!(load_workspace_json_from_path(&file).is_none());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn clear_workspace_json_handles_missing_and_io_error() {
+        let dir = std::env::temp_dir().join(format!(
+            "orbit_actions_ws_clear_test_{}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).expect("create temp test dir");
+
+        let file = dir.join("workspace.json");
+        fs::write(&file, "{}").expect("write workspace fixture");
+        assert!(clear_workspace_json_at_path(&file).is_ok());
+        assert!(!file.exists());
+
+        // Missing file must return Ok(())
+        assert!(clear_workspace_json_at_path(&file).is_ok());
+
+        // Directory path triggers a real I/O error instead of NotFound
+        let sub_dir = dir.join("not_a_file");
+        fs::create_dir_all(&sub_dir).expect("create subdir fixture");
+        assert!(clear_workspace_json_at_path(&sub_dir).is_err());
 
         let _ = fs::remove_dir_all(&dir);
     }

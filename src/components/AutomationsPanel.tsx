@@ -315,8 +315,8 @@ export function AutomationsPanel({
           "Real app and window execution requires the Windows desktop host.",
         ),
         suggestion: l(
-          "Use o botão Simular nesta prévia web ou execute o Orbit Actions instalado no Windows.",
-          "Use Simulate in this web preview or run the installed Orbit Actions on Windows.",
+          "Use o botão Simular nesta prévia web ou execute o Saturnus Actio instalado no Windows.",
+          "Use Simulate in this web preview or run the installed Saturnus Actio on Windows.",
         ),
         technical: `runtime=${capabilities.runtime}; nativeActionExecution=${capabilities.nativeActionExecution}`,
       });

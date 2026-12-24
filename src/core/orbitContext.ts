@@ -41,7 +41,7 @@ function hasCodeHints(text: string): boolean {
 }
 
 /**
- * Deterministic Orbit Context classifier (V5.0 Section 12).
+ * Deterministic Saturnus Context classifier (V5.0 Section 12).
  * Only analyzes content explicitly provided by the user (Level 3) or requested selection (Level 4).
  * Never reads external apps or documents silently.
  */

@@ -3,7 +3,7 @@ import { DEVELOPER_LINK_URLS, type DeveloperLinkId } from "../core/developerLink
 import type { DeveloperLanguage } from "../core/types";
 import { useAppVersion } from "../core/useAppVersion";
 import { OfficialLink } from "./OfficialLink";
-import { OrbitBrandLogo } from "./OrbitBrandLogo";
+import { SaturnusLogo } from "./SaturnusLogo";
 
 interface DeveloperPanelProps {
   language: DeveloperLanguage;
@@ -14,7 +14,7 @@ const COPY = {
   "pt-BR": {
     description:
       "Desenvolvedor independente que conecta engenharia de software, experiência industrial, automação e projetos de código aberto — criando software prático para resolver problemas reais.",
-    role: "Desenvolvedor do Orbit Actions",
+    role: "Desenvolvedor do Saturnus Actio",
     links: "Links oficiais",
     portfolio: "Portfólio",
     github: "GitHub",
@@ -30,7 +30,7 @@ const COPY = {
   "en-US": {
     description:
       "Independent developer bridging software engineering, industrial experience, automation, and open source projects — building practical software for real-world problems.",
-    role: "Developer of Orbit Actions",
+    role: "Developer of Saturnus Actio",
     links: "Official links",
     portfolio: "Portfolio",
     github: "GitHub",
@@ -94,7 +94,7 @@ export function DeveloperPanel({ language, onLanguageChange }: DeveloperPanelPro
 
       <section className="developer-project" aria-labelledby="developer-project-title">
         <h2 id="developer-project-title">
-          <OrbitBrandLogo height={80} />
+          <SaturnusLogo height={80} />
         </h2>
         <div>
           <p className="developer-project-meta">

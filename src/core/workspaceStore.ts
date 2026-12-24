@@ -1,4 +1,12 @@
 import { createDefaultSlots } from "./configStore";
+import {
+  isValidWorkspaceCandidate,
+  clearMigratedStorage,
+  isValidOrbitConfigCandidate,
+  parseJsonObject,
+  readWithLegacyMigration,
+  STORAGE_KEYS,
+} from "./legacyMigration";
 import { DEVELOPER_LINK_URLS } from "./developerLinks";
 import type { CustomLibraryAction, RingSnapshot } from "./libraryWorkspace";
 import type { RingActionConfig, RingSlotCount } from "./types";
@@ -129,7 +137,7 @@ export interface OrbitDialConfig {
 }
 
 export interface PrivacyConfig {
-  privateMode: boolean; // Orbit Private (V5.0 Section 14)
+  privateMode: boolean; // Saturnus Private (V5.0 Section 14)
   savePromptHistory: boolean; // OFF by default
   saveClipboardHistory: boolean; // OFF by default (explicit opt-in)
   useSelectionOnDemandOnly: boolean; // ON by default
@@ -220,8 +228,8 @@ export interface OrbitWorkspaceState {
   };
 }
 
-const WORKSPACE_STORAGE_KEY = "orbit_actions_workspace_state_v2";
-const WORKSPACE_BACKUP_KEY = "orbit_actions_workspace_backup_v2";
+const WORKSPACE_STORAGE_KEY = STORAGE_KEYS.workspaceCurrent;
+const WORKSPACE_BACKUP_KEY = STORAGE_KEYS.workspaceBackupCurrent;
 
 export function detectSystemLanguage(): "pt-BR" | "en-US" {
   if (typeof navigator === "undefined" || !navigator.language) return "pt-BR";
@@ -443,7 +451,7 @@ export function createInitialGestures(): GesturesConfig {
       N: { direction: "N", label: "Cima", actionName: "Nova aba", shortcut: "Ctrl+T", requireConfirmation: false, enabled: true },
       NE: { direction: "NE", label: "Cima direita", actionName: "Capturar tela", shortcut: "Win+Shift+S", requireConfirmation: false, enabled: true },
       E: { direction: "E", label: "Direita", actionName: "Avançar", shortcut: "Alt+Right", requireConfirmation: false, enabled: true },
-      SE: { direction: "SE", label: "Baixo direita", actionName: "Orbit Quick", shortcut: "Ctrl+K", requireConfirmation: false, enabled: true },
+      SE: { direction: "SE", label: "Baixo direita", actionName: "Saturnus Quick", shortcut: "Ctrl+K", requireConfirmation: false, enabled: true },
       S: { direction: "S", label: "Baixo", actionName: "Colar sem formato", shortcut: "Ctrl+Shift+V", requireConfirmation: false, enabled: true },
       SW: { direction: "SW", label: "Baixo esquerda", actionName: "Explorador", shortcut: "Win+E", requireConfirmation: false, enabled: true },
       W: { direction: "W", label: "Esquerda", actionName: "Voltar", shortcut: "Alt+Left", requireConfirmation: false, enabled: true },
@@ -562,11 +570,32 @@ export function loadWorkspaceState(): OrbitWorkspaceState {
   const fallback = createInitialWorkspaceState();
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<OrbitWorkspaceState>;
-    if (!parsed || typeof parsed !== "object") return fallback;
-    return mergeWorkspaceState(fallback, parsed);
+    const result = readWithLegacyMigration(window.localStorage, {
+      targetKey: WORKSPACE_STORAGE_KEY,
+      legacyKey: STORAGE_KEYS.workspaceLegacy,
+      backupKey: WORKSPACE_BACKUP_KEY,
+      recoveryKey: STORAGE_KEYS.workspaceRecovery,
+      validate: isValidWorkspaceCandidate,
+      transformLegacy: (raw) => {
+        const parsed = JSON.parse(raw) as Partial<OrbitWorkspaceState>;
+        return parsed.privacy?.privateMode === true
+          ? JSON.stringify({ ...parsed, promptHistory: [], clipboardHistory: [] })
+          : raw;
+      },
+    });
+    if (result.source === "invalid-current") {
+      // Preserve the corrupted target payload untouched and attempt safe recovery from backup.
+      const backupRaw = window.localStorage.getItem(WORKSPACE_BACKUP_KEY);
+      const backupParsed = backupRaw ? parseJsonObject(backupRaw) : null;
+      if (backupParsed && isValidWorkspaceCandidate(backupParsed)) {
+        return mergeWorkspaceState(fallback, backupParsed as Partial<OrbitWorkspaceState>);
+      }
+      return fallback;
+    }
+    if (!result.raw) return fallback;
+    const parsed = parseJsonObject(result.raw);
+    if (!parsed || !isValidWorkspaceCandidate(parsed)) return fallback;
+    return mergeWorkspaceState(fallback, parsed as Partial<OrbitWorkspaceState>);
   } catch {
     return fallback;
   }
@@ -749,19 +778,52 @@ export function mergeWorkspaceState(
   };
 }
 
+/**
+ * Single source of truth for stripping private histories (promptHistory / clipboardHistory)
+ * before persisting locally, sending to the native Tauri host, or exporting backups.
+ */
+export function sanitizeWorkspaceForPersistence(
+  state: OrbitWorkspaceState,
+  options?: { alwaysStripHistories?: boolean },
+): OrbitWorkspaceState {
+  const shouldStrip = options?.alwaysStripHistories === true || state.privacy.privateMode === true;
+  if (!shouldStrip) {
+    return state;
+  }
+  return {
+    ...state,
+    promptHistory: [],
+    clipboardHistory: [],
+  };
+}
+
+/**
+ * Serializes workspace state after applying centralized privacy sanitization.
+ */
+export function serializeWorkspaceForPersistence(state: OrbitWorkspaceState): string {
+  return JSON.stringify(sanitizeWorkspaceForPersistence(state));
+}
+
 export function saveWorkspaceState(state: OrbitWorkspaceState): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const toPersist: OrbitWorkspaceState = state.privacy.privateMode
-      ? {
-          ...state,
-          promptHistory: [],
-          clipboardHistory: [],
-        }
-      : state;
+    const toPersist = sanitizeWorkspaceForPersistence(state);
     const existing = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
-    if (existing) {
-      window.localStorage.setItem(WORKSPACE_BACKUP_KEY, existing);
+    if (existing !== null) {
+      const existingParsed = parseJsonObject(existing);
+      if (existingParsed && isValidWorkspaceCandidate(existingParsed)) {
+        const safeBackup = state.privacy.privateMode
+          ? JSON.stringify({
+              ...existingParsed,
+              promptHistory: [],
+              clipboardHistory: [],
+            })
+          : existing;
+        window.localStorage.setItem(WORKSPACE_BACKUP_KEY, safeBackup);
+      } else if (window.localStorage.getItem(STORAGE_KEYS.workspaceRecovery) === null) {
+        // Never overwrite a valid backup with corrupted JSON; preserve it in recovery.
+        window.localStorage.setItem(STORAGE_KEYS.workspaceRecovery, existing);
+      }
     }
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(toPersist));
     return true;
@@ -770,13 +832,12 @@ export function saveWorkspaceState(state: OrbitWorkspaceState): boolean {
   }
 }
 
-export function clearWorkspaceState(): void {
-  if (typeof window === "undefined") return;
+export function clearWorkspaceState(): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    window.localStorage.removeItem(WORKSPACE_STORAGE_KEY);
-    window.localStorage.removeItem(WORKSPACE_BACKUP_KEY);
+    return clearMigratedStorage(window.localStorage, WORKSPACE_STORAGE_KEY, WORKSPACE_BACKUP_KEY);
   } catch {
-    // Ignore storage errors
+    return false;
   }
 }
 
@@ -787,8 +848,11 @@ export function buildSafeExportPayload(
   config: unknown,
   workspace: OrbitWorkspaceState,
 ): string {
+  const sanitizedState = sanitizeWorkspaceForPersistence(workspace, {
+    alwaysStripHistories: true,
+  });
   const { sanitizedRoot, sanitizedPrivacy } = stripLegacyProviderFields(
-    workspace as unknown as Record<string, unknown>,
+    sanitizedState as unknown as Record<string, unknown>,
   );
   const sanitizedWorkspace = {
     ...sanitizedRoot,
@@ -799,6 +863,7 @@ export function buildSafeExportPayload(
   };
   return JSON.stringify(
     {
+      saturnusBackupVersion: 2,
       orbitBackupVersion: 2,
       exportedAt: new Date().toISOString(),
       config,
@@ -824,13 +889,16 @@ export interface ImportPreviewResult {
 
 export function previewImportedBackup(rawJson: string): ImportPreviewResult {
   try {
-    const parsed = JSON.parse(rawJson) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== "object") {
+    const parsed = parseJsonObject(rawJson);
+    if (!parsed) {
       return { valid: false, error: "Arquivo JSON inválido." };
     }
-    const ws = parsed.workspace as Record<string, unknown> | undefined;
-    if (!ws && !parsed.config) {
-      return { valid: false, error: "O arquivo não contém uma estrutura de backup do Orbit Actions." };
+    const ws = "workspace" in parsed ? parseJsonObject(JSON.stringify(parsed.workspace)) : null;
+    const config = "config" in parsed ? parseJsonObject(JSON.stringify(parsed.config)) : null;
+    if ((!ws && !config) ||
+      ("workspace" in parsed && (!ws || !isValidWorkspaceCandidate(ws))) ||
+      ("config" in parsed && (!config || !isValidOrbitConfigCandidate(config)))) {
+      return { valid: false, error: "Estrutura de backup inválida ou incompatível com o Saturnus Actio." };
     }
     const stripped = ws
       ? stripLegacyProviderFields(ws)
@@ -839,6 +907,9 @@ export function previewImportedBackup(rawJson: string): ImportPreviewResult {
       ? ({
           ...stripped.sanitizedRoot,
           ...(ws && "privacy" in ws ? { privacy: stripped.sanitizedPrivacy } : {}),
+          // Never resurrect private prompt/clipboard histories from imported backup files.
+          promptHistory: [],
+          clipboardHistory: [],
         } as Partial<OrbitWorkspaceState>)
       : undefined;
     return {
@@ -851,7 +922,7 @@ export function previewImportedBackup(rawJson: string): ImportPreviewResult {
         : 0,
       snapshotCount: Array.isArray(cleanWs?.ringSnapshots) ? cleanWs.ringSnapshots.length : 0,
       deprecatedIntegrationsDetected: stripped.hadDeprecated,
-      parsedConfig: parsed.config,
+      parsedConfig: config ?? undefined,
       parsedWorkspace: cleanWs,
     };
   } catch {

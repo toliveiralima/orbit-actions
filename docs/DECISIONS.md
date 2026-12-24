@@ -1,4 +1,4 @@
-# Decisões do Projeto — Orbit Actions
+# Decisões do Projeto — Saturnus Actio
 
 Registro objetivo das decisões aprovadas e das definições em aberto.
 
@@ -78,3 +78,32 @@ Validação manual pendente em Windows: testar busca por “print” e “aba fe
 - **Descontinuação e remoção de integrações proibidas:** por diretriz explícita do Protocolo V8.0, **OpenAI Codex**, **OpenRouter**, **NVIDIA API / NIM**, **Groq**, **OpenCode**, **Ollama**, **LM Studio** e conectores **BYOK** (`custom-openai-compatible`) ficam **descontinuados** (registros anteriores permanecem acima apenas como histórico auditável). O Orbit Actions opera 100% offline nas funcionalidades essenciais, sem API keys, sem endpoints localhost e sem fallbacks externos.
 - **Migração não destrutiva de dados legados:** backups e `localStorage` antigos contendo `localProvider` ou flags legadas são limpos silenciosamente via `stripLegacyProviderFields`, exibindo aviso opcional em `Configurações → Integrações` e `Backup`, sem perda de prompts, projetos, modelos, perfis ou automações.
 - **Assistente offline com histórico de versões completo:** adicionados `Refazer`, comparação com versão anterior (`Diff`), exportação local `.md`/`.txt` e busca local em `Projetos` e `Histórico`, mantendo zero novas dependências e zero chamadas de rede.
+
+## 2026-12-23 — Rebranding Saturnus Actio e Migração Não Destrutiva
+
+- **Evolução de marca para Saturnus Actio:** adotada a identidade proposta **Saturnus Actio** (slogan `Your actions. Within reach.` / `Suas ações. Ao seu alcance.`) com 15 variantes SVG estáticas sem máscara em `src/assets/brand/saturnus/`, tokens `--saturnus-*` e nomenclatura padronizada (`Saturnus Ring`, `Saturnus Quick`, `Saturnus Recipes`, `Saturnus Assistant`, `Saturnus Private`, `Saturnus Context`), sem afirmar disponibilidade jurídica de marca.
+- **Compatibilidade técnica preservada:** `identifier` Tauri (`io.github.toliveiralima.orbit-actions`), nome da crate/executável (`orbit-actions`), mutex, chave de registro `OrbitActions`, diretório `%APPDATA%\OrbitActions\`, eventos `orbit://*`, URLs remotas do GitHub e PNGs/ICOs históricos permanecem intactos até aprovação de migração quebrável e validação em CI Windows.
+- **Migração não destrutiva e idempotente (`src/core/legacyMigration.ts`):** chaves `orbit_actions_*` são copiadas para `saturnus_actio_*` com backup automático e **nunca são excluídas**, permitindo rollback seguro para `v0.4.0`. Backups exportados (`saturnus-actio-backup.json`) incluem `saturnusBackupVersion: 2` e `orbitBackupVersion: 2`.
+
+## 2026-12-24 — Consolidação da Auditoria `v0.4.0` (Porta Tauri, Fonte Única de Marca e Docs)
+
+- **Porta de desenvolvimento nativa (`src-tauri/tauri.conf.json`):** `beforeDevCommand` corrigido para `"npm.cmd run dev:tauri"` (`http://localhost:1420`) preservando `npm run dev` na porta `3000` para a prévia web.
+- **Fonte única de componentes de marca (`src/components/SaturnusLogo.tsx`):** todos os 5 consumidores ativos (`AboutPanel`, `DeveloperPanel`, `SafeCenter`, `OnboardingFlow`, `SettingsShell`) passaram a importar `SaturnusLogo`/`SaturnusMark` diretamente; `OrbitBrandLogo.tsx` e `OrbitBrandMark.tsx` ficam mantidos apenas como re-exports `@deprecated`.
+- **Preservação rigorosa de compatibilidade:** não foram alterados `identifier` (`io.github.toliveiralima.orbit-actions`), crate/executável (`orbit-actions`/`orbit_actions_lib`), `%APPDATA%\OrbitActions\`, eventos `orbit://*`, mutex `Local\OrbitActions_SingleInstance`, chave `HKCU\...\Run\OrbitActions`, nome `Abrir_Orbit_Actions.bat` nem URL `https://github.com/toliveiralima/orbit-actions` (o slug `saturnus-actio` no GitHub não existe ainda).
+- **Lockfiles transparentes:** `package-lock.json` e `Cargo.lock` não foram fabricados artificialmente (ausentes neste snapshot exportado; apenas `bun.lock` está presente na raiz); sincronizá-los no repositório Git principal antes de depender de `npm ci` no CI.
+
+## 2026-12-24 — Estabilização P0/P1 (Supressão Pós-Reset, Privacidade Nativa, Fila IPC e Build de Produção)
+
+- **Marcador persistente de restauração (`saturnus_actio_migration_state_v1`):** em vez de apagar chaves legadas `orbit_actions_*` no reset de fábrica (o que destruiria rollback), gravar tombstone `{ status: "reset" }` por chave para bloquear reimportação automática até eventual ação explícita de rollback (`clearLegacyMigrationSuppression`).
+- **Sanitização única (`sanitizeWorkspaceForPersistence` / `serializeWorkspaceForPersistence`):** toda persistência web, nativa (`saveNativeWorkspaceJson`), exportação e prévia de importação remove `promptHistory` e `clipboardHistory` quando aplicável, com fila sequencial (`workspaceWrites`) e guardas de revisão contra race conditions de hidratação/reset.
+- **Build de produção blindado em `vite.config.ts`:** definir `process.env.NODE_ENV = "production"` quando `command === "build"`, evitando que ambientes com `NODE_ENV=development` (sem `cross-env`) empacotem React em modo desenvolvimento (`entryJS` reduzido de `496.3 KB` para `283.2 KB`, `−42.9%`).
+- **Paridade de artefatos em `release-draft.yml`:** anexar `orbit-actions.exe` à draft release para correspondência `1:1` com `SHA256SUMS.txt`, validar `check:budget` e bloquear tag divergente da versão em `package.json` / `tauri.conf.json` / `Cargo.toml`.
+- **Launcher seguro (`Abrir_Orbit_Actions.bat`):** substituir `taskkill /F` por checagem `tasklist` para não interromper gravações ativas nem deixar ícone órfão na bandeja.
+
+
+## Revisão automática (24/12/2026)
+- Restaurar lockfiles oficiais pelos hashes Git, sem regenerar a árvore de dependências; npm como único gerenciador de CI.
+- Tombstone persistido antes de remover dados; falhar de forma explícita quando armazenamento estiver corrompido ou indisponível.
+- Não duplicar históricos privados durante migração. Não remover registros legados ou recovery sem decisão do usuário.
+- Release manual deve usar o tag exato já existente, nunca criar tag implicitamente a partir de outra branch.
+- Manter identidade e versão de base; nenhuma publicação remota nesta rodada.

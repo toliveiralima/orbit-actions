@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Saturnus Actio Tray Icon">
+  <title>Saturnus Actio</title>
+  <g transform="rotate(-22 16 16)">
+    <path d="M 2.5 16 A 13.5 3.1 0 0 1 7.2 13.8" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" opacity="0.75" />
+    <path d="M 24.8 13.8 A 13.5 3.1 0 0 1 29.5 16" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" opacity="0.75" />
+    <path d="M 8.6 16.2 A 7.4 7.4 0 1 1 23.4 16.2 A 13.5 3.1 0 0 1 8.6 16.2 Z" fill="#FFFFFF" />
+    <path d="M 10.6 21.1 A 13.5 3.1 0 0 0 21.4 21.1 A 7.4 7.4 0 0 1 10.6 21.1 Z" fill="#FFFFFF" />
+    <path d="M 2.5 16 A 13.5 3.1 0 0 0 29.5 16" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+  </g>
+</svg>

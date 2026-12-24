@@ -1,4 +1,4 @@
-import orbitLogo from "../assets/brand/orbit-actions-transparent.png";
+import { SaturnusLogo } from "./SaturnusLogo";
 
 interface OrbitBrandLogoProps {
   height?: number;
@@ -6,20 +6,14 @@ interface OrbitBrandLogoProps {
   decorative?: boolean;
 }
 
+/**
+ * @deprecated Compatibility wrapper preserved for external/legacy imports.
+ * Prefer importing `SaturnusLogo` directly from `./SaturnusLogo`.
+ */
 export function OrbitBrandLogo({
   height = 48,
   className,
   decorative = false,
 }: OrbitBrandLogoProps) {
-  return (
-    <img
-      src={orbitLogo}
-      width={height * 3}
-      height={height}
-      alt={decorative ? "" : "Orbit Actions"}
-      aria-hidden={decorative ? "true" : undefined}
-      className={["orbit-brand-image", className].filter(Boolean).join(" ")}
-      draggable={false}
-    />
-  );
+  return <SaturnusLogo height={height} className={className} decorative={decorative} />;
 }

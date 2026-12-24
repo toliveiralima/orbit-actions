@@ -1,4 +1,4 @@
-# DESIGN — Orbit Actions (Saturn Design System)
+# DESIGN — Saturnus Actio (Saturn Design System)
 
 > [!IMPORTANT]
 > **ESTADO: APROVADO PARA PoC NATIVA (`Tauri v2 + Rust + React`)**
@@ -19,7 +19,7 @@
   - **Lunar (identidade principal recomendada):** preto, superfícies neutras, violeta e ametista do portfólio.
   - **Alchemy (alternativa opcional):** obsidiana profunda, superfícies quentes, destaque em dourado envelhecido e octógono geométrico sutil.
   - **Silent (modo essencial / redução de ornamentação):** mesma arquitetura funcional com remoção de marcações angulares e Saturno vetorial simplificado.
-- **Assinatura visual:** logotipo oficial do Orbit Actions; o Saturno presente na arte aprovada é usado como recorte fiel para marca compacta, bandeja e ícone do aplicativo. Em Lunar e Alchemy, exibir o logotipo, o Saturno e a assinatura pessoal com transparência, diretamente sobre o tema. Preservar o canal alfa no favicon, nos ícones do Windows e no instalador. O centro seguro usa essa mesma marca compacta; não desenhar um símbolo substituto.
+- **Assinatura visual:** sistema vetorial oficial **Saturnus Actio** (`src/assets/brand/saturnus/`, 15 variantes SVG estáticas sem máscara, geometria `cx=32, cy=32, rotate(-22), R=14.8, rx=27.5, ry=5.4, stroke=4.2, gap=2.1`), com ícones rasterizados transparentes (`16–1024 px` e `icon.ico` de 6 frames) em `src-tauri/icons/`. O centro seguro (`SafeCenter`) consome diretamente `SaturnusMark` de `src/components/SaturnusLogo.tsx`. Os ativos históricos `Orbit Actions` permanecem apenas como referência de compatibilidade.
 - **Restrições obrigatórias (Don'ts):**
   - Nunca usar **Arcana** como nome ou subtítulo.
   - Nunca usar estética medieval, pergaminho, tipografia gótica, caveiras, pentagramas dominantes ou neon/cyberpunk.

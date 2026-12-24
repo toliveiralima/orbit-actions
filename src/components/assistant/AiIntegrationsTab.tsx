@@ -42,8 +42,8 @@ export function AiIntegrationsTab({
           </h2>
           <p className="panel-desc">
             {l(
-              "Escolha o destino preferido. O Orbit copia o prompt revisado e você envia manualmente no navegador — sem armazenar credenciais, cookies ou tokens.",
-              "Choose your preferred destination. Orbit copies the reviewed prompt and you submit it manually in your browser — without storing credentials, cookies, or tokens.",
+              "Escolha o destino preferido. O Saturnus copia o prompt revisado e você envia manualmente no navegador — sem armazenar credenciais, cookies ou tokens.",
+              "Choose your preferred destination. Saturnus copies the reviewed prompt and you submit it manually in your browser — without storing credentials, cookies, or tokens.",
             )}
           </p>
         </div>
@@ -157,8 +157,8 @@ export function AiIntegrationsTab({
           </h2>
           <p className="panel-desc">
             {l(
-              "O Orbit Actions monta, diagnostica e refina prompts diretamente no seu dispositivo — sem APIs pagas, sem login, sem chaves ocultas e sem servidores locais de IA.",
-              "Orbit Actions builds, diagnoses, and refines prompts directly on your device — with no paid APIs, no login, no hidden keys, and no local LLM servers required.",
+              "O Saturnus Actio monta, diagnostica e refina prompts diretamente no seu dispositivo — sem APIs pagas, sem login, sem chaves ocultas e sem servidores locais de IA.",
+              "Saturnus Actio builds, diagnoses, and refines prompts directly on your device — with no paid APIs, no login, no hidden keys, and no local LLM servers required.",
             )}
           </p>
         </div>
@@ -212,8 +212,8 @@ export function AiIntegrationsTab({
             </span>
             <span>
               {l(
-                "Nenhum prompt é enviado automaticamente. O Orbit copia o texto revisado para você colar no destino que escolher.",
-                "No prompt is ever transmitted automatically. Orbit copies the reviewed text so you can paste it into your chosen destination.",
+                "Nenhum prompt é enviado automaticamente. O Saturnus copia o texto revisado para você colar no destino que escolher.",
+                "No prompt is ever transmitted automatically. Saturnus copies the reviewed text so you can paste it into your chosen destination.",
               )}
             </span>
           </div>
@@ -236,8 +236,8 @@ export function AiIntegrationsTab({
           </span>
           <span>
             {l(
-              "O Orbit Actions nunca usa chaves ocultas, nunca envia dados em segundo plano e nunca finge respostas de modelos externos.",
-              "Orbit Actions never embeds hidden keys, never sends data in the background, and never fakes external model responses.",
+              "O Saturnus Actio nunca usa chaves ocultas, nunca envia dados em segundo plano e nunca finge respostas de modelos externos.",
+              "Saturnus Actio never embeds hidden keys, never sends data in the background, and never fakes external model responses.",
             )}
           </span>
         </div>

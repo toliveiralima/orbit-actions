@@ -23,7 +23,7 @@
     },
     "library": {
       "title": "Biblioteca",
-      "subtitle": "Pesquise ações prontas, favoritos e pacotes de produtividade (Orbit Recipes)."
+      "subtitle": "Pesquise ações prontas, favoritos e pacotes de produtividade (Saturnus Recipes)."
     },
     "automations": {
       "title": "Automações",
@@ -35,7 +35,7 @@
     },
     "controls": {
       "title": "Controles",
-      "subtitle": "Ajuste ativação por mouse e teclado, perfis, gestos direcionais e Controle giratório."
+      "subtitle": "Ajuste ativação por mouse e teclado, perfis, gestos direcionais e Saturnus Ring (controle giratório)."
     },
     "appearance": {
       "title": "Aparência",
@@ -46,12 +46,12 @@
       "subtitle": "Geral, controles, aparência, acessibilidade, integrações, privacidade, backup e diagnóstico."
     },
     "about": {
-      "title": "Sobre o Orbit Actions",
+      "title": "Sobre o Saturnus Actio",
       "subtitle": "Versão instalada, licença Apache-2.0, arquitetura e compromissos open source."
     },
     "developer": {
       "title": "Desenvolvedor",
-      "subtitle": "Autoria, canais oficiais e informações do projeto Orbit Actions."
+      "subtitle": "Autoria, canais oficiais e informações do projeto Saturnus Actio."
     }
   },
   "common": {

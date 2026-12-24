@@ -31,10 +31,10 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
     <div className="split-grid">
       <section
         className="panel form-stack"
-        aria-label={l("Prévia interativa do Orbit Dial", "Interactive Orbit Dial preview")}
+        aria-label={l("Prévia interativa do Saturnus Ring", "Interactive Saturnus Ring preview")}
       >
         <div>
-          <h2 className="panel-title">{l("Orbit Dial (Controle giratório)", "Orbit Dial (Rotary control)")}</h2>
+          <h2 className="panel-title">{l("Saturnus Ring (Controle giratório)", "Saturnus Ring (Rotary control)")}</h2>
           <p className="panel-desc">
             {l(
               "A roda do mouse só ajusta o mostrador quando o cursor está sobre ele, preservando a rolagem normal da página.",
@@ -115,7 +115,7 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
             <input
               id="orbit-dial-tab-field-1"
               type="range"
-              aria-label={l("Valor simulado do Orbit Dial", "Simulated Orbit Dial value")}
+              aria-label={l("Valor simulado do Saturnus Ring", "Simulated Saturnus Ring value")}
               className="range-input"
               min={0}
               max={activeDialMeta.max}
@@ -138,13 +138,13 @@ export function OrbitDialTab({ workspace, onUpdateWorkspace }: OrbitDialTabProps
 
       <section
         className="panel form-stack"
-        aria-label={l("Configuração do Orbit Dial", "Orbit Dial configuration")}
+        aria-label={l("Configuração do Saturnus Ring", "Saturnus Ring configuration")}
       >
-        <h2 className="panel-title">{l("Modos do Orbit Dial", "Orbit Dial modes")}</h2>
+        <h2 className="panel-title">{l("Modos do Saturnus Ring", "Saturnus Ring modes")}</h2>
         <div
           className="ai-dest-grid"
           role="group"
-          aria-label={l("Selecionar modo do Orbit Dial", "Select Orbit Dial mode")}
+          aria-label={l("Selecionar modo do Saturnus Ring", "Select Saturnus Ring mode")}
         >
           {dialModes.map((m) => (
             <button

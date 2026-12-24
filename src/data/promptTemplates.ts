@@ -306,7 +306,7 @@ export const INITIAL_PROMPT_TEMPLATES: readonly PromptTemplateItem[] = [
     category: "Vídeos",
     template:
       "Objetivo: criar roteiro de vídeo demonstrativo de {{objetivo}}.\nPúblico: {{publico}}\nDiferenciais reais: {{contexto}}\n\nFormate em tabela com: Tempo, O que aparece na tela, Narração falada.",
-    example: "Vídeo de 60 segundos mostrando o menu radial do Orbit Actions.",
+    example: "Vídeo de 60 segundos mostrando o menu radial do Saturnus Actio.",
     expectedFormat: "Tabela Cena x Narração",
     tags: ["video", "roteiro", "demo", "produto"],
     language: "pt-BR",

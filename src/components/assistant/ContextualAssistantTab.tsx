@@ -60,10 +60,10 @@ export function ContextualAssistantTab({
     <div className="split-grid">
       <section
         className="panel form-stack"
-        aria-label={l("Orbit Context e anel de 8 ações", "Orbit Context and 8-action ring")}
+        aria-label={l("Saturnus Context e anel de 8 ações", "Saturnus Context and 8-action ring")}
       >
         <div>
-          <h2 className="panel-title">{l("Orbit Context (Ações sob demanda)", "Orbit Context (On-demand actions)")}</h2>
+          <h2 className="panel-title">{l("Saturnus Context (Ações sob demanda)", "Saturnus Context (On-demand actions)")}</h2>
           <p className="panel-desc">
             {l(
               "Reconhece contexto em 4 níveis progressivos sem monitorar sua tela nem ler a área de transferência em segundo plano.",
@@ -148,7 +148,7 @@ export function ContextualAssistantTab({
         {contextEvaluation.suggestions.length > 0 && (
           <div className="form-stack" style={{ gap: 8 }}>
             <span className="field-label">
-              {l("Ações seguras sugeridas pelo Orbit Context", "Safe actions suggested by Orbit Context")}
+              {l("Ações seguras sugeridas pelo Saturnus Context", "Safe actions suggested by Saturnus Context")}
             </span>
             <div className="ring-reorder-group">
               {contextEvaluation.suggestions.map((sug) => (

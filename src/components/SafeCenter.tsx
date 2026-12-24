@@ -1,5 +1,5 @@
 import { useLanguage } from "../locales/LanguageContext";
-import { OrbitBrandMark } from "./OrbitBrandMark";
+import { SaturnusMark } from "./SaturnusLogo";
 
 export interface SafeCenterProps {
   title: string;
@@ -54,7 +54,7 @@ export function SafeCenter({
         }
         title={isEditor ? l("Redefinir prévia", "Reset preview") : l("Cancelar (Esc)", "Cancel (Esc)")}
       >
-        <OrbitBrandMark size={showErrorAction ? 36 : isEditor ? 48 : 56} />
+        <SaturnusMark size={showErrorAction ? 36 : isEditor ? 48 : 56} decorative />
         <span className="orbit-center-title">{title}</span>
         <span className="orbit-center-hint">{hint}</span>
       </button>

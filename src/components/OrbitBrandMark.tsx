@@ -1,20 +1,14 @@
-import orbitMark from "../assets/brand/orbit-actions-icon-transparent.png";
+import { SaturnusMark } from "./SaturnusLogo";
 
 interface OrbitBrandMarkProps {
   size?: number;
   className?: string;
 }
 
+/**
+ * @deprecated Compatibility wrapper preserved for external/legacy imports.
+ * Prefer importing `SaturnusMark` directly from `./SaturnusLogo`.
+ */
 export function OrbitBrandMark({ size = 40, className }: OrbitBrandMarkProps) {
-  return (
-    <img
-      src={orbitMark}
-      width={size}
-      height={size}
-      alt=""
-      aria-hidden="true"
-      className={["orbit-brand-mark", className].filter(Boolean).join(" ")}
-      draggable={false}
-    />
-  );
+  return <SaturnusMark size={size} className={className} decorative />;
 }

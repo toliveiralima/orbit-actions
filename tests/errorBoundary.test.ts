@@ -5,8 +5,8 @@ import { getErrorBoundaryCopy } from "../src/components/OrbitErrorBoundary";
 test("getErrorBoundaryCopy returns clean localized fallback text for overlay and settings", () => {
   const overlayPt = getErrorBoundaryCopy("overlay", false);
   const overlayEn = getErrorBoundaryCopy("overlay", true);
-  assert.equal(overlayPt.title, "Orbit Actions pausado");
-  assert.equal(overlayEn.title, "Orbit Actions paused");
+  assert.equal(overlayPt.title, "Saturnus Actio pausado");
+  assert.equal(overlayEn.title, "Saturnus Actio paused");
 
   const settingsPt = getErrorBoundaryCopy("settings", false);
   const settingsEn = getErrorBoundaryCopy("settings", true);

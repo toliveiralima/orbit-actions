@@ -1,5 +1,5 @@
 /**
- * Orbit Prompt Architect — 100% local, zero-API, privacy-first conversational engine.
+ * Saturnus Prompt Architect — 100% local, zero-API, privacy-first conversational engine.
  * Transforms loose ideas into high-craft, copy-ready prompts through natural
  * multi-turn dialogue, domain blueprints, prompt-engineering techniques, and
  * tailored clickable suggestions in pt-BR and en-US.

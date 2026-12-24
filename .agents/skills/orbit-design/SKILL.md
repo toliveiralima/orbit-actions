@@ -3,7 +3,7 @@ name: orbit-design
 description: >-
   Use this skill when receiving, importing, analyzing, or implementing designs
   from Google Stitch (links, Stitch MCP, DESIGN.md, PNG, SVG, HTML/CSS, tokens,
-  or prototypes) while preserving Orbit Actions' Saturn identity and accessibility.
+  or prototypes) while preserving Saturnus Actio's Saturn identity and accessibility.
 ---
 
 # Orbit Design

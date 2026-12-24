@@ -76,7 +76,7 @@ const CATEGORY_EN: Record<string, string> = {
   Janelas: "Windows Mgmt",
   Áudio: "Audio",
   Navegação: "Navigation",
-  Orbit: "Orbit",
+  Orbit: "Saturnus",
 };
 
 const EMPTY_DRAFT: CustomLibraryActionDraft = {
@@ -349,8 +349,8 @@ export function LibraryPanel({
           {
             id: "recipes",
             label: l(
-              `Pacotes · Orbit Recipes (${ORBIT_RECIPES.length})`,
-              `Packages · Orbit Recipes (${ORBIT_RECIPES.length})`,
+              `Pacotes · Saturnus Recipes (${ORBIT_RECIPES.length})`,
+              `Packages · Saturnus Recipes (${ORBIT_RECIPES.length})`,
             ),
           },
           {
@@ -506,7 +506,7 @@ export function LibraryPanel({
                   aria-pressed={category === cat}
                   onClick={() => setCategory(cat)}
                 >
-                  {language === "en-US" ? (CATEGORY_EN[cat] ?? cat) : cat}
+                  {language === "en-US" ? (CATEGORY_EN[cat] ?? cat) : cat === "Orbit" ? "Saturnus" : cat}
                 </button>
               ))}
             </div>
@@ -625,7 +625,7 @@ export function LibraryPanel({
                           <span className="item-row-title">{label}</span>
                           <span className="item-row-sub">
                             <span className="mono-tabular">{target}</span> ·{" "}
-                            {language === "en-US" ? (CATEGORY_EN[group] ?? group) : group}
+                            {language === "en-US" ? (CATEGORY_EN[group] ?? group) : group === "Orbit" ? "Saturnus" : group}
                           </span>
                         </div>
                       </div>
@@ -666,9 +666,9 @@ export function LibraryPanel({
 
       {mainTab === "recipes" && (
         <div className="split-grid--sidebar lib-recipes-grid">
-          <section className="panel form-stack lib-recipes-sidebar" aria-label={l("Pacotes Orbit Recipes", "Orbit Recipes packages")}>
+          <section className="panel form-stack lib-recipes-sidebar" aria-label={l("Pacotes Saturnus Recipes", "Saturnus Recipes packages")}>
             <div>
-              <h2 className="panel-title">Orbit Recipes</h2>
+              <h2 className="panel-title">Saturnus Recipes</h2>
               <p className="panel-desc">
                 {l(
                   "11 pacotes neutros com comparação lado a lado e desfazer rápido.",
@@ -894,8 +894,8 @@ export function LibraryPanel({
                 </span>
                 <span>
                   {l(
-                    "Crie um ponto de restauração acima ou aplique um pacote Orbit Recipes para gerar um snapshot automático.",
-                    "Create a restore point above or apply an Orbit Recipes pack to generate an automatic snapshot.",
+                    "Crie um ponto de restauração acima ou aplique um pacote Saturnus Recipes para gerar um snapshot automático.",
+                    "Create a restore point above or apply a Saturnus Recipes pack to generate an automatic snapshot.",
                   )}
                 </span>
               </div>

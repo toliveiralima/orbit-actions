@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This document summarizes direct dependencies, notable transitive crates, and asset attribution status for **Orbit Actions**.
+This document summarizes direct dependencies, notable transitive crates, and asset attribution status for **Saturnus Actio** *(formerly Orbit Actions)*.
 
 ## Direct Frontend Dependencies (`package.json` / `package-lock.json`)
 
@@ -42,7 +42,7 @@ All transitive Cargo crates resolved in `Cargo.lock` are permissive (`MIT`, `Apa
 
 ## Icons & Fonts
 
-- **Orbit Actions and developer logos:** approved original artwork copied unchanged from the developer portfolio (`PNG` logo and `SVG` wordmark). The compact application mark is cropped from the approved Orbit Actions logo; see [docs/BRANDING.md](docs/BRANDING.md). Action SVG icons are original inline vectors created specifically for Orbit Actions.
+- **Saturnus Actio and developer logos:** 15 original static SVG variants created for Saturnus Actio (`src/assets/brand/saturnus/`), rasterized RGBA icon derivatives (`16`–`1024 px` PNG and multi-resolution `.ico`), plus preserved historical Orbit Actions assets and developer wordmark SVG; see [docs/BRANDING.md](docs/BRANDING.md). Action SVG icons are original inline vectors created specifically for the project.
 - **Geist** © 2024 The Geist Project Authors. Latin variable WOFF2 from `@fontsource-variable/geist` 5.3.1. [SIL Open Font License 1.1](public/fonts/geist-LICENSE.txt).
 - **JetBrains Mono** © 2020 The JetBrains Mono Project Authors. Latin variable WOFF2 from `@fontsource-variable/jetbrains-mono` 5.3.1. [SIL Open Font License 1.1](public/fonts/jetbrains-mono-LICENSE.txt).
 

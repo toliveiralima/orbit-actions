@@ -171,8 +171,8 @@ export function OrbitSearchModal({
     if (onTogglePrivateMode) {
       const keywords = "modo privado private mode orbit private privacidade privacy sigilo";
       const title = privateMode
-        ? l("Desativar modo privado (Orbit Private)", "Disable private mode (Orbit Private)")
-        : l("Ativar modo privado (Orbit Private)", "Enable private mode (Orbit Private)");
+        ? l("Desativar modo privado (Saturnus Private)", "Disable private mode (Saturnus Private)")
+        : l("Ativar modo privado (Saturnus Private)", "Enable private mode (Saturnus Private)");
       if (!q || title.toLowerCase().includes(q) || keywords.includes(q)) {
         list.push({
           id: "cmd-toggle-private",
@@ -306,7 +306,7 @@ export function OrbitSearchModal({
             id: `recipe-${recipe.id}`,
             kind: "recipe",
             title: l(recipe.namePt, recipe.nameEn),
-            subtitle: `${l("Pacote Orbit Recipes", "Orbit Recipes pack")} · ${recipe.suggestedActions.length} ${l("ações", "actions")}`,
+            subtitle: `${l("Pacote Saturnus Recipes", "Saturnus Recipes pack")} · ${recipe.suggestedActions.length} ${l("ações", "actions")}`,
             onExecute: () => {
               onNavigateSection("library");
               onClose();
@@ -391,17 +391,17 @@ export function OrbitSearchModal({
 
     const sections: Array<[SettingsSection, SettingsHubSubArea | undefined, string, string]> = [
       ["ring", undefined, l("Meus anéis", "My Rings"), l("Editar posições e perfis", "Edit slots and profiles")],
-      ["library", undefined, l("Biblioteca e Orbit Recipes", "Library & Orbit Recipes"), l("Ações prontas e pacotes temáticos", "Ready actions and themed packs")],
+      ["library", undefined, l("Biblioteca e Saturnus Recipes", "Library & Saturnus Recipes"), l("Ações prontas e pacotes temáticos", "Ready actions and themed packs")],
       ["automations", undefined, l("Automações e Ambientes", "Automations & Workspaces"), l("Fluxos passo a passo e 8 modelos neutros", "Step-by-step flows & 8 neutral templates")],
-      ["assistant", undefined, l("Assistente Orbit", "Orbit Assistant"), l("Criar, modelos, fluxos, projetos e histórico", "Create, templates, flows, projects & history")],
+      ["assistant", undefined, l("Saturnus Assistant", "Saturnus Assistant"), l("Criar, modelos, fluxos, projetos e histórico", "Create, templates, flows, projects & history")],
       ["settings", "general", l("Configurações → Geral", "Settings → General"), l("Idioma, inicialização e ferramentas rápidas", "Language, startup & quick tools")],
       ["settings", "controls", l("Configurações → Mouse e teclado", "Settings → Mouse & keyboard"), l("Atalho global, clique e perfis", "Global shortcut, hold & profiles")],
       ["settings", "gestures", l("Configurações → Gestos", "Settings → Gestures"), l("8 direções e treinamento", "8 directions & training")],
-      ["settings", "dial", l("Configurações → Controle giratório", "Settings → Orbit Dial"), l("Volume, zoom e abas na roda do mouse", "Volume, zoom & tabs on mouse wheel")],
+      ["settings", "dial", l("Configurações → Saturnus Ring", "Settings → Saturnus Ring"), l("Volume, zoom e abas na roda do mouse", "Volume, zoom & tabs on mouse wheel")],
       ["settings", "appearance", l("Configurações → Aparência & Brand Lab", "Settings → Appearance & Brand Lab"), l("Temas, tamanho do anel e exploração visual", "Themes, ring size & brand exploration")],
       ["settings", "accessibility", l("Configurações → Acessibilidade", "Settings → Accessibility"), l("Alto contraste, canhoto, dwell e escala", "High contrast, left-handed, dwell & scale")],
-      ["settings", "integrations", l("Configurações → Integrações", "Settings → Integrations"), l("Destinos no navegador e provedor local", "Browser destinations & local provider")],
-      ["settings", "privacy", l("Configurações → Privacidade (Orbit Private)", "Settings → Privacy (Orbit Private)"), l("Modo privado, apps excluídos e limpeza", "Private mode, excluded apps & cleanup")],
+      ["settings", "integrations", l("Configurações → Integrações", "Settings → Integrations"), l("Destinos gratuitos no navegador (100% offline)", "Free browser destinations (100% offline)")],
+      ["settings", "privacy", l("Configurações → Privacidade (Saturnus Private)", "Settings → Privacy (Saturnus Private)"), l("Modo privado, apps excluídos e limpeza", "Private mode, excluded apps & cleanup")],
       ["settings", "backup", l("Configurações → Backup", "Settings → Backup"), l("Exportar e importar JSON seguro", "Export and import safe JSON")],
       ["settings", "performance", l("Configurações → Desempenho", "Settings → Performance"), l("Otimizações para hardware modesto", "Modest-hardware optimizations")],
       ["settings", "diagnostics", l("Configurações → Diagnóstico", "Settings → Diagnostics"), l("Capacidades do ambiente e validação do anel", "Runtime capabilities & ring validation")],
@@ -474,7 +474,7 @@ export function OrbitSearchModal({
         className="search-palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Orbit Quick"
+        aria-label="Saturnus Quick"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -520,13 +520,13 @@ export function OrbitSearchModal({
             )}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label={l("Campo de busca do Orbit Quick", "Orbit Quick search input")}
+            aria-label={l("Campo de busca do Saturnus Quick", "Saturnus Quick search input")}
           />
           <button
             type="button"
             className="btn btn--ghost btn--sm"
             onClick={onClose}
-            aria-label={l("Fechar Orbit Quick", "Close Orbit Quick")}
+            aria-label={l("Fechar Saturnus Quick", "Close Saturnus Quick")}
           >
             Esc
           </button>
@@ -535,7 +535,7 @@ export function OrbitSearchModal({
         <div
           className="search-palette-body"
           role="listbox"
-          aria-label={l("Resultados do Orbit Quick", "Orbit Quick results")}
+          aria-label={l("Resultados do Saturnus Quick", "Saturnus Quick results")}
         >
           {copyFeedback && (
             <div className="notice notice--success" role="status">

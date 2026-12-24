@@ -54,11 +54,11 @@ jobs:
 
       - name: Run Clippy
         working-directory: src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Run Rust unit tests
         working-directory: src-tauri
-        run: cargo test
+        run: cargo test --locked
 
       - name: Build Windows NSIS installer
         run: npx tauri build --bundles nsis
@@ -72,7 +72,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           function Test-OrbitInstaller([string]$Setup) {
-            $dir = Join-Path $env:LOCALAPPDATA 'Orbit Actions'
+            $dir = Join-Path $env:LOCALAPPDATA 'Saturnus Actio'
             if (Test-Path -LiteralPath $dir) { throw "Expected a clean runner" }
             $process = Start-Process -FilePath $Setup -ArgumentList '/S' -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Install failed $($process.ExitCode)" }

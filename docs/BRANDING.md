@@ -1,63 +1,72 @@
-# Orbit Actions branding
+# Identidade Visual e Guia de Marca — Saturnus Actio
 
-This document records the approved Orbit Actions and developer identity assets used by the desktop app. The portfolio is the source of truth for both marks.
+> **Status:** evolução de marca concluída a partir de **Orbit Actions** (sem afirmação de registro ou disponibilidade jurídica da marca — verificar INPI / USPTO / EUIPO antes de uso comercial).
 
-## Official sources
+## 1. Identidade Oficial Proposta
 
-- Portfolio: <https://toliveiralima.pages.dev/>
-- Orbit Actions logo source: [`src/assets/brand/orbit-actions.png`](../src/assets/brand/orbit-actions.png), copied unchanged from the portfolio's approved project artwork.
-- Developer wordmark source: [`src/assets/brand/toliveiralima-wordmark.svg`](../src/assets/brand/toliveiralima-wordmark.svg), copied unchanged from the portfolio's approved dark wordmark.
-- Transparent UI variants: [`orbit-actions-transparent.png`](../src/assets/brand/orbit-actions-transparent.png), [`orbit-actions-icon-transparent.png`](../src/assets/brand/orbit-actions-icon-transparent.png), and [`toliveiralima-wordmark-transparent.svg`](../src/assets/brand/toliveiralima-wordmark-transparent.svg). These are display derivatives; the originals above remain untouched.
-- Reference crop (archive only): [`src-tauri/icons/orbit-actions-icon-source.png`](../src-tauri/icons/orbit-actions-icon-source.png), a square crop of the Saturn emblem from the approved 1536 × 512 PNG. Its source rectangle is `(77, 57, 400, 400)`; no paths, geometry, or colors were redrawn.
+| Atributo | Valor |
+| :--- | :--- |
+| **Nome comercial** | **Saturnus Actio** |
+| **Nome curto** | **Saturnus** |
+| **Slug** | `saturnus-actio` |
+| **Slogan internacional** | `Your actions. Within reach.` |
+| **Slogan brasileiro** | `Suas ações. Ao seu alcance.` |
+| **Desenvolvedor** | `toliveiralima.dev` (Thiago Oliveira Lima) |
+| **Licença** | `Apache-2.0` |
+| **Filosofia** | Gratuito, open source, local-first, offline, leve e sem telemetria |
 
-The portfolio contains no original vector artwork for the Orbit Actions logo and no alternate light-surface developer wordmark. Do not describe the raster artwork as a vector or synthesize an alternate logo. Use transparent derivatives on all surfaces, including the Windows tray, executable and installer.
+*Saturnus* remete a Saturno em latim; *Actio* representa ação e execução. A marca comunica precisão, movimento orbital e eficiência em software profissional de produtividade — evitando estética infantil, excesso de brilho ou visual de jogo espacial.
 
-## Transparent UI variants
+## 2. Sistema de Logotipos SVG (`src/assets/brand/saturnus/`)
 
-Regenerate display variants from the untouched official sources. For PNGs, map near-black background pixels (`max(R, G, B) <= 10`) to alpha `0`, keep interior foreground pixels (`max >= 238` for neutral white text, `max >= 242` for violet/lavender artwork) 100% opaque with their exact original RGB values, and unpremultiply intermediate anti-aliased edge pixels against pure black so there is no dark halo on Lunar or Alchemy surfaces. For the SVG wordmark, remove only its full-canvas black `<rect>` from the derivative. Never overwrite the source assets. Use transparent CSS backgrounds on the images. Keep the original crop for reference only.
+Todas as 15 variantes são vetores SVG estáticos, puros, sem `<script>`, sem URLs externas e com geometria de **lacuna orbital transparente** (sem máscaras dependentes de fundo):
 
-## Color and typography
+- Planeta centrado em `(32, 32)`, inclinação `-22°`, esfera `R = 14.8`, anel `rx = 27.5`, `ry = 5.4`, traço `4.2`, lacuna transparente `2.1`.
 
-- Orbit Actions artwork: absolute black `#000000`, white `#FFFFFF`, and the original violet Saturn artwork (the most common exact violet pixel in the approved raster is `#7B50F7`). Use the artwork itself as the color authority.
-- Developer wordmark: black `#000000`, white `#FFFFFF`, violet `.dev` accent `#A78BFA`, and secondary violet `#C4B5FD`, as specified by the portfolio.
-- Both themes show the native panel color behind the artwork.
-- Product surfaces continue to use the Lunar and Alchemy tokens in [`DESIGN.md`](../DESIGN.md); the personal wordmark remains secondary to Orbit Actions.
-- The Lunar theme follows the portfolio dark palette. Use black for the canvas, `#121212` and `#1A1A1A` for surfaces, `#333333` for borders, `#A78BFA` for actions and `#C4B5FD` for focus. Alchemy retains its gold palette.
-- Geist for content and JetBrains Mono for navigation, primary actions, links and metadata are served offline from [public/fonts](../public/fonts). The two Latin variable fonts and OFL notices come from the same Fontsource packages as the portfolio.
+| # | Arquivo | Finalidade |
+| :-: | :--- | :--- |
+| 1 | `saturnus-actio-logo-horizontal.svg` | Logotipo horizontal completo |
+| 2 | `saturnus-actio-logo-vertical.svg` | Logotipo vertical empilhado |
+| 3 | `saturnus-actio-mark.svg` | Símbolo isolado (Saturno minimalista) |
+| 4 | `saturnus-actio-wordmark.svg` | Wordmark `Saturnus Actio` |
+| 5 | `saturnus-actio-mono-white.svg` | Monocromático branco (fundos escuros) |
+| 6 | `saturnus-actio-mono-black.svg` | Monocromático preto (fundos claros/impressão) |
+| 7 | `saturnus-actio-light.svg` | Versão para fundo claro (`#111827`) |
+| 8 | `saturnus-actio-dark.svg` | Versão para fundo escuro (`#F8FAFC`) |
+| 9 | `saturnus-actio-violet.svg` | Versão oficial violeta (`#7B50F7` / `#A78BFA`) |
+| 10 | `saturnus-actio-alchemy.svg` | Versão dourada Alchemy (`#D9A441`) |
+| 11 | `saturnus-actio-tray.svg` | Ícone simplificado `32×32` para bandeja do Windows |
+| 12 | `saturnus-actio-favicon.svg` | Favicon vetorial (espelhado em `public/favicon.svg`) |
+| 13 | `saturnus-actio-app-icon.svg` | Ícone do aplicativo (`512×512` squircle) |
+| 14 | `saturnus-actio-github-social.svg` | Banner social GitHub (`1280×640`) |
+| 15 | `saturnus-actio-msstore-tile.svg` | Tile Microsoft Store (`300×300`) |
 
-## Generated app icons
+## 3. Paleta Oficial
 
-The Tauri CLI generated the platform bundle assets from the 400 × 400 transparent derivative:
+| Token | Nome | Hex | Uso |
+| :--- | :--- | :--- | :--- |
+| `--saturnus-deep-space` | Deep Space | `#000000` | Fundo principal escuro |
+| `--saturnus-lunar-surface` | Lunar Surface | `#121212` | Superfícies foscas e cartões |
+| `--saturnus-violet` | Saturn Violet | `#7B50F7` | Acento primário da marca |
+| `--saturnus-amethyst` | Amethyst | `#A78BFA` | Destaque em temas escuros |
+| `--saturnus-lavender` | Lavender | `#C4B5FD` | Foco e alto contraste |
+| `--saturnus-alchemy-gold` | Alchemy Gold | `#D9A441` | Tema Alchemy |
+| `--saturnus-light-surface` | Light Surface | `#F8FAFC` | Fundo claro |
+| `--saturnus-text-dark` | Primary Text Dark | `#F8FAFC` | Texto principal sobre escuro |
+| `--saturnus-text-light` | Primary Text Light | `#111827` | Texto principal sobre claro |
 
-- PNG: 16, 20, 24, 32, 48, 64, 128, 256, 512, and 1024 px.
-- Tauri defaults: `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.ico`, and `icon.icns`.
+## 4. Tipografia Offline
 
-The 32 px, 128 px, and ICO resources are configured for the current Windows bundle. The system tray uses Tauri's default window icon, so it receives the same artwork. The project currently targets Windows; Android, iOS, and Store-only exports are not shipped.
+- **Geist** (`public/fonts/geist-latin-wght-normal.woff2`, SIL OFL 1.1): interface, títulos e comunicação.
+- **JetBrains Mono** (`public/fonts/jetbrains-mono-latin-wght-normal.woff2`, SIL OFL 1.1): atalhos, contadores tabulares e dados técnicos.
+- Zero dependência de CDN ou fontes externas.
 
-Regenerate from the repository root using a temporary output folder to avoid unrelated mobile and Store assets.
+## 5. Ícones Nativos Rasterizados e Ativos Históricos
 
-```powershell
-$source = 'src/assets/brand/orbit-actions-icon-transparent.png'
-$dest = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
-npm.cmd exec -- tauri icon $source --output $dest
-if ($LASTEXITCODE) { throw 'Icon generation failed' }
-npm.cmd exec -- tauri icon $source --png 16,20,24,32,48,64,128,256,512,1024 --output $dest
-if ($LASTEXITCODE) { throw 'PNG generation failed' }
-Get-ChildItem $dest -File | Where-Object Name -Match '^(icon\.(png|ico|icns)|\d+x\d+(@2x)?\.png)$' | Copy-Item -Destination src-tauri/icons
-Copy-Item src-tauri/icons/icon.ico public/favicon.ico
-Copy-Item src-tauri/icons/32x32.png public/icons/32x32.png
-npm.cmd test
-```
+Os ícones nativos do **Saturnus Actio** já foram rasterizados em **RGBA transparente (8 bits, canto `(0,0)` com alpha `0`)** via Chromium a partir da geometria vetorial oficial (`16, 20, 24, 32, 48, 64, 128, 256, 512` e `1024 px` em `src-tauri/icons/`, `128x128@2x.png`, `icon.png` e `src/assets/brand/saturnus/saturnus-actio-icon-1024.png`), usando traço reforçado sem círculo tracejado em `16–32 px` para legibilidade na bandeja/favicon. O `src-tauri/icons/icon.ico` contém os 6 frames multirresolução (`16, 24, 32, 48, 64, 256 px`, `16.599 bytes`) e está espelhado em `public/favicon.ico` (e `32x32.png` em `public/icons/32x32.png`), validados por `tests/branding.test.ts`.
 
-After building the Windows x64 NSIS bundle, run `node scripts/check-windows-icons.mjs` from the repository root. It checks for every ICO frame in the application and installer. The Rust build script tracks the icons folder so that incremental builds refresh embedded resources. Both NSIS installer and uninstaller reference the same ICO.
+Os ativos PNG históricos em `src/assets/brand/orbit-actions-*.png` foram preservados para rastreabilidade. O arquivo `src-tauri/icons/icon.icns` (macOS) não é usado no Windows e pode ser regenerado futuramente via `npx tauri icon src/assets/brand/saturnus/saturnus-actio-icon-1024.png`.
 
-Check 16, 20 and 24 px exports on light and dark surfaces before packaging. Larger sizes are raster upscales of the approved crop.
+## 6. Nota Jurídica
 
-## Usage
-
-- Use the full Orbit Actions artwork in app branding, About, the developer project section, README, and documentation.
-- Use the crop of the original Saturn emblem for compact app surfaces such as the radial center, onboarding, tray, and native application icon.
-- README files use the full transparent logo in dark mode and the Saturn symbol on light backgrounds to avoid white text on white.
-- Display the transparent developer SVG at up to 208 px wide. Preserve its proportions and violet suffix.
-- Personal links must point to `https://toliveiralima.pages.dev/`, `https://github.com/toliveiralima`, the portfolio-confirmed LinkedIn profile, or the published professional email. `toliveiralima.dev` is the visual brand name, not a website URL.
-- Keep external navigation local-first and restricted to the approved destinations. Do not add analytics, remote images, or CDN dependencies.
+O nome **Saturnus Actio** é uma identidade proposta pelo mantenedor. Antes de registro comercial, submissão à Microsoft Store ou proteção formal de marca, realize busca de anterioridade jurídica nos órgãos competentes.

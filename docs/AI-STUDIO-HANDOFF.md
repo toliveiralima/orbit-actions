@@ -1,4 +1,6 @@
-# AI Studio Handoff — Orbit Actions Settings UI & Radial Evolution
+# AI Studio Handoff — Orbit Actions Settings UI & Radial Evolution *(Histórico — 2026-12-06)*
+
+> **Nota de consolidação (`2026-12-23`, v0.4.0):** este documento é um registro histórico da etapa `v0.1.0-alpha.1` (antes do rebranding para **Saturnus Actio**). Para o estado atual, consulte `docs/STATUS.md`, `docs/DEVELOPMENT_STATE.md` e `docs/ANTIGRAVITY_HANDOFF.md`.
 
 **Data:** 2026-12-06  
 **Base preservada:** `v0.1.0-alpha.1` (`Tauri v2 + Rust + React 19 + TypeScript`)  

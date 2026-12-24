@@ -1,5 +1,5 @@
 /**
- * Orbit Prompt Engine — 100% local, deterministic template interpolation,
+ * Saturnus Prompt Engine — 100% local, deterministic template interpolation,
  * structural prompt diagnostics, sensitive data detection, and contextual
  * assistant instruction preparation. Never invents fake AI outputs.
  */
@@ -122,7 +122,7 @@ export function getAutoSystemVariables(context?: {
   return {
     data_atual: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
     hora_atual: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-    aplicativo_ativo: context?.activeApp ?? "Orbit Actions",
+    aplicativo_ativo: context?.activeApp ?? "Saturnus Actio",
     nome_projeto: context?.projectName ?? "",
   };
 }
@@ -564,7 +564,7 @@ export function buildContextualAssistantInstruction(
     case "fix-grammar":
       return `Corrija erros de ortografia, gramática, concordância e pontuação no texto abaixo mantendo o tom original e liste brevemente o que foi ajustado:${block}`;
     case "library":
-      return "Abrir Biblioteca de Prompts do Orbit Actions.";
+      return "Abrir Biblioteca de Prompts do Saturnus Actio.";
   }
 }
 

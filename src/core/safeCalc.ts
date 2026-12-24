@@ -167,21 +167,33 @@ export function evaluateSafeMath(rawInput: string): CalcResult | CalcError {
   function parsePrimary(): number {
     const t = peek();
     if (!t) throw new Error("Expressão incompleta.");
+    let value: number;
     if (t.type === "number") {
       consume();
-      return t.value;
-    }
-    if (t.type === "lparen") {
+      value = t.value;
+    } else if (t.type === "lparen") {
       consume();
-      const inner = parseExpression();
+      value = parseExpression();
       const closing = peek();
       if (closing?.type !== "rparen") {
         throw new Error("Parêntese não fechado.");
       }
       consume();
-      return inner;
+    } else {
+      throw new Error("Token inesperado.");
     }
-    throw new Error("Token inesperado.");
+    const next = peek();
+    const afterNext = tokens![pos + 1];
+    if (
+      next?.type === "op" &&
+      next.value === "%" &&
+      afterNext?.type !== "number" &&
+      afterNext?.type !== "lparen"
+    ) {
+      consume();
+      value /= 100;
+    }
+    return value;
   }
 
   try {
