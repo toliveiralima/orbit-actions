@@ -1,5 +1,9 @@
 # Status do Projeto — Saturnus Actio
 
+### Executores Win32 Adicionais de Automação — 24/12/2026 (`feat/win32-automation-executors`)
+- **Teclas de mídia/volume (`src-tauri/src/actions.rs`):** suporte em `parse_shortcut_chord` para `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPrevTrack` e `MediaPlayPause` (`35/35` testes Rust `PASS`, `clippy` `0` warnings).
+- **Novos executores (`src/core/automationRunner.ts`, `tests/automationRunner.test.ts`):** suporte nativo a `adjust-volume`, `arrange-windows` (`Win+Left/Right/Up/Down`) e `wait-window` (polling cancelável via `getNativeForegroundProcess`).
+
 ### Release Oficial `v0.5.1` Publicada — 24/12/2026 (`main` @ `59e93bc`)
 - **Publicação oficial (`isDraft: false`, `isPrerelease: false`, `publishedAt: 2026-12-24T09:07:54Z`):** `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1` após validação pelo mantenedor.
 - **Artefatos publicados:** `Saturnus.Actio_0.5.1_x64-setup.exe` (`2,468,316` bytes), `Saturnus.Actio_0.5.1_x64_en-US.msi` (`3,510,272` bytes), `orbit-actions.exe` (`9,788,928` bytes), `SHA256SUMS.txt` (`289` bytes).

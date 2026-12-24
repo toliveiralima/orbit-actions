@@ -4,6 +4,12 @@ All notable changes to **Saturnus Actio** *(formerly Orbit Actions)* will be doc
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Support for Windows volume/media virtual keys (`VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPrevTrack`, `MediaPlayPause`) in `parse_shortcut_chord` (`src-tauri/src/actions.rs`).
+- Native automation executors for `adjust-volume`, `arrange-windows` (`Win+Left/Right/Up/Down`), and `wait-window` (cancelable foreground-process polling) in `src/core/automationRunner.ts`.
+
 ## [0.5.1] - 2026-12-24
 
 ### Fixed

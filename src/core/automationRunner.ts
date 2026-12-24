@@ -1,4 +1,8 @@
-import { dispatchOrbitAction, type ExecutionOutcome } from "./platformAdapter";
+import {
+  dispatchOrbitAction,
+  getNativeForegroundProcess,
+  type ExecutionOutcome,
+} from "./platformAdapter";
 import type { RingActionConfig } from "./types";
 import type { AutomationFlow, AutomationStep, AutomationStepType } from "./workspaceStore";
 
@@ -9,6 +13,9 @@ export const NATIVE_EXECUTABLE_STEP_TYPES: ReadonlySet<AutomationStepType> = new
   "run-shortcut",
   "wait-delay",
   "insert-text",
+  "adjust-volume",
+  "arrange-windows",
+  "wait-window",
 ]);
 
 export type StepExecutionStatus = "executed" | "skipped-unsupported" | "failed" | "aborted";
@@ -33,6 +40,7 @@ export interface NativeAutomationRunOptions {
   dispatchAction?: (action: RingActionConfig) => Promise<ExecutionOutcome>;
   copyText?: (text: string) => Promise<void>;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
+  getForegroundProcess?: () => Promise<string | null>;
   onStepStart?: (step: AutomationStep, index: number, total: number) => void;
   onStepComplete?: (result: StepExecutionResult, total: number) => void;
 }
@@ -46,6 +54,75 @@ export function parseWaitDelayMs(raw: string): number {
   const parsed = Number.parseInt(match[0], 10);
   if (!Number.isFinite(parsed) || parsed <= 0) return 500;
   return Math.max(50, Math.min(15000, parsed));
+}
+
+export function resolveVolumeShortcut(raw: string): string | null {
+  const normalized = raw.trim().toLowerCase();
+  if (
+    normalized === "mute" ||
+    normalized === "mudo" ||
+    normalized === "silenciar" ||
+    normalized === "volumemute"
+  ) {
+    return "VolumeMute";
+  }
+  if (
+    normalized === "down" ||
+    normalized === "diminuir" ||
+    normalized === "baixar" ||
+    normalized === "-" ||
+    normalized === "volumedown"
+  ) {
+    return "VolumeDown";
+  }
+  if (
+    normalized === "up" ||
+    normalized === "aumentar" ||
+    normalized === "subir" ||
+    normalized === "+" ||
+    normalized === "volumeup"
+  ) {
+    return "VolumeUp";
+  }
+  return null;
+}
+
+export function resolveWindowArrangeShortcut(raw: string): string | null {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === "left" || normalized === "esquerda" || normalized.includes("esquerda")) {
+    return "Win+Left";
+  }
+  if (normalized === "right" || normalized === "direita" || normalized.includes("direita")) {
+    return "Win+Right";
+  }
+  if (
+    normalized === "maximize" ||
+    normalized === "maximizar" ||
+    normalized === "maximizada" ||
+    normalized.includes("maximiz")
+  ) {
+    return "Win+Up";
+  }
+  if (
+    normalized === "minimize" ||
+    normalized === "minimizar" ||
+    normalized === "minimizada" ||
+    normalized.includes("minimiz")
+  ) {
+    return "Win+Down";
+  }
+  return null;
+}
+
+export function matchesForegroundProcess(
+  foreground: string | null,
+  expectedTarget: string,
+): boolean {
+  if (!foreground) return false;
+  const normFg = foreground.trim().toLowerCase().replace(/\.exe$/, "");
+  const normExpected = expectedTarget.trim().toLowerCase().replace(/\.exe$/, "");
+  if (!normFg || !normExpected) return false;
+  return normFg === normExpected || normFg.includes(normExpected);
 }
 
 /**
@@ -74,6 +151,16 @@ export function mapAutomationStepToRingAction(step: AutomationStep): RingActionC
       return { ...base, type: "open-url", icon: "open-link", target };
     case "run-shortcut":
       return { ...base, type: "keyboard-shortcut", icon: "copy", target };
+    case "adjust-volume": {
+      const volumeKey = resolveVolumeShortcut(target);
+      if (!volumeKey) return null;
+      return { ...base, type: "keyboard-shortcut", icon: "copy", target: volumeKey, restoreFocus: false };
+    }
+    case "arrange-windows": {
+      const winShortcut = resolveWindowArrangeShortcut(target);
+      if (!winShortcut) return null;
+      return { ...base, type: "keyboard-shortcut", icon: "copy", target: winShortcut, restoreFocus: false };
+    }
     default:
       return null;
   }
@@ -121,6 +208,7 @@ export async function runNativeAutomationFlow(
   const dispatchAction = options.dispatchAction ?? dispatchOrbitAction;
   const copyText = options.copyText ?? defaultCopyText;
   const sleep = options.sleep ?? abortableSleep;
+  const getForeground = options.getForegroundProcess ?? getNativeForegroundProcess;
 
   let executedCount = 0;
   let skippedCount = 0;
@@ -171,13 +259,63 @@ export async function runNativeAutomationFlow(
         continue;
       }
 
+      if (step.type === "wait-window") {
+        const timeoutMs = Math.max(500, Math.min(30000, step.timeoutMs || 3000));
+        const pollMs = 250;
+        const deadline = Date.now() + timeoutMs;
+        let matchedProc: string | null = null;
+
+        while (!options.signal.aborted) {
+          const fg = await getForeground();
+          if (matchesForegroundProcess(fg, step.target)) {
+            matchedProc = fg;
+            break;
+          }
+          if (Date.now() >= deadline) break;
+          await sleep(Math.min(pollMs, Math.max(50, deadline - Date.now())), options.signal);
+        }
+
+        if (options.signal.aborted) {
+          options.onStepComplete?.(
+            { step, index: idx, status: "aborted", detail: "aborted" },
+            enabledSteps.length,
+          );
+          return { executedCount, skippedCount, failedCount, aborted: true, lastError };
+        }
+
+        if (matchedProc) {
+          executedCount += 1;
+          options.onStepComplete?.(
+            { step, index: idx, status: "executed", detail: matchedProc },
+            enabledSteps.length,
+          );
+        } else {
+          const errMsg = `Timeout (${timeoutMs} ms) waiting for "${step.target}"`;
+          failedCount += 1;
+          lastError = errMsg;
+          options.onStepComplete?.(
+            { step, index: idx, status: "failed", detail: errMsg },
+            enabledSteps.length,
+          );
+          if (flow.stopOnError) {
+            return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+          }
+        }
+        continue;
+      }
+
       const ringAction = mapAutomationStepToRingAction(step);
       if (!ringAction) {
-        skippedCount += 1;
+        const errMsg = `Invalid target "${step.target}" for ${step.type}`;
+        failedCount += 1;
+        lastError = errMsg;
         options.onStepComplete?.(
-          { step, index: idx, status: "skipped-unsupported", detail: step.type },
+          { step, index: idx, status: "failed", detail: errMsg },
           enabledSteps.length,
         );
+        if (flow.stopOnError) {
+          return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+        }
         continue;
       }
 
