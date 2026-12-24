@@ -71,7 +71,7 @@ jobs:
           $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $cargoContent = Get-Content src-tauri/Cargo.toml -Raw
           if ($pkgVersion -ne $tauriVersion) { throw "Version mismatch: package.json=$pkgVersion tauri.conf.json=$tauriVersion" }
-          if ($cargoContent -notmatch "(?m)^version = `"$pkgVersion`"$") { throw "Cargo.toml version does not match $pkgVersion" }
+          if ($cargoContent -notmatch "(?m)^version = `"$pkgVersion`"\r?$") { throw "Cargo.toml version does not match $pkgVersion" }
           if ($tag -ne "v$pkgVersion") { throw "Release tag '$tag' does not match v$pkgVersion" }
           Write-Host "PASS: tag $tag matches package.json, tauri.conf.json, and Cargo.toml ($pkgVersion)"
 
