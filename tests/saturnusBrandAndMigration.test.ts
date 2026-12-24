@@ -160,7 +160,7 @@ test("safeCalc supports postfix percentage (240*15%) and preserves binary modulo
   if (mod.ok) assert.equal(mod.value, 1);
 });
 
-test("version parity (0.5.0), Tauri dev port (1420), and permanent identifier are preserved", () => {
+test("version parity (0.5.1), Tauri dev port (1420), and permanent identifier are preserved", () => {
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
     version: string;
     homepage: string;
@@ -175,7 +175,7 @@ test("version parity (0.5.0), Tauri dev port (1420), and permanent identifier ar
   const cargoToml = readFileSync("src-tauri/Cargo.toml", "utf8");
 
   assert.equal(tauriConf.productName, "Saturnus Actio");
-  assert.equal(pkg.version, "0.5.0");
+  assert.equal(pkg.version, "0.5.1");
   assert.equal(tauriConf.version, pkg.version);
   assert.match(cargoToml, new RegExp(`^version = "${pkg.version}"$`, "m"));
   assert.equal(tauriConf.identifier, "io.github.toliveiralima.orbit-actions");
