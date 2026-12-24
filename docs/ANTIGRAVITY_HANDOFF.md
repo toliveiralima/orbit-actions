@@ -1,4 +1,9 @@
-# Saturnus Actio — Antigravity & Codex Handoff Package (`v0.4.0`)
+# Saturnus Actio — Antigravity & Codex Handoff Package (`v0.5.1` Draft Prerelease)
+
+### Draft Prerelease `v0.5.1` Gerada — 24/12/2026 (`main` @ `2f2f8ed`)
+- **PRs integrados:** #44 (`972a12d`), #45 (`a9fc387` — dwell no overlay + executor nativo de automações), #46 (`ef80859`), #47 (`2f2f8ed` — fix CRLF `release-draft.yml` + `0.5.1`).
+- **`Windows Draft Release` (`v0.5.1`, run `51523861423`):** `PASS` (`isDraft: true`, `isPrerelease: true`) com `Saturnus.Actio_0.5.1_x64-setup.exe`, `Saturnus.Actio_0.5.1_x64_en-US.msi`, `orbit-actions.exe` e `SHA256SUMS.txt`.
+- **Pendências humanas/externas:** validação física no Windows 10/11 (`NOT RUN`), autorização explícita para publicação definitiva de `v0.5.1`, retorno da SignPath Foundation e confirmação jurídica da marca.
 
 ### Integração local Windows & Validação Rust/Frontend — 24/12/2026 (`feature/saturnus-actio-rebranding`)
 - **Frontend:** `npm ci` `PASS`; `npm run lint` `PASS`; `npm test` **107/107 PASS**; `npm run build` `PASS` (`1.82s`); `npm run check:budget` `PASS` (`entryJS=285.4 KB` / `89.8 KB` gzip, `entryCSS=23.6 KB`, `41` chunks, `totalJS=762.5 KB`, `totalCSS=95.4 KB`).

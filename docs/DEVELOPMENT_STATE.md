@@ -1,5 +1,10 @@
 # Estado de Desenvolvimento — Saturnus Actio (`DEVELOPMENT_STATE.md`)
 
+### Draft Prerelease `v0.5.1` Gerada — 24/12/2026 (`main` @ `2f2f8ed`)
+- **Versão atual:** `0.5.1` (draft prerelease Windows, preservando `v0.4.0`).
+- **CI & Empacotamento:** `Windows CI` (`51523022003`) e `Windows Draft Release` (`51523861423`) `PASS` (`NSIS` `2,468,316` B, `MSI` `3,510,272` B, `orbit-actions.exe` `9,788,928` B, `SHA256SUMS.txt` `289` B).
+- **Pendências:** validação física interativa no Windows (`NOT RUN`), autorização para publicar `v0.5.1` fora de `draft`, SignPath Foundation e confirmação jurídica da marca.
+
 ### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
 - **Versão alvo:** `0.5.0` (draft prerelease Windows, preservando `v0.4.0`).
 - **Checks locais pré-PR:** `npm run lint`, `npm test`, `npm run build`, `npm run check:budget` e `cargo check --locked -j 2` executados em `release/v0.5.0`.

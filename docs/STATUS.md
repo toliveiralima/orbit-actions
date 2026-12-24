@@ -1,5 +1,11 @@
 # Status do Projeto — Saturnus Actio
 
+### Draft Prerelease `v0.5.1` Gerada — 24/12/2026 (`main` @ `2f2f8ed`)
+- **PR #46 (`ef80859`) e PR #47 (`2f2f8ed`) integrados em `main`:** versão `0.5.1` com correção CRLF (`\r?$`) em `.github/workflows/release-draft.yml` aprovada pelo `Windows CI` (run `51523022003`, `4m58s`).
+- **`Windows Draft Release` (`v0.5.1`, run `51523861423`):** `PASS` (`5m34s`, `isDraft: true`, `isPrerelease: true`).
+- **Artefatos gerados:** `Saturnus.Actio_0.5.1_x64-setup.exe` (`2,468,316` bytes), `Saturnus.Actio_0.5.1_x64_en-US.msi` (`3,510,272` bytes), `orbit-actions.exe` (`9,788,928` bytes), `SHA256SUMS.txt` (`289` bytes).
+- **Pendências explícitas (`NOT RUN`):** validação física interativa no Windows 10/11 (instalador `v0.5.1`, dwell no overlay, execução nativa de automações, mouse hold, `WM_MOUSEWHEEL`, multi-monitor/DPI), autorização explícita para publicação definitiva (remoção de `draft`), retorno externo da SignPath Foundation e confirmação jurídica da marca **Saturnus Actio**.
+
 ### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
 - **PR #45 integrado em `main` (`a9fc387`):** `dwellActivation` no overlay nativo e executor nativo de automações aprovados pelo `Windows CI` (run `51520224809`) e `SonarCloud`.
 - **Versão `0.5.0`:** manifestos (`package.json`, `package-lock.json`, `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`) e paridade de versão em `tests/saturnusBrandAndMigration.test.ts` atualizados sem sobrescrever a tag/release `v0.4.0`.

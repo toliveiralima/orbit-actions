@@ -1,4 +1,11 @@
-# Saturnus Actio — Validation Report (`v0.5.0` Draft Prerelease)
+# Saturnus Actio — Validation Report (`v0.5.1` Draft Prerelease)
+
+### Draft Prerelease `v0.5.1` — 24/12/2026 (`main` @ `2f2f8ed`)
+| Check | Comando / Workflow | Estado | Resultado |
+|---|---|---|---|
+| `Windows CI` (PR #47) | `ci.yml` (`51523022003`) | `PASS` | `4m58s` (frontend `112/112`, Rust `fmt/clippy/test --locked`, NSIS, `check-windows-icons.mjs`, smoke install/uninstall) |
+| `Windows Draft Release` (`v0.5.1`) | `release-draft.yml` (`51523861423`) | `PASS` | `5m34s`, `isDraft: true`, `isPrerelease: true`; `NSIS` (`2,468,316` B), `MSI` (`3,510,272` B), `orbit-actions.exe` (`9,788,928` B), `SHA256SUMS.txt` (`289` B) |
+| Validação física Windows 10/11 | Instalador `v0.5.1`, dwell, automações, mouse hold, `WM_MOUSEWHEEL`, multi-monitor/DPI | `NOT RUN` | Aguardando sessão interativa do mantenedor antes de publicar fora de `draft` |
 
 ### Preparação da Draft Prerelease `v0.5.0` — 24/12/2026 (`release/v0.5.0`)
 - **Paridade `0.5.0`:** `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` e `src-tauri/Cargo.lock` atualizados; validação física no Windows permanece `NOT RUN` até teste do instalador gerado no draft.
