@@ -4,9 +4,9 @@
 
 <img alt="Logotipo horizontal Saturnus Actio" src="src/assets/brand/saturnus/saturnus-actio-logo-horizontal.svg" width="320">
 
-[English](README.md) · [Release v0.4.0 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0) · [Rebranding](docs/REBRANDING.md) · [Migração](docs/MIGRATION.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
+[English](README.md) · [Release v0.5.1 (NSIS + MSI)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1) · [Rebranding](docs/REBRANDING.md) · [Migração](docs/MIGRATION.md) · [Changelog](CHANGELOG.md) · [Segurança](SECURITY.md)
 
-[![Release](https://img.shields.io/badge/release-v0.4.0-7B50F7?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0)
+[![Release](https://img.shields.io/badge/release-v0.5.1-7B50F7?style=flat-square)](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1)
 ![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64)-121212?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%20%C2%B7%20TypeScript-1A1A1A?style=flat-square)
 [![Licença](https://img.shields.io/badge/license-Apache--2.0-D9A441?style=flat-square)](LICENSE)
@@ -79,15 +79,16 @@ Alternar janelas, repetir atalhos desconfortáveis ou procurar comandos em menus
 
 ---
 
-## Download e Instalação (`v0.4.0`)
+## Download e Instalação (`v0.5.1`)
 
-Baixe os instaladores Windows x64 na [página da release v0.4.0](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.4.0):
+Baixe os instaladores Windows x64 na [página da release v0.5.1](https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1):
 
-- `Orbit.Actions_0.4.0_x64-setup.exe` (instalador **NSIS**)
-- `Orbit.Actions_0.4.0_x64_en-US.msi` (instalador **WiX MSI**)
+- `Saturnus.Actio_0.5.1_x64-setup.exe` (instalador **NSIS**)
+- `Saturnus.Actio_0.5.1_x64_en-US.msi` (instalador **WiX MSI**)
+- `orbit-actions.exe` (executável portátil Windows)
 - `SHA256SUMS.txt` (checksums SHA-256 para verificação)
 
-Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen (os instaladores Windows da versão 0.4.0 não têm assinatura digital) e compilação a partir do código-fonte.
+Consulte [docs/INSTALLATION.md](docs/INSTALLATION.md) para verificação de hash, notas sobre SmartScreen (os instaladores Windows da versão 0.5.1 não têm assinatura digital) e compilação a partir do código-fonte.
 
 ## Segurança, Privacidade e Licença
 

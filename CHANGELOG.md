@@ -4,7 +4,7 @@ All notable changes to **Saturnus Actio** *(formerly Orbit Actions)* will be doc
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.1] - 2026-12-24 (Draft Prerelease)
+## [0.5.1] - 2026-12-24
 
 ### Fixed
 - Fixed CRLF line-ending matching (`\r?$`) in `.github/workflows/release-draft.yml` when validating `Cargo.toml` version against release tags on Windows runners.
