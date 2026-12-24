@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { moveAutomationStep } from "../core/automationOrder";
+import { runNativeAutomationFlow } from "../core/automationRunner";
 import type { PlatformCapabilities } from "../core/types";
 import {
   AUTOMATION_STEP_META,
@@ -78,6 +79,7 @@ export function AutomationsPanel({
   } | null>(null);
   const [runLog, setRunLog] = useState<string[]>([]);
   const timerRef = useRef<number | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const startedAtRef = useRef<number>(0);
 
   // Workspaces sub-tab state
@@ -112,6 +114,8 @@ export function AutomationsPanel({
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
     };
   }, []);
 
@@ -119,6 +123,10 @@ export function AutomationsPanel({
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
+    }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
     if (interruptedByUser) {
       setRunState("interrupted");
@@ -323,7 +331,106 @@ export function AutomationsPanel({
       return;
     }
 
-    runSimulationForFlow(flow);
+    stopRun(false);
+    setRunErrorDetail(null);
+    const enabledSteps = flow.steps.filter((s) => s.enabled);
+    if (enabledSteps.length === 0) {
+      setRunState("error");
+      setRunErrorDetail({
+        friendly: l(
+          "Nenhuma etapa está ativa neste fluxo.",
+          "No steps are enabled in this flow.",
+        ),
+        suggestion: l(
+          "Ative pelo menos uma etapa ou adicione uma nova etapa antes de executar.",
+          "Enable at least one step or add a new step before running.",
+        ),
+        technical: `flowId=${flow.id}; enabledSteps=0`,
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    startedAtRef.current = Date.now();
+    setRunState("simulating");
+    setRunLog([
+      l(
+        `[Execução] Iniciando "${flow.name}" (${enabledSteps.length} ${enabledSteps.length === 1 ? "etapa" : "etapas"}) no Windows.`,
+        `[Run] Starting "${flow.name}" (${enabledSteps.length} steps) on Windows.`,
+      ),
+    ]);
+
+    void runNativeAutomationFlow(flow, {
+      signal: controller.signal,
+      onStepStart: (step, idx, total) => {
+        setRunStepIdx(idx);
+        setRunElapsedMs(Date.now() - startedAtRef.current);
+        setRunStatusText(
+          l(
+            `Executando ${idx + 1} de ${total} · ${step.label}`,
+            `Running ${idx + 1} of ${total} · ${step.label}`,
+          ),
+        );
+      },
+      onStepComplete: (result, total) => {
+        setRunElapsedMs(Date.now() - startedAtRef.current);
+        const prefix = `${result.index + 1}/${total}: ${result.step.label}`;
+        if (result.status === "executed") {
+          setRunLog((prev) => [...prev, `${prefix} → OK (${result.detail})`]);
+        } else if (result.status === "skipped-unsupported") {
+          setRunLog((prev) => [
+            ...prev,
+            l(
+              `${prefix} → Ainda sem executor nativo (${result.detail})`,
+              `${prefix} → Native executor not implemented yet (${result.detail})`,
+            ),
+          ]);
+        } else if (result.status === "failed") {
+          setRunLog((prev) => [...prev, `${prefix} → ${l("Falha", "Failed")}: ${result.detail}`]);
+        }
+      },
+    }).then((summary) => {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      setRunElapsedMs(Date.now() - startedAtRef.current);
+      setRunStepIdx(-1);
+
+      if (summary.aborted) {
+        setRunState("interrupted");
+        return;
+      }
+
+      if (summary.failedCount > 0) {
+        setRunState("error");
+        setRunErrorDetail({
+          friendly: l(
+            `Execução concluída com ${summary.failedCount} falha(s).`,
+            `Execution finished with ${summary.failedCount} failure(s).`,
+          ),
+          suggestion: l(
+            "Revise os destinos configurados nas etapas que falharam.",
+            "Review the configured targets on the failed steps.",
+          ),
+          technical: summary.lastError ?? "native-step-failed",
+        });
+        return;
+      }
+
+      setRunState("completed");
+      setRunStatusText(
+        summary.skippedCount > 0
+          ? l(
+              `Concluído: ${summary.executedCount} executada(s), ${summary.skippedCount} sem executor nativo.`,
+              `Finished: ${summary.executedCount} executed, ${summary.skippedCount} without native executor.`,
+            )
+          : l(
+              `Execução nativa concluída (${summary.executedCount} etapa(s)).`,
+              `Native execution complete (${summary.executedCount} step(s)).`,
+            ),
+      );
+    });
   };
 
   // React to contextual header button clicks

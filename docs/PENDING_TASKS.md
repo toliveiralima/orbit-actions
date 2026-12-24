@@ -13,7 +13,7 @@
    - Verificar **Saturnus Private** sincronizando com exclusão de aplicativos e suspensão de gatilhos.
 
 ## 2. Evoluções Nativas e Governança (Próximos Ciclos)
-1. **Execução real de etapas de Automação no backend Rust:** conectar etapas configuradas (`open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay`) ao comando nativo seguro com cancelamento imediato (`Interromper`).
-2. **Dwell Activation no overlay nativo:** implementar temporizador visual discreto no `RadialMenu` quando `accessibility.dwellActivation` estiver habilitado pelo usuário.
+1. **Execução real de etapas de Automação no backend (`PARCIAL — 2026-12-24`):** etapas `open-app`, `open-folder`, `open-url`, `run-shortcut`, `wait-delay` e `insert-text` já executam no host Tauri com cancelamento imediato (`AbortController`); etapas de manipulação de janelas/variáveis/áudio (`wait-window`, `arrange-windows`, `adjust-volume`, etc.) seguem reportadas como `skipped-unsupported` até implementação Win32 dedicada.
+2. **Dwell Activation no overlay nativo (`IMPLEMENTADO — 2026-12-24`, validação física `NOT RUN`):** `RadialOverlayRuntime` agora sincroniza `accessibility.dwellActivation` via `workspace.json` e ativa o temporizador discreto no `RadialMenu`.
 3. **Assinatura digital (SignPath Foundation):** integrar assinatura automática em `release-draft.yml` assim que aprovada externamente.
 4. **Decisão jurídica e renomeio remoto:** confirmar disponibilidade legal da marca **Saturnus Actio** antes de renomear o repositório GitHub (`toliveiralima/orbit-actions`), `identifier` (`io.github.toliveiralima.orbit-actions`) ou `%APPDATA%\OrbitActions\`. *(Ícones oficiais vetoriais e rasterizados em `src-tauri/icons/` já foram gerados com transparência real.)*
