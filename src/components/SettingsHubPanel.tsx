@@ -104,7 +104,7 @@ export function SettingsHubPanel({
   onResetAllData,
   onOpenOnboarding,
 }: SettingsHubPanelProps) {
-  const { l } = useLanguage();
+  const { t, l } = useLanguage();
   const [subArea, setSubArea] = useState<SettingsHubSubArea>(initialSubArea);
   const [generalTab, setGeneralTab] = useState<"system" | "clipboard">("system");
   const [controlsTab, setControlsTab] = useState<"triggers" | "profiles">("triggers");
@@ -138,11 +138,11 @@ export function SettingsHubPanel({
       ...AI_BROWSER_DESTINATIONS,
       ...workspace.customAiDestinations.map((d) => ({
         ...d,
-        note: l("Destino personalizado adicionado por você.", "Custom destination added by you."),
+        note: t.settingsHub.customDestNote,
         custom: true,
       })),
     ],
-    [workspace.customAiDestinations, l],
+    [workspace.customAiDestinations, t],
   );
 
   const selectedDestination =
@@ -156,7 +156,7 @@ export function SettingsHubPanel({
   const fallback = (
     <div className="panel" role="status" aria-live="polite" style={{ padding: 24 }}>
       <p className="panel-desc" style={{ margin: 0 }}>
-        {l("Carregando painel...", "Loading panel...")}
+        {t.settingsHub.loadingPanel}
       </p>
     </div>
   );
@@ -165,12 +165,12 @@ export function SettingsHubPanel({
     <div className="settings-hub-grid">
       <nav
         className="settings-hub-nav"
-        aria-label={l("Seções de Configurações", "Settings sections")}
+        aria-label={t.settingsHub.navAria}
       >
         {filteredAreas.length === 0 ? (
           <div className="notice" style={{ fontSize: 12 }}>
-            <span className="notice-title">{l("Nada encontrado", "No matches")}</span>
-            <span>{l("Limpe a busca no topo para ver as 13 áreas.", "Clear top search to see all 13 areas.")}</span>
+            <span className="notice-title">{t.settingsHub.noMatchesTitle}</span>
+            <span>{t.settingsHub.noMatchesBody}</span>
           </div>
         ) : (
           filteredAreas.map((item) => (
@@ -192,12 +192,12 @@ export function SettingsHubPanel({
           {subArea === "general" && (
             <div className="form-stack">
               <OrbitTabs
-                ariaLabel={l("Opções gerais", "General options")}
+                ariaLabel={t.settingsHub.generalOptionsAria}
                 activeId={generalTab}
                 onSelect={setGeneralTab}
                 items={[
-                  { id: "system", label: l("Sistema e Idioma", "System & Language") },
-                  { id: "clipboard", label: l("Área de transferência e Ferramentas", "Clipboard & Quick Tools") },
+                  { id: "system", label: t.settingsHub.systemAndLang },
+                  { id: "clipboard", label: t.settingsHub.clipboardAndTools },
                 ]}
               />
               {generalTab === "system" ? (
@@ -218,16 +218,16 @@ export function SettingsHubPanel({
           {subArea === "controls" && (
             <div className="form-stack">
               <OrbitTabs
-                ariaLabel={l("Controles e perfis", "Controls and profiles")}
+                ariaLabel={t.settingsHub.controlsAndProfilesAria}
                 activeId={controlsTab}
                 onSelect={setControlsTab}
                 items={[
-                  { id: "triggers", label: l("Mouse e Teclado", "Mouse & Keyboard") },
+                  { id: "triggers", label: t.settingsHub.mouseAndKeyboard },
                   {
                     id: "profiles",
-                    label: l(
-                      `Perfis por aplicativo (${workspace.profiles.length})`,
-                      `App profiles (${workspace.profiles.length})`,
+                    label: t.settingsHub.appProfiles.replace(
+                      "{count}",
+                      String(workspace.profiles.length),
                     ),
                   },
                 ]}
@@ -267,15 +267,12 @@ export function SettingsHubPanel({
           {subArea === "appearance" && (
             <div className="form-stack">
               <OrbitTabs
-                ariaLabel={l("Aparência e exploração de marca", "Appearance and brand exploration")}
+                ariaLabel={t.settingsHub.appearanceAria}
                 activeId={appearanceTab}
                 onSelect={setAppearanceTab}
                 items={[
-                  { id: "themes", label: l("Temas e Anel", "Themes & Ring") },
-                  {
-                    id: "brand-lab",
-                    label: l("Exploração visual da marca (5 propostas)", "Brand Exploration Lab (5 proposals)"),
-                  },
+                  { id: "themes", label: t.settingsHub.themesAndRing },
+                  { id: "brand-lab", label: t.settingsHub.brandLab },
                 ]}
               />
               {appearanceTab === "themes" ? (
@@ -315,10 +312,7 @@ export function SettingsHubPanel({
                 onUpdateWorkspace={onUpdateWorkspace}
                 onOpenInAiBrowser={() =>
                   showIntegrationsToast(
-                    l(
-                      `Destino padrão pronto: ${selectedDestination.name}. Abra o Assistente para enviar um prompt.`,
-                      `Default destination ready: ${selectedDestination.name}. Open Assistant to send a prompt.`,
-                    ),
+                    t.settingsHub.defaultDestReady.replace("{name}", selectedDestination.name),
                   )
                 }
                 onShowToast={showIntegrationsToast}
@@ -382,13 +376,10 @@ export function SettingsHubPanel({
       <OrbitConfirmModal
         open={confirmDeleteAll}
         tone="danger"
-        title={l("Excluir todos os dados locais?", "Delete all local data?")}
-        description={l(
-          "Todos os anéis personalizados, perfis, automações, trechos e preferências voltarão para os padrões neutros. Esta ação não pode ser desfeita.",
-          "All custom rings, profiles, automations, snippets, and preferences will reset to neutral defaults. This action cannot be undone.",
-        )}
-        confirmLabel={l("Confirmar exclusão", "Confirm deletion")}
-        cancelLabel={l("Cancelar", "Cancel")}
+        title={t.settingsHub.deleteAllTitle}
+        description={t.settingsHub.deleteAllDesc}
+        confirmLabel={t.settingsHub.confirmDelete}
+        cancelLabel={t.settingsHub.cancel}
         onConfirm={() => {
           onResetAllData();
           setConfirmDeleteAll(false);

@@ -139,5 +139,50 @@
     "highConflictTitle": "Possible Windows conflict",
     "warningConflictTitle": "Potential conflict notice",
     "validTitle": "Local validation complete"
+  },
+  "dialSimulator": {
+    "modeSwitched": "Saturnus Ring · mode switched to {mode}.",
+    "ringAria": "{mode}: {state}. Use arrow keys to adjust or Enter to mute.",
+    "mutedTitle": "Muted",
+    "mutedFeedback": "{mode}: muted.",
+    "valueFeedback": "{mode}: {value}.",
+    "muteBadge": "Mute",
+    "decreaseAria": "Decrease {mode}",
+    "quickModeGroupAria": "Quick Saturnus Ring mode",
+    "increaseAria": "Increase {mode}"
+  },
+  "actionLibrary": {
+    "triggerLabel": "Choose preset action",
+    "title": "Preset actions · Slot {position}",
+    "searchAria": "Search action or shortcut",
+    "searchPlaceholder": "Search snip, tab, paste, Ctrl+Z…",
+    "countLabel": "{count} actions",
+    "emptyResults": "No actions found. Try another keyword.",
+    "currentLabel": "Current · {label}",
+    "footerHint": "Shortcuts depend on the app and language. Win+V requires Windows clipboard history.",
+    "cancel": "Cancel",
+    "add": "Add",
+    "replace": "Replace action"
+  },
+  "settingsHub": {
+    "customDestNote": "Custom destination added by you.",
+    "loadingPanel": "Loading panel...",
+    "navAria": "Settings sections",
+    "noMatchesTitle": "No matches",
+    "noMatchesBody": "Clear top search to see all 13 areas.",
+    "generalOptionsAria": "General options",
+    "systemAndLang": "System & Language",
+    "clipboardAndTools": "Clipboard & Quick Tools",
+    "controlsAndProfilesAria": "Controls and profiles",
+    "mouseAndKeyboard": "Mouse & Keyboard",
+    "appProfiles": "App profiles ({count})",
+    "appearanceAria": "Appearance and brand exploration",
+    "themesAndRing": "Themes & Ring",
+    "brandLab": "Brand Exploration Lab (5 proposals)",
+    "defaultDestReady": "Default destination ready: {name}. Open Assistant to send a prompt.",
+    "deleteAllTitle": "Delete all local data?",
+    "deleteAllDesc": "All custom rings, profiles, automations, snippets, and preferences will reset to neutral defaults. This action cannot be undone.",
+    "confirmDelete": "Confirm deletion",
+    "cancel": "Cancel"
   }
 }

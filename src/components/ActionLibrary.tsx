@@ -12,7 +12,7 @@ export function ActionLibrary({
   position: number;
   apply: (next: RingActionConfig) => void;
 }) {
-  const { l } = useLanguage();
+  const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [selected, select] = useState("");
@@ -31,7 +31,7 @@ export function ActionLibrary({
           dialog.current?.querySelector("input")?.focus();
         }}
       >
-        {l("Escolher ação pronta", "Choose preset action")}
+        {t.actionLibrary.triggerLabel}
       </button>
       <dialog
         ref={dialog}
@@ -50,17 +50,14 @@ export function ActionLibrary({
       >
         <div className="form-stack">
           <h2 id="library-title" className="panel-title">
-            {l(`Ações prontas · Posição ${position}`, `Preset actions · Slot ${position}`)}
+            {t.actionLibrary.title.replace("{position}", String(position))}
           </h2>
           <input
             id="action-library-field-1"
             className="input"
             type="search"
-            aria-label={l("Buscar ação ou atalho", "Search action or shortcut")}
-            placeholder={l(
-              "Buscar por print, aba, colar, Ctrl+Z…",
-              "Search snip, tab, paste, Ctrl+Z…",
-            )}
+            aria-label={t.actionLibrary.searchAria}
+            placeholder={t.actionLibrary.searchPlaceholder}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -69,11 +66,8 @@ export function ActionLibrary({
           />
           <div role="status">
             {matches.length
-              ? l(`${matches.length} ações`, `${matches.length} actions`)
-              : l(
-                  "Nenhuma ação encontrada. Tente outra palavra.",
-                  "No actions found. Try another keyword.",
-                )}
+              ? t.actionLibrary.countLabel.replace("{count}", String(matches.length))
+              : t.actionLibrary.emptyResults}
           </div>
           <div key={query} style={{ maxHeight: "34vh", overflowY: "auto", padding: 4 }}>
             {matches.map(([label, target, group]) => (
@@ -106,21 +100,16 @@ export function ActionLibrary({
           <p aria-live="polite">
             {choice
               ? `${slot.label} → ${choice[0]}`
-              : l(`Atual · ${slot.label}`, `Current · ${slot.label}`)}
+              : t.actionLibrary.currentLabel.replace("{label}", slot.label)}
           </p>
-          <small>
-            {l(
-              "Atalhos dependem do aplicativo e do idioma. Win+V requer o histórico do Windows.",
-              "Shortcuts depend on the app and language. Win+V requires Windows clipboard history.",
-            )}
-          </small>
+          <small>{t.actionLibrary.footerHint}</small>
           <div style={{ display: "flex", justifyContent: "end", gap: 8 }}>
             <button
               type="button"
               className="btn btn--ghost"
               onClick={() => dialog.current?.close()}
             >
-              {l("Cancelar", "Cancel")}
+              {t.actionLibrary.cancel}
             </button>
             <button
               type="button"
@@ -132,9 +121,7 @@ export function ActionLibrary({
                 dialog.current?.close();
               }}
             >
-              {slot.type === "empty"
-                ? l("Adicionar", "Add")
-                : l("Substituir ação", "Replace action")}
+              {slot.type === "empty" ? t.actionLibrary.add : t.actionLibrary.replace}
             </button>
           </div>
         </div>

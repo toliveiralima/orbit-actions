@@ -1,5 +1,8 @@
 # Status do Projeto — Saturnus Actio
 
+### Migração i18n Lote 2 (Painéis Secundários) — 25/12/2026 (`feat/i18n-catalog-secondary-panels`)
+- **Componentes migrados:** `OrbitDialOverlaySimulator.tsx`, `ActionLibrary.tsx` e `SettingsHubPanel.tsx` migrados para as seções `dialSimulator`, `actionLibrary` e `settingsHub` em `src/locales/pt-BR.json` e `src/locales/en-US.json` (`115/115` testes frontend `PASS`, `check:budget` `PASS`).
+
 ### Migração i18n para Catálogos JSON Externos — 25/12/2026 (`feat/i18n-catalog-core-components`)
 - **Componentes migrados:** `RadialMenu.tsx`, `AboutPanel.tsx` e `ShortcutRecorder.tsx` migrados de `l(...)` inline para as seções `radial`, `about` e `shortcutRecorder` em `src/locales/pt-BR.json` e `src/locales/en-US.json` (`115/115` testes frontend `PASS`, `check:budget` `PASS`).
 
