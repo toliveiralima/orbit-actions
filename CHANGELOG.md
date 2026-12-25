@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
+- Migrated inline `l(...)` strings from `OrbitDialOverlaySimulator.tsx`, `ActionLibrary.tsx`, and `SettingsHubPanel.tsx` to external JSON locale catalogs (`src/locales/pt-BR.json` and `src/locales/en-US.json`).
 - Migrated inline `l(...)` strings from `RadialMenu.tsx`, `AboutPanel.tsx`, and `ShortcutRecorder.tsx` to external JSON locale catalogs (`src/locales/pt-BR.json` and `src/locales/en-US.json`).
 
 ## [0.6.0] - 2026-12-25 (Draft Prerelease)

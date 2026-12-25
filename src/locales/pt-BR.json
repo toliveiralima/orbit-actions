@@ -139,5 +139,50 @@
     "highConflictTitle": "Possível conflito com o Windows",
     "warningConflictTitle": "Atenção ao conflito potencial",
     "validTitle": "Validação local concluída"
+  },
+  "dialSimulator": {
+    "modeSwitched": "Saturnus Ring · modo alterado para {mode}.",
+    "ringAria": "{mode}: {state}. Use setas para ajustar ou Enter para silenciar.",
+    "mutedTitle": "Silenciado",
+    "mutedFeedback": "{mode}: silenciado.",
+    "valueFeedback": "{mode}: {value}.",
+    "muteBadge": "Mudo",
+    "decreaseAria": "Diminuir {mode}",
+    "quickModeGroupAria": "Modo rápido do Saturnus Ring",
+    "increaseAria": "Aumentar {mode}"
+  },
+  "actionLibrary": {
+    "triggerLabel": "Escolher ação pronta",
+    "title": "Ações prontas · Posição {position}",
+    "searchAria": "Buscar ação ou atalho",
+    "searchPlaceholder": "Buscar por print, aba, colar, Ctrl+Z…",
+    "countLabel": "{count} ações",
+    "emptyResults": "Nenhuma ação encontrada. Tente outra palavra.",
+    "currentLabel": "Atual · {label}",
+    "footerHint": "Atalhos dependem do aplicativo e do idioma. Win+V requer o histórico do Windows.",
+    "cancel": "Cancelar",
+    "add": "Adicionar",
+    "replace": "Substituir ação"
+  },
+  "settingsHub": {
+    "customDestNote": "Destino personalizado adicionado por você.",
+    "loadingPanel": "Carregando painel...",
+    "navAria": "Seções de Configurações",
+    "noMatchesTitle": "Nada encontrado",
+    "noMatchesBody": "Limpe a busca no topo para ver as 13 áreas.",
+    "generalOptionsAria": "Opções gerais",
+    "systemAndLang": "Sistema e Idioma",
+    "clipboardAndTools": "Área de transferência e Ferramentas",
+    "controlsAndProfilesAria": "Controles e perfis",
+    "mouseAndKeyboard": "Mouse e Teclado",
+    "appProfiles": "Perfis por aplicativo ({count})",
+    "appearanceAria": "Aparência e exploração de marca",
+    "themesAndRing": "Temas e Anel",
+    "brandLab": "Exploração visual da marca (5 propostas)",
+    "defaultDestReady": "Destino padrão pronto: {name}. Abra o Assistente para enviar um prompt.",
+    "deleteAllTitle": "Excluir todos os dados locais?",
+    "deleteAllDesc": "Todos os anéis personalizados, perfis, automações, trechos e preferências voltarão para os padrões neutros. Esta ação não pode ser desfeita.",
+    "confirmDelete": "Confirmar exclusão",
+    "cancel": "Cancelar"
   }
 }

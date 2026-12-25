@@ -18,7 +18,7 @@ export function OrbitDialOverlaySimulator({
   onModeChange,
   onFeedback,
 }: OrbitDialOverlaySimulatorProps) {
-  const { l } = useLanguage();
+  const { t, l } = useLanguage();
   const [activeMode, setActiveMode] = useState<DialModeId>(dialConfig.activeMode);
   const initialSpec = DIAL_MODE_SPECS.find((m) => m.id === dialConfig.activeMode) ?? DIAL_MODE_SPECS[0];
   const [value, setValue] = useState<number>(initialSpec.defaultVal);
@@ -39,12 +39,7 @@ export function OrbitDialOverlaySimulator({
     setValue(spec.defaultVal);
     setMuted(false);
     onModeChange?.(nextId);
-    onFeedback?.(
-      l(
-        `Saturnus Ring · modo alterado para ${spec.labelPt}.`,
-        `Saturnus Ring · mode switched to ${spec.labelEn}.`,
-      ),
-    );
+    onFeedback?.(t.dialSimulator.modeSwitched.replace("{mode}", l(spec.labelPt, spec.labelEn)));
   };
 
   const applyStep = (deltaY: number) => {
@@ -72,18 +67,19 @@ export function OrbitDialOverlaySimulator({
         <button
           type="button"
           className="dial-overlay-ring-btn"
-          aria-label={l(
-            `${modeLabel}: ${muted ? "Silenciado" : `${value}${modeUnit}`}. Use setas para ajustar ou Enter para silenciar.`,
-            `${modeLabel}: ${muted ? "Muted" : `${value}${modeUnit}`}. Use arrow keys to adjust or Enter to mute.`,
-          )}
+          aria-label={t.dialSimulator.ringAria
+            .replace("{mode}", modeLabel)
+            .replace("{state}", muted ? t.dialSimulator.mutedTitle : `${value}${modeUnit}`)}
           onClick={() => {
             if (!dialConfig.clickToMuteOrReset) return;
             const next = !muted;
             setMuted(next);
             onFeedback?.(
               next
-                ? l(`${modeLabel}: silenciado.`, `${modeLabel}: muted.`)
-                : l(`${modeLabel}: ${value}${modeUnit}.`, `${modeLabel}: ${value}${modeUnit}.`),
+                ? t.dialSimulator.mutedFeedback.replace("{mode}", modeLabel)
+                : t.dialSimulator.valueFeedback
+                    .replace("{mode}", modeLabel)
+                    .replace("{value}", `${value}${modeUnit}`),
             );
           }}
           onKeyDown={(e) => {
@@ -135,7 +131,7 @@ export function OrbitDialOverlaySimulator({
               fontWeight="700"
               fontFamily="var(--font-mono)"
             >
-              {muted ? l("Mudo", "Mute") : `${value}${modeUnit}`}
+              {muted ? t.dialSimulator.muteBadge : `${value}${modeUnit}`}
             </text>
             <text
               x="130"
@@ -155,11 +151,11 @@ export function OrbitDialOverlaySimulator({
           type="button"
           className="btn btn--sm"
           onClick={() => applyStep(1)}
-          aria-label={l(`Diminuir ${modeLabel}`, `Decrease ${modeLabel}`)}
+          aria-label={t.dialSimulator.decreaseAria.replace("{mode}", modeLabel)}
         >
           − {dialConfig.stepSize}
         </button>
-        <div className="segmented" role="group" aria-label={l("Modo rápido do Saturnus Ring", "Quick Saturnus Ring mode")}>
+        <div className="segmented" role="group" aria-label={t.dialSimulator.quickModeGroupAria}>
           {quickModes.map((id) => {
             const spec = DIAL_MODE_SPECS.find((m) => m.id === id);
             if (!spec) return null;
@@ -180,7 +176,7 @@ export function OrbitDialOverlaySimulator({
           type="button"
           className="btn btn--sm"
           onClick={() => applyStep(-1)}
-          aria-label={l(`Aumentar ${modeLabel}`, `Increase ${modeLabel}`)}
+          aria-label={t.dialSimulator.increaseAria.replace("{mode}", modeLabel)}
         >
           + {dialConfig.stepSize}
         </button>
