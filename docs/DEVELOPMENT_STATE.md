@@ -1,5 +1,8 @@
 # Estado de Desenvolvimento — Saturnus Actio (`DEVELOPMENT_STATE.md`)
 
+### Preparação da Draft Prerelease `v0.6.0` — 25/12/2026 (`release/v0.6.0`)
+- **Versão alvo:** `0.6.0` (draft prerelease Windows, preservando `v0.5.1` como release estável atual).
+
 ### Release Oficial `v0.5.1` Publicada — 24/12/2026 (`main` @ `59e93bc`)
 - **Release estável atual:** `v0.5.1` (`isDraft: false`, `isPrerelease: false`, `https://github.com/toliveiralima/orbit-actions/releases/tag/v0.5.1`).
 - **Artefatos:** `Saturnus.Actio_0.5.1_x64-setup.exe` (`2,468,316` B), `Saturnus.Actio_0.5.1_x64_en-US.msi` (`3,510,272` B), `orbit-actions.exe` (`9,788,928` B), `SHA256SUMS.txt` (`289` B).

@@ -1,4 +1,7 @@
-# Saturnus Actio — Validation Report (`v0.5.1`)
+# Saturnus Actio — Validation Report (`v0.6.0` Draft Prerelease)
+
+### Preparação da Draft Prerelease `v0.6.0` — 25/12/2026 (`release/v0.6.0`)
+- **Paridade `0.6.0`:** manifestos e lockfiles atualizados; validação física no Windows permanece `NOT RUN` até teste do instalador gerado no draft.
 
 ### Executor Nativo Seguro `open-file` — 25/12/2026 (`feat/native-open-file`)
 - **Frontend:** `npm run lint` `PASS`; `npm test` **115/115 PASS**; `npm run build` `PASS`; `npm run check:budget` `PASS` (`entryJS=286.3 KB` / `90.0 KB` gzip, `entryCSS=23.6 KB`, `totalJS=770.6 KB`, `totalCSS=95.4 KB`).

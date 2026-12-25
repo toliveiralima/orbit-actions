@@ -1,5 +1,8 @@
 # Status do Projeto — Saturnus Actio
 
+### Preparação da Draft Prerelease `v0.6.0` — 25/12/2026 (`release/v0.6.0`)
+- **Versão alvo:** `0.6.0` (draft prerelease Windows contendo executores nativos de `adjust-volume`, `arrange-windows`, `wait-window`, `open-file` seguro via `open_safe_file` e teclas de mídia/volume no `parse_shortcut_chord`, preservando `v0.5.1` como release estável atual).
+
 ### Executor Nativo Seguro `open-file` — 25/12/2026 (`feat/native-open-file`)
 - **Backend Rust (`src-tauri/src/actions.rs`, `src-tauri/src/lib.rs`):** comando `open_safe_file` com `validate_safe_open_file_path` bloqueando caminhos UNC e extensões executáveis/scripts (`36/36` testes Rust `PASS`, `clippy` `0` warnings).
 - **Frontend (`src/core/platformAdapter.ts`, `src/core/automationRunner.ts`, `tests/automationRunner.test.ts`):** `openNativeFile` conectado às etapas `open-file` de automação (`115/115` testes frontend `PASS`, `check:budget` `PASS`).

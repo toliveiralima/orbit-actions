@@ -4,7 +4,7 @@ All notable changes to **Saturnus Actio** *(formerly Orbit Actions)* will be doc
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-25 (Draft Prerelease)
 
 ### Added
 - Safe native `open_safe_file` Tauri command (`src-tauri/src/actions.rs`, `src-tauri/src/lib.rs`) blocking UNC paths and executable/script extensions (`.exe`, `.bat`, `.cmd`, `.ps1`, etc.), wired to `openNativeFile` (`src/core/platformAdapter.ts`) and `open-file` automation steps (`src/core/automationRunner.ts`).
