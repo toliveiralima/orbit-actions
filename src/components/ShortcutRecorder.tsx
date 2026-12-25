@@ -19,7 +19,7 @@ export function ShortcutRecorder({
   compact = false,
   onChange,
 }: ShortcutRecorderProps) {
-  const { language, l } = useLanguage();
+  const { language, t } = useLanguage();
   const [recording, setRecording] = useState(false);
   const [recorderHint, setRecorderHint] = useState<string | null>(null);
 
@@ -32,7 +32,7 @@ export function ShortcutRecorder({
 
       if (event.key === "Escape" && !event.ctrlKey && !event.altKey && !event.shiftKey) {
         setRecording(false);
-        setRecorderHint(l("Gravação cancelada.", "Recording cancelled."));
+        setRecorderHint(t.shortcutRecorder.cancelled);
         return;
       }
 
@@ -42,12 +42,7 @@ export function ShortcutRecorder({
         event.key === "Shift" ||
         event.key === "Meta"
       ) {
-        setRecorderHint(
-          l(
-            "Agora pressione a tecla principal (ex.: Espaço, O, K).",
-            "Now press the main key (e.g., Space, O, K).",
-          ),
-        );
+        setRecorderHint(t.shortcutRecorder.pressMainKey);
         return;
       }
 
@@ -62,30 +57,20 @@ export function ShortcutRecorder({
       );
 
       if (!chord) {
-        setRecorderHint(
-          l(
-            "Combine pelo menos um modificador (Ctrl, Alt ou Shift) com uma letra, número, função ou Espaço.",
-            "Combine at least one modifier (Ctrl, Alt, or Shift) with a letter, number, function key, or Space.",
-          ),
-        );
+        setRecorderHint(t.shortcutRecorder.modifierRequired);
         return;
       }
 
       onChange(chord);
       setRecording(false);
-      setRecorderHint(
-        l(
-          `Combinação registrada na prévia: ${formatShortcutForDisplay(chord)}.`,
-          `Combination recorded in preview: ${formatShortcutForDisplay(chord)}.`,
-        ),
-      );
+      setRecorderHint(`${t.shortcutRecorder.recordedPrefix}${formatShortcutForDisplay(chord)}.`);
     };
 
     window.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => {
       window.removeEventListener("keydown", handleKeyDown, { capture: true });
     };
-  }, [recording, onChange, l]);
+  }, [recording, onChange, t]);
 
   if (compact) {
     return (
@@ -96,15 +81,17 @@ export function ShortcutRecorder({
         aria-pressed={recording}
         title={
           recording
-            ? l("Pressione a combinação de teclas (Esc cancela)", "Press the key combination (Esc cancels)")
-            : l("Gravar combinação pressionando as teclas", "Record combination by pressing keys")
+            ? t.shortcutRecorder.compactRecordingTitle
+            : t.shortcutRecorder.compactIdleTitle
         }
         onClick={() => {
           setRecorderHint(null);
           setRecording((r) => !r);
         }}
       >
-        {recording ? l("Pressione...", "Press keys...") : l("Gravar", "Record")}
+        {recording
+          ? t.shortcutRecorder.compactRecordingLabel
+          : t.shortcutRecorder.compactIdleLabel}
       </button>
     );
   }
@@ -115,12 +102,10 @@ export function ShortcutRecorder({
     <div className="form-stack" style={{ gap: 10 }}>
       <div className="shortcut-box" data-recording={recording}>
         <div>
-          <div className="field-hint">
-            {l("Atalho global configurado", "Configured global shortcut")}
-          </div>
+          <div className="field-hint">{t.shortcutRecorder.configuredLabel}</div>
           <div className="shortcut-keycap" data-testid="recorded-shortcut">
             {recording
-              ? l("Pressione a combinação...", "Press the combination...")
+              ? t.shortcutRecorder.waitingCombination
               : formatShortcutForDisplay(value)}
           </div>
         </div>
@@ -136,8 +121,8 @@ export function ShortcutRecorder({
             }}
           >
             {recording
-              ? l("Cancelar gravação", "Cancel recording")
-              : l("Gravar atalho", "Record shortcut")}
+              ? t.shortcutRecorder.cancelRecording
+              : t.shortcutRecorder.recordShortcut}
           </button>
 
           {value !== "Ctrl+Alt+Space" && (
@@ -151,7 +136,7 @@ export function ShortcutRecorder({
                 onChange("Ctrl+Alt+Space");
               }}
             >
-              {l("Restaurar padrão", "Restore default")}
+              {t.shortcutRecorder.restoreDefault}
             </button>
           )}
         </div>
@@ -165,9 +150,7 @@ export function ShortcutRecorder({
 
       {conflict.severity === "high" && (
         <div className="notice notice--error" role="alert">
-          <span className="notice-title">
-            {l("Possível conflito com o Windows", "Possible Windows conflict")}
-          </span>
+          <span className="notice-title">{t.shortcutRecorder.highConflictTitle}</span>
           <span>
             {conflict.reason} {conflict.suggestion}
           </span>
@@ -176,9 +159,7 @@ export function ShortcutRecorder({
 
       {conflict.severity === "warning" && (
         <div className="notice notice--warning" role="status">
-          <span className="notice-title">
-            {l("Atenção ao conflito potencial", "Potential conflict notice")}
-          </span>
+          <span className="notice-title">{t.shortcutRecorder.warningConflictTitle}</span>
           <span>
             {conflict.reason} {conflict.suggestion}
           </span>
@@ -187,9 +168,7 @@ export function ShortcutRecorder({
 
       {conflict.severity === "none" && (
         <div className="notice">
-          <span className="notice-title">
-            {l("Validação local concluída", "Local validation complete")}
-          </span>
+          <span className="notice-title">{t.shortcutRecorder.validTitle}</span>
           <span>{conflict.reason}</span>
         </div>
       )}

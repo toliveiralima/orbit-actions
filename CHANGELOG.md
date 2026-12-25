@@ -4,6 +4,11 @@ All notable changes to **Saturnus Actio** *(formerly Orbit Actions)* will be doc
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Migrated inline `l(...)` strings from `RadialMenu.tsx`, `AboutPanel.tsx`, and `ShortcutRecorder.tsx` to external JSON locale catalogs (`src/locales/pt-BR.json` and `src/locales/en-US.json`).
+
 ## [0.6.0] - 2026-12-25 (Draft Prerelease)
 
 ### Added

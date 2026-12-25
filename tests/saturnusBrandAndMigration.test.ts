@@ -448,9 +448,17 @@ test("default ring action labels localize for en-US display without mutating cus
     getLocalizedDefaultActionText("Abrir Figma", "Meu workspace", "en-US"),
     { label: "Abrir Figma", hint: "Meu workspace" },
   );
-  // Editor safe-center hint uses concise copy
+  // Editor safe-center hint uses concise copy from external locale catalogs
   const radialMenuSource = readFileSync("src/components/RadialMenu.tsx", "utf8");
-  assert.match(radialMenuSource, /l\("Escolha um slot", "Select a slot"\)/);
+  assert.match(radialMenuSource, /t\.radial\.selectSlot/);
+  const ptRadial = JSON.parse(readFileSync("src/locales/pt-BR.json", "utf8")) as {
+    radial: { selectSlot: string };
+  };
+  const enRadial = JSON.parse(readFileSync("src/locales/en-US.json", "utf8")) as {
+    radial: { selectSlot: string };
+  };
+  assert.equal(ptRadial.radial.selectSlot, "Escolha um slot");
+  assert.equal(enRadial.radial.selectSlot, "Select a slot");
 });
 
 
