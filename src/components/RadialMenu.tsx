@@ -112,7 +112,7 @@ export function RadialMenu({
   externalHoveredIndex = null,
   onHoverSlotChange,
 }: RadialMenuProps) {
-  const { language, l } = useLanguage();
+  const { language, t } = useLanguage();
   const defaultSlots = useMemo(() => createDefaultSlots(), []);
   const activeSlots = useMemo(
     () => (slots && slots.length === slotCount ? slots : defaultSlots.slice(0, slotCount)),
@@ -215,9 +215,7 @@ export function RadialMenu({
       if (slot.type === "empty") {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail(
-          l("Posição livre — configure em Meus anéis", "Empty slot — configure in My Rings"),
-        );
+        setErrorDetail(t.radial.emptyConfigureHint);
         setHoveredIndex(index);
         return;
       }
@@ -225,7 +223,7 @@ export function RadialMenu({
       if (!slot.enabled) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail(l("Ação desabilitada", "Action disabled"));
+        setErrorDetail(t.radial.actionDisabled);
         setHoveredIndex(index);
         return;
       }
@@ -233,7 +231,7 @@ export function RadialMenu({
       if (slot.locked) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail(l("Ação bloqueada", "Action locked"));
+        setErrorDetail(t.radial.actionLocked);
         setHoveredIndex(index);
         return;
       }
@@ -242,7 +240,7 @@ export function RadialMenu({
       if (!validation.valid) {
         triggerSelectionHaptic("error", { pointerType });
         setErrorIndex(index);
-        setErrorDetail(validation.issues[0]?.message ?? l("Configuração inválida", "Invalid configuration"));
+        setErrorDetail(validation.issues[0]?.message ?? t.radial.invalidConfig);
         setHoveredIndex(index);
         return;
       }
@@ -285,7 +283,7 @@ export function RadialMenu({
         resetSelection();
       }, 220);
     },
-    [activeSlots, isEditor, l, language, onExecute, onSelectSlot, pendingConfirmIndex, resetSelection],
+    [activeSlots, isEditor, language, onExecute, onSelectSlot, pendingConfirmIndex, resetSelection, t],
   );
 
   const handleCancel = useCallback(() => {
@@ -498,45 +496,38 @@ export function RadialMenu({
   const activeDisplayHint = activeLocalized?.hint ?? activeSlot?.hint ?? "";
 
   let centerTitle = "Saturnus Actio";
-  let centerHint = isEditor
-    ? l("Escolha um slot", "Select a slot")
-    : l("Solte ou clique", "Release or click");
+  let centerHint = isEditor ? t.radial.selectSlot : t.radial.releaseOrClick;
 
   if (confirmedIndex !== null || isForcedConfirmed) {
-    centerTitle = activeDisplayLabel || l("Executado", "Executed");
-    centerHint = l("Confirmado", "Confirmed");
+    centerTitle = activeDisplayLabel || t.radial.executed;
+    centerHint = t.radial.confirmed;
   } else if (pendingConfirmIndex !== null && activeSlot) {
-    centerTitle = l(`Confirmar ${activeDisplayLabel}?`, `Confirm ${activeDisplayLabel}?`);
-    centerHint = l("Clique novamente para executar", "Click again to run");
+    centerTitle = t.radial.confirmPrompt.replace("{label}", activeDisplayLabel);
+    centerHint = t.radial.clickAgainToRun;
   } else if (activeHasError && activeSlot) {
-    centerTitle = activeDisplayLabel || l("Ação com erro", "Action error");
+    centerTitle = activeDisplayLabel || t.radial.actionError;
     centerHint =
       errorDetail ??
       activeSlotValidation.issues[0]?.message ??
-      l("Verifique os parâmetros", "Check parameters");
+      t.radial.checkParameters;
   } else if (isCenterHovered && !isEditor && hoveredIndex === null) {
-    centerTitle = l("Cancelar", "Cancel");
-    centerHint = l("Clique ou pressione Esc", "Click or press Esc");
+    centerTitle = t.radial.cancel;
+    centerHint = t.radial.clickOrPressEsc;
   } else if (activeSlot) {
     if (activeSlot.type === "empty") {
-      centerTitle = `${getSlotClockLabel(activeIdx ?? 0, slotCount)} · ${l("Livre", "Empty")}`;
-      centerHint = isEditor
-        ? l("Clique para adicionar ação", "Click to assign action")
-        : l("Posição sem ação", "Unassigned slot");
+      centerTitle = `${getSlotClockLabel(activeIdx ?? 0, slotCount)} · ${t.radial.emptyLabel}`;
+      centerHint = isEditor ? t.radial.clickToAssign : t.radial.unassignedSlot;
     } else if (!activeSlot.enabled) {
       centerTitle = activeDisplayLabel;
-      centerHint = l("Ação indisponível", "Action unavailable");
+      centerHint = t.radial.actionUnavailable;
     } else if (activeSlot.locked) {
       centerTitle = activeDisplayLabel;
-      centerHint = l("Posição bloqueada", "Slot locked");
+      centerHint = t.radial.slotLocked;
     } else {
       centerTitle = activeDisplayLabel;
       centerHint =
         dwellTargetIndex === activeIdx && dwellActivation && !isEditor
-          ? l(
-              `Permanência · ${resolvedDwellDelayMs} ms`,
-              `Dwell · ${resolvedDwellDelayMs} ms`,
-            )
+          ? t.radial.dwellLabel.replace("{ms}", String(resolvedDwellDelayMs))
           : activeDisplayHint || activeSlot.target || getSlotClockLabel(activeIdx ?? 0, slotCount);
     }
   }
@@ -584,11 +575,8 @@ export function RadialMenu({
         role={isEditor ? "listbox" : "menu"}
         aria-label={
           isEditor
-            ? l(
-                `Prévia interativa do anel com ${slotCount} posições`,
-                `Interactive ring preview with ${slotCount} slots`,
-              )
-            : l("Menu radial Saturnus Actio", "Saturnus Actio radial menu")
+            ? t.radial.editorPreviewAria.replace("{count}", String(slotCount))
+            : t.radial.overlayMenuAria
         }
         onKeyDown={handleRingKeyDown}
         onClick={(e) => {
@@ -732,7 +720,7 @@ export function RadialMenu({
           tone={centerTone}
           errorActionLabel={
             activeHasError && onEditAction && activeIdx !== null
-              ? l("Editar ação", "Edit action")
+              ? t.radial.editAction
               : undefined
           }
           onErrorAction={

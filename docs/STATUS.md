@@ -1,5 +1,8 @@
 # Status do Projeto — Saturnus Actio
 
+### Migração i18n para Catálogos JSON Externos — 25/12/2026 (`feat/i18n-catalog-core-components`)
+- **Componentes migrados:** `RadialMenu.tsx`, `AboutPanel.tsx` e `ShortcutRecorder.tsx` migrados de `l(...)` inline para as seções `radial`, `about` e `shortcutRecorder` em `src/locales/pt-BR.json` e `src/locales/en-US.json` (`115/115` testes frontend `PASS`, `check:budget` `PASS`).
+
 ### Preparação da Draft Prerelease `v0.6.0` — 25/12/2026 (`release/v0.6.0`)
 - **Versão alvo:** `0.6.0` (draft prerelease Windows contendo executores nativos de `adjust-volume`, `arrange-windows`, `wait-window`, `open-file` seguro via `open_safe_file` e teclas de mídia/volume no `parse_shortcut_chord`, preservando `v0.5.1` como release estável atual).
 
