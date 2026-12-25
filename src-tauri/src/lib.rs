@@ -606,6 +606,11 @@ fn open_orbit_search(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+fn open_safe_file(path: String) -> Result<(), String> {
+    actions::open_safe_file(&path)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if !autostart::acquire_single_instance() {
@@ -831,7 +836,8 @@ pub fn run() {
             set_excluded_apps,
             set_dial_wheel_enabled,
             get_foreground_process,
-            open_orbit_search
+            open_orbit_search,
+            open_safe_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running Saturnus Actio");

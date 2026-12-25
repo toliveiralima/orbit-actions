@@ -1,6 +1,7 @@
 import {
   dispatchOrbitAction,
   getNativeForegroundProcess,
+  openNativeFile,
   type ExecutionOutcome,
 } from "./platformAdapter";
 import type { RingActionConfig } from "./types";
@@ -8,6 +9,7 @@ import type { AutomationFlow, AutomationStep, AutomationStepType } from "./works
 
 export const NATIVE_EXECUTABLE_STEP_TYPES: ReadonlySet<AutomationStepType> = new Set([
   "open-app",
+  "open-file",
   "open-folder",
   "open-url",
   "run-shortcut",
@@ -38,6 +40,7 @@ export interface FlowExecutionSummary {
 export interface NativeAutomationRunOptions {
   signal: AbortSignal;
   dispatchAction?: (action: RingActionConfig) => Promise<ExecutionOutcome>;
+  openFile?: (path: string) => Promise<ExecutionOutcome>;
   copyText?: (text: string) => Promise<void>;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   getForegroundProcess?: () => Promise<string | null>;
@@ -206,6 +209,7 @@ export async function runNativeAutomationFlow(
 ): Promise<FlowExecutionSummary> {
   const enabledSteps = flow.steps.filter((s) => s.enabled);
   const dispatchAction = options.dispatchAction ?? dispatchOrbitAction;
+  const openFile = options.openFile ?? openNativeFile;
   const copyText = options.copyText ?? defaultCopyText;
   const sleep = options.sleep ?? abortableSleep;
   const getForeground = options.getForegroundProcess ?? getNativeForegroundProcess;
@@ -304,22 +308,27 @@ export async function runNativeAutomationFlow(
         continue;
       }
 
-      const ringAction = mapAutomationStepToRingAction(step);
-      if (!ringAction) {
-        const errMsg = `Invalid target "${step.target}" for ${step.type}`;
-        failedCount += 1;
-        lastError = errMsg;
-        options.onStepComplete?.(
-          { step, index: idx, status: "failed", detail: errMsg },
-          enabledSteps.length,
-        );
-        if (flow.stopOnError) {
-          return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+      let outcome: ExecutionOutcome;
+      if (step.type === "open-file") {
+        outcome = await openFile(step.target.trim());
+      } else {
+        const ringAction = mapAutomationStepToRingAction(step);
+        if (!ringAction) {
+          const errMsg = `Invalid target "${step.target}" for ${step.type}`;
+          failedCount += 1;
+          lastError = errMsg;
+          options.onStepComplete?.(
+            { step, index: idx, status: "failed", detail: errMsg },
+            enabledSteps.length,
+          );
+          if (flow.stopOnError) {
+            return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+          }
+          continue;
         }
-        continue;
+        outcome = await dispatchAction(ringAction);
       }
 
-      const outcome = await dispatchAction(ringAction);
       if (outcome.status === "unsupported") {
         failedCount += 1;
         lastError = outcome.message;
