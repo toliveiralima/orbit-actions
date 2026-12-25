@@ -379,6 +379,37 @@ pub fn validate_ring_action(req: &CustomActionRequest) -> Result<(), String> {
     }
 }
 
+pub fn validate_safe_open_file_path(raw: &str) -> Result<String, String> {
+    const BLOCKED_FILE_EXTS: &[&str] = &[
+        "exe", "bat", "cmd", "ps1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "scr", "pif",
+        "msi", "msp", "com", "cpl", "dll", "reg", "lnk", "inf",
+    ];
+    let clean = raw.trim().trim_matches('"').trim();
+    if clean.is_empty() || clean.len() > 260 || clean.chars().any(char::is_control) {
+        return Err("Informe um caminho de arquivo válido (até 260 caracteres).".to_string());
+    }
+    let expanded = expand_safe_windows_env(clean);
+    if is_unc_path(&expanded) {
+        return Err(
+            "Caminhos de rede UNC (\\\\servidor\\compartilhamento) são bloqueados por segurança."
+                .to_string(),
+        );
+    }
+    let path = Path::new(&expanded);
+    if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
+        let lower_ext = ext.to_ascii_lowercase();
+        if BLOCKED_FILE_EXTS.contains(&lower_ext.as_str()) {
+            return Err(format!(
+                "Extensão de arquivo bloqueada por segurança: .{lower_ext}"
+            ));
+        }
+    }
+    if !path.is_file() {
+        return Err(format!("Arquivo não encontrado: {expanded}"));
+    }
+    Ok(expanded)
+}
+
 #[cfg(windows)]
 mod platform {
     use std::path::{Path, PathBuf};
@@ -712,6 +743,11 @@ mod platform {
     pub fn open_developer_link(destination: &str) -> Result<(), String> {
         shell_open(super::developer_link_target(destination)?)
     }
+
+    pub fn open_safe_file(raw: &str) -> Result<(), String> {
+        let validated = super::validate_safe_open_file_path(raw)?;
+        shell_open(&validated)
+    }
 }
 
 #[cfg(not(windows))]
@@ -727,9 +763,16 @@ mod platform {
     pub fn open_developer_link(_destination: &str) -> Result<(), String> {
         Err("A abertura externa de links só está disponível no Windows.".to_string())
     }
+
+    pub fn open_safe_file(raw: &str) -> Result<(), String> {
+        let _ = super::validate_safe_open_file_path(raw)?;
+        Err("A abertura de arquivos só está disponível no Windows.".to_string())
+    }
 }
 
-pub use platform::{capture_foreground_target, open_developer_link, perform_ring_action};
+pub use platform::{
+    capture_foreground_target, open_developer_link, open_safe_file, perform_ring_action,
+};
 
 #[cfg(test)]
 mod tests {
@@ -906,5 +949,31 @@ mod tests {
         assert_eq!(parse_shortcut_chord("VolumeDown"), Ok((vec![], 0xAE)));
         assert_eq!(parse_shortcut_chord("VolumeUp"), Ok((vec![], 0xAF)));
         assert_eq!(parse_shortcut_chord("MediaPlayPause"), Ok((vec![], 0xB3)));
+    }
+
+    #[test]
+    fn validates_safe_open_file_paths() {
+        use super::validate_safe_open_file_path;
+
+        let dir = std::env::temp_dir().join(format!(
+            "orbit_actions_open_file_test_{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        let txt = dir.join("notes.txt");
+        let ps1 = dir.join("script.ps1");
+        let exe = dir.join("app.exe");
+        std::fs::write(&txt, "ok").expect("write txt");
+        std::fs::write(&ps1, "Write-Host 1").expect("write ps1");
+        std::fs::write(&exe, "MZ").expect("write exe");
+
+        assert!(validate_safe_open_file_path(&txt.to_string_lossy()).is_ok());
+        assert!(validate_safe_open_file_path(&ps1.to_string_lossy()).is_err());
+        assert!(validate_safe_open_file_path(&exe.to_string_lossy()).is_err());
+        assert!(validate_safe_open_file_path(r"\\server\share\notes.txt").is_err());
+        assert!(validate_safe_open_file_path(&dir.to_string_lossy()).is_err());
+        assert!(validate_safe_open_file_path(&dir.join("missing.txt").to_string_lossy()).is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

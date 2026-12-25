@@ -1,5 +1,9 @@
 # Saturnus Actio — Validation Report (`v0.5.1`)
 
+### Executor Nativo Seguro `open-file` — 25/12/2026 (`feat/native-open-file`)
+- **Frontend:** `npm run lint` `PASS`; `npm test` **115/115 PASS**; `npm run build` `PASS`; `npm run check:budget` `PASS` (`entryJS=286.3 KB` / `90.0 KB` gzip, `entryCSS=23.6 KB`, `totalJS=770.6 KB`, `totalCSS=95.4 KB`).
+- **Backend Rust (`src-tauri/`):** `cargo fmt --check` `PASS`; `cargo test --locked -j 2` **36/36 PASS** (inclui `validates_safe_open_file_paths`); `cargo clippy --locked --all-targets -j 2 -- -D warnings` `PASS`.
+
 ### Executores Win32 Adicionais de Automação — 24/12/2026 (`feat/win32-automation-executors`)
 - **Frontend:** `npm run lint` `PASS`; `npm test` `PASS`; `npm run build` `PASS`; `npm run check:budget` `PASS` (`entryJS=285.9 KB` / `89.9 KB` gzip, `entryCSS=23.6 KB`, `totalJS=769.8 KB`, `totalCSS=95.4 KB`).
 - **Backend Rust (`src-tauri/`):** `cargo fmt --check` `PASS`; `cargo test --locked -j 2` **35/35 PASS** (inclui `parses_media_and_volume_virtual_keys`); `cargo clippy --locked --all-targets -j 2 -- -D warnings` `PASS`.

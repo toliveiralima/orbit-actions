@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Safe native `open_safe_file` Tauri command (`src-tauri/src/actions.rs`, `src-tauri/src/lib.rs`) blocking UNC paths and executable/script extensions (`.exe`, `.bat`, `.cmd`, `.ps1`, etc.), wired to `openNativeFile` (`src/core/platformAdapter.ts`) and `open-file` automation steps (`src/core/automationRunner.ts`).
 - Support for Windows volume/media virtual keys (`VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPrevTrack`, `MediaPlayPause`) in `parse_shortcut_chord` (`src-tauri/src/actions.rs`).
 - Native automation executors for `adjust-volume`, `arrange-windows` (`Win+Left/Right/Up/Down`), and `wait-window` (cancelable foreground-process polling) in `src/core/automationRunner.ts`.
 

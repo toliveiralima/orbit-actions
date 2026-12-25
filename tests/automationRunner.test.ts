@@ -228,3 +228,35 @@ test("runNativeAutomationFlow aborts immediately during wait-delay", async () =>
   assert.equal(summary.executedCount, 0);
   assert.equal(secondCalled, false);
 });
+
+test("runNativeAutomationFlow executes open-file and propagates blocked/missing file errors", async () => {
+  const controller = new AbortController();
+  const opened: string[] = [];
+  const flow: AutomationFlow = {
+    id: "flow-open-file",
+    name: "Open file flow",
+    description: "",
+    stopOnError: true,
+    steps: [
+      makeStep({ id: "f1", type: "open-file", target: "C:\\Docs\\readme.md" }),
+      makeStep({ id: "f2", type: "open-file", target: "C:\\Temp\\bad.ps1" }),
+      makeStep({ id: "f3", type: "open-file", target: "C:\\Docs\\after.txt" }),
+    ],
+  };
+
+  const summary = await runNativeAutomationFlow(flow, {
+    signal: controller.signal,
+    openFile: async (path) => {
+      opened.push(path);
+      if (path.endsWith(".ps1")) {
+        return { mode: "native", status: "unsupported", message: "blocked extension" };
+      }
+      return { mode: "native", status: "executed", message: "ok" };
+    },
+  });
+
+  assert.deepEqual(opened, ["C:\\Docs\\readme.md", "C:\\Temp\\bad.ps1"]);
+  assert.equal(summary.executedCount, 1);
+  assert.equal(summary.failedCount, 1);
+  assert.equal(summary.lastError, "blocked extension");
+});

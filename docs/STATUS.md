@@ -1,5 +1,9 @@
 # Status do Projeto — Saturnus Actio
 
+### Executor Nativo Seguro `open-file` — 25/12/2026 (`feat/native-open-file`)
+- **Backend Rust (`src-tauri/src/actions.rs`, `src-tauri/src/lib.rs`):** comando `open_safe_file` com `validate_safe_open_file_path` bloqueando caminhos UNC e extensões executáveis/scripts (`36/36` testes Rust `PASS`, `clippy` `0` warnings).
+- **Frontend (`src/core/platformAdapter.ts`, `src/core/automationRunner.ts`, `tests/automationRunner.test.ts`):** `openNativeFile` conectado às etapas `open-file` de automação (`115/115` testes frontend `PASS`, `check:budget` `PASS`).
+
 ### Executores Win32 Adicionais de Automação — 24/12/2026 (`feat/win32-automation-executors`)
 - **Teclas de mídia/volume (`src-tauri/src/actions.rs`):** suporte em `parse_shortcut_chord` para `VolumeMute`, `VolumeDown`, `VolumeUp`, `MediaNextTrack`, `MediaPrevTrack` e `MediaPlayPause` (`35/35` testes Rust `PASS`, `clippy` `0` warnings).
 - **Novos executores (`src/core/automationRunner.ts`, `tests/automationRunner.test.ts`):** suporte nativo a `adjust-volume`, `arrange-windows` (`Win+Left/Right/Up/Down`) e `wait-window` (polling cancelável via `getNativeForegroundProcess`).

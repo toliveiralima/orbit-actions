@@ -547,3 +547,31 @@ export function subscribeNativeOverlayEvents(handlers: NativeOverlayHandlers): (
   };
 }
 
+/**
+ * Opens a non-executable local file via the safe native `open_safe_file` Tauri command.
+ */
+export async function openNativeFile(path: string): Promise<ExecutionOutcome> {
+  if (!isTauriRuntime()) {
+    return {
+      mode: "demo",
+      status: "simulated",
+      message: `Arquivo "${path}" simulado na prévia web.`,
+    };
+  }
+  try {
+    await invoke("open_safe_file", { path });
+    return {
+      mode: "native",
+      status: "executed",
+      message: `Arquivo "${path}" aberto nativamente.`,
+    };
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    return {
+      mode: "native",
+      status: "unsupported",
+      message: detail || `Não foi possível abrir o arquivo "${path}".`,
+    };
+  }
+}
+

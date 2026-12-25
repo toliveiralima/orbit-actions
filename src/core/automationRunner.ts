@@ -1,6 +1,7 @@
 import {
   dispatchOrbitAction,
   getNativeForegroundProcess,
+  openNativeFile,
   type ExecutionOutcome,
 } from "./platformAdapter";
 import type { RingActionConfig } from "./types";
@@ -8,6 +9,7 @@ import type { AutomationFlow, AutomationStep, AutomationStepType } from "./works
 
 export const NATIVE_EXECUTABLE_STEP_TYPES: ReadonlySet<AutomationStepType> = new Set([
   "open-app",
+  "open-file",
   "open-folder",
   "open-url",
   "run-shortcut",
@@ -38,6 +40,7 @@ export interface FlowExecutionSummary {
 export interface NativeAutomationRunOptions {
   signal: AbortSignal;
   dispatchAction?: (action: RingActionConfig) => Promise<ExecutionOutcome>;
+  openFile?: (path: string) => Promise<ExecutionOutcome>;
   copyText?: (text: string) => Promise<void>;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   getForegroundProcess?: () => Promise<string | null>;
@@ -206,6 +209,7 @@ export async function runNativeAutomationFlow(
 ): Promise<FlowExecutionSummary> {
   const enabledSteps = flow.steps.filter((s) => s.enabled);
   const dispatchAction = options.dispatchAction ?? dispatchOrbitAction;
+  const openFile = options.openFile ?? openNativeFile;
   const copyText = options.copyText ?? defaultCopyText;
   const sleep = options.sleep ?? abortableSleep;
   const getForeground = options.getForegroundProcess ?? getNativeForegroundProcess;
@@ -254,6 +258,28 @@ export async function runNativeAutomationFlow(
         executedCount += 1;
         options.onStepComplete?.(
           { step, index: idx, status: "executed", detail: "clipboard" },
+          enabledSteps.length,
+        );
+        continue;
+      }
+
+      if (step.type === "open-file") {
+        const outcome = await openFile(step.target.trim());
+        if (outcome.status === "unsupported") {
+          failedCount += 1;
+          lastError = outcome.message;
+          options.onStepComplete?.(
+            { step, index: idx, status: "failed", detail: outcome.message },
+            enabledSteps.length,
+          );
+          if (flow.stopOnError) {
+            return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+          }
+          continue;
+        }
+        executedCount += 1;
+        options.onStepComplete?.(
+          { step, index: idx, status: "executed", detail: outcome.message },
           enabledSteps.length,
         );
         continue;
