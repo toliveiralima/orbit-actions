@@ -263,28 +263,6 @@ export async function runNativeAutomationFlow(
         continue;
       }
 
-      if (step.type === "open-file") {
-        const outcome = await openFile(step.target.trim());
-        if (outcome.status === "unsupported") {
-          failedCount += 1;
-          lastError = outcome.message;
-          options.onStepComplete?.(
-            { step, index: idx, status: "failed", detail: outcome.message },
-            enabledSteps.length,
-          );
-          if (flow.stopOnError) {
-            return { executedCount, skippedCount, failedCount, aborted: false, lastError };
-          }
-          continue;
-        }
-        executedCount += 1;
-        options.onStepComplete?.(
-          { step, index: idx, status: "executed", detail: outcome.message },
-          enabledSteps.length,
-        );
-        continue;
-      }
-
       if (step.type === "wait-window") {
         const timeoutMs = Math.max(500, Math.min(30000, step.timeoutMs || 3000));
         const pollMs = 250;
@@ -330,22 +308,27 @@ export async function runNativeAutomationFlow(
         continue;
       }
 
-      const ringAction = mapAutomationStepToRingAction(step);
-      if (!ringAction) {
-        const errMsg = `Invalid target "${step.target}" for ${step.type}`;
-        failedCount += 1;
-        lastError = errMsg;
-        options.onStepComplete?.(
-          { step, index: idx, status: "failed", detail: errMsg },
-          enabledSteps.length,
-        );
-        if (flow.stopOnError) {
-          return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+      let outcome: ExecutionOutcome;
+      if (step.type === "open-file") {
+        outcome = await openFile(step.target.trim());
+      } else {
+        const ringAction = mapAutomationStepToRingAction(step);
+        if (!ringAction) {
+          const errMsg = `Invalid target "${step.target}" for ${step.type}`;
+          failedCount += 1;
+          lastError = errMsg;
+          options.onStepComplete?.(
+            { step, index: idx, status: "failed", detail: errMsg },
+            enabledSteps.length,
+          );
+          if (flow.stopOnError) {
+            return { executedCount, skippedCount, failedCount, aborted: false, lastError };
+          }
+          continue;
         }
-        continue;
+        outcome = await dispatchAction(ringAction);
       }
 
-      const outcome = await dispatchAction(ringAction);
       if (outcome.status === "unsupported") {
         failedCount += 1;
         lastError = outcome.message;
